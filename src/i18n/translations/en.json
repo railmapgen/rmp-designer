@@ -49,10 +49,10 @@
             "smoothPath": "Smooth path"
         },
         "details": {
-            "header": "Rail Map Painter Details Panel"
+            "header": "Rail Map Painter details panel"
         },
         "svgs": {
-            "title": "SVG Components",
+            "title": "SVG components",
             "attrKey": "Attribute key",
             "attrValue": "Attribute value",
             "addTextChildren": "Add text content",
