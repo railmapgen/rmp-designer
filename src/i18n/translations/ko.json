@@ -1,9 +1,7 @@
 {
     "color": "색상",
-    "warning": "경고",
     "cancel": "취소",
     "apply": "적용",
-    "remove": "삭제",
     "close": "닫기",
     "clipboard": {
         "copy": "복사",
@@ -53,8 +51,6 @@
         },
         "svgs": {
             "title": "SVG 구성 요소",
-            "attrKey": "속성 키",
-            "attrValue": "속성 값",
             "addTextChildren": "텍스트 내용 추가",
             "polygonEditHint": "꼭짓점을 드래그하면 위치를 이동할 수 있습니다. 변을 더블 클릭하면 꼭짓점을 추가할 수 있습니다. 꼭짓점을 오른쪽 클릭하면 삭제할 수 있습니다.",
             "smoothPathEditHint": "꼭짓점을 드래그하면 위치를 이동할 수 있습니다. 경로를 더블 클릭하면 꼭짓점을 추가할 수 있습니다. 꼭짓점을 더블 클릭하면 같은 위치에 너비 제어점을 추가할 수 있습니다. 꼭짓점을 오른쪽 클릭하면 삭제할 수 있습니다.",
@@ -62,12 +58,6 @@
                 "title": "복잡한 SVG는 읽기 전용 모드입니다",
                 "summary": "이 SVG에는 {{count}}개의 요소가 있으며, 노드별 편집 한도인 {{limit}}개를 초과합니다.",
                 "detail": "캔버스 미리보기와 내보내기는 전체 SVG를 그대로 유지합니다. 편집 지연을 피하기 위해 구성 요소 트리와 단일 노드 드래그가 비활성화되었습니다. 편집이 필요하면 SVG 소프트웨어에서 단순화하거나 더 작은 SVG로 나눈 뒤 가져오세요."
-            },
-            "attrMode": {
-                "title": "속성 모드",
-                "value": "값",
-                "var": "변수",
-                "advanced": "고급"
             },
             "attrPanel": {
                 "placeholder": "예: 12, {너비}, 3 + {너비}",
@@ -347,7 +337,6 @@
             "title": "변수",
             "name": "이름",
             "defaultValue": "기본값",
-            "defaultColor": "기본 색상",
             "options": "옵션",
             "optionsHelper": "한 줄에 옵션 하나씩 입력하세요.",
             "minimum": "최소",
@@ -380,7 +369,6 @@
         "new": "새로운 작품으로",
         "back": "돌아가기",
         "submit": "제출",
-        "submitTemplate": "작품 제출",
         "failed": "실패: {{status}} {{statusText}} {{message}}",
         "replacingWorkId": "교체할 작품 ID"
     },
