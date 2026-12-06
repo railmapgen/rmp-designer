@@ -1,9 +1,7 @@
 {
     "color": "色",
-    "warning": "警告",
     "cancel": "取消",
     "apply": "適用",
-    "remove": "削除",
     "close": "閉じる",
     "clipboard": {
         "copy": "複写",
@@ -53,8 +51,6 @@
         },
         "svgs": {
             "title": "SVG 部品",
-            "attrKey": "属性名",
-            "attrValue": "属性値",
             "addTextChildren": "文字内容を追加",
             "polygonEditHint": "頂点を引き移動すると位置を移動できます。辺を二度押しすると頂点を追加できます。頂点を右押しすると削除できます。",
             "smoothPathEditHint": "頂点を引き移動すると位置を移動できます。経路を二度押しすると頂点を追加できます。頂点を二度押しすると同じ位置に幅の制御点を追加できます。頂点を右押しすると削除できます。",
@@ -62,12 +58,6 @@
                 "title": "複雑な SVG は読取専用方式です",
                 "summary": "この SVG には {{count}} 個の要素があり、節点単位編集の上限 {{limit}} 個を超えています。",
                 "detail": "描画領域の事前確認と書き出しでは完全な SVG を保持します。動作低下を避けるため、部品木と単一節点の引き移動は無効です。編集が必要な場合は、SVG 編集軟件で簡略化するか小さな SVG に分割してから読み込んでください。"
-            },
-            "attrMode": {
-                "title": "属性方式",
-                "value": "値",
-                "var": "変数",
-                "advanced": "高度"
             },
             "attrPanel": {
                 "placeholder": "例：12、{幅}、3 + {幅}",
@@ -347,7 +337,6 @@
             "title": "変数",
             "name": "名称",
             "defaultValue": "既定値",
-            "defaultColor": "既定色",
             "options": "選択肢",
             "optionsHelper": "1 行に 1 つの選択肢を入力してください。",
             "minimum": "最小",
@@ -380,7 +369,6 @@
         "new": "新しい作品として",
         "back": "戻る",
         "submit": "送信",
-        "submitTemplate": "作品を提出",
         "failed": "失敗：{{status}} {{statusText}} {{message}}",
         "replacingWorkId": "置き換える作品の ID"
     },

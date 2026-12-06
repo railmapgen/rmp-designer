@@ -1,9 +1,7 @@
 {
     "color": "顏色",
-    "warning": "警告",
     "cancel": "取消",
     "apply": "套用",
-    "remove": "刪除",
     "close": "關閉",
     "clipboard": {
         "copy": "複製",
@@ -53,8 +51,6 @@
         },
         "svgs": {
             "title": "SVG 元件",
-            "attrKey": "屬性鍵",
-            "attrValue": "屬性值",
             "addTextChildren": "新增文字內容",
             "polygonEditHint": "拖曳頂點可移動頂點位置，按兩下邊線可新增頂點，右擊頂點可刪除該頂點。",
             "smoothPathEditHint": "拖曳頂點可移動頂點位置，按兩下路徑可新增頂點，按兩下頂點可在同位置新增闊度控制點，右擊頂點可刪除該頂點。",
@@ -62,12 +58,6 @@
                 "title": "複雜 SVG 已進入不可編輯模式",
                 "summary": "這個 SVG 包含 {{count}} 個元素，超過 {{limit}} 個元素的逐節點編輯上限。",
                 "detail": "畫布預覽和匯出仍會保留完整 SVG。為了避免卡頓，元件樹和單節點拖曳已關閉；如需編輯，請先在 SVG 軟件中簡化圖形或拆分成更小的 SVG 後再匯入。"
-            },
-            "attrMode": {
-                "title": "屬性模式",
-                "value": "值",
-                "var": "變數",
-                "advanced": "進階"
             },
             "attrPanel": {
                 "placeholder": "例如：12、{闊度}、3 + {闊度}",
@@ -347,7 +337,6 @@
             "title": "變數",
             "name": "名稱",
             "defaultValue": "預設值",
-            "defaultColor": "預設顏色",
             "options": "選項",
             "optionsHelper": "每行一個選項。",
             "minimum": "最小值",
@@ -380,7 +369,6 @@
         "new": "作為新作品",
         "back": "返回",
         "submit": "提交",
-        "submitTemplate": "提交作品",
         "failed": "失敗：{{status}} {{statusText}} {{message}}",
         "replacingWorkId": "替換作品 ID"
     },
