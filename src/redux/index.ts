@@ -31,10 +31,11 @@ let previousApp = store.getState().app;
 let pendingParam: RootState['param'] | undefined;
 let pendingApp: RootState['app'] | undefined;
 let persistTimer: number | undefined;
+let suppressParamPersistence = false;
 
 const canPersistLocalState = () => typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
 
-const flushPersistedLocalState = () => {
+export const flushPersistedLocalState = () => {
     if (!canPersistLocalState()) return;
     if (persistTimer !== undefined) {
         window.clearTimeout(persistTimer);
@@ -51,6 +52,17 @@ const flushPersistedLocalState = () => {
     }
 };
 
+export const runWithoutParamPersistence = (fn: () => void) => {
+    suppressParamPersistence = true;
+    try {
+        fn();
+    } finally {
+        previousParam = store.getState().param;
+        pendingParam = undefined;
+        suppressParamPersistence = false;
+    }
+};
+
 const schedulePersistedLocalStateFlush = () => {
     if (!canPersistLocalState() || persistTimer !== undefined) return;
     persistTimer = window.setTimeout(flushPersistedLocalState, persistDelayMs);
@@ -62,8 +74,10 @@ store.subscribe(() => {
 
     if (state.param !== previousParam) {
         previousParam = state.param;
-        pendingParam = state.param;
-        hasPendingPersistence = true;
+        if (!suppressParamPersistence) {
+            pendingParam = state.param;
+            hasPendingPersistence = true;
+        }
     }
     if (state.app !== previousApp) {
         previousApp = state.app;
@@ -76,6 +90,14 @@ store.subscribe(() => {
 
 if (typeof window !== 'undefined') {
     window.addEventListener('beforeunload', flushPersistedLocalState);
+    window.addEventListener('pagehide', flushPersistedLocalState);
+}
+if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+            flushPersistedLocalState();
+        }
+    });
 }
 
 export type RootDispatch = typeof store.dispatch;

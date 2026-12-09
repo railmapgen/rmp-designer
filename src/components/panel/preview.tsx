@@ -17,7 +17,7 @@ import { useRootDispatch, useRootSelector } from '../../redux';
 import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
 import { MetadataDetail } from '../../constants/marketplace';
 import { setLabel, setTransform } from '../../redux/param/param-slice';
-import { Export } from './export';
+import { Export, getMasterRequestIdFromLocation, postMasterParamToRmp } from './export';
 import { stringifyParam } from '../../util/save';
 
 export const Preview = (props: { isOpen: boolean; onClose: () => void; exportMode?: boolean }) => {
@@ -157,6 +157,10 @@ export const Preview = (props: { isOpen: boolean; onClose: () => void; exportMod
     ];
 
     const handleExport = () => {
+        if (exportMode) {
+            postMasterParamToRmp(param, getMasterRequestIdFromLocation());
+            return;
+        }
         setExportOpen(true);
         onClose();
     };
