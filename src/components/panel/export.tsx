@@ -13,11 +13,44 @@ import {
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Param } from '../../constants/constants';
+import { flushPersistedLocalState } from '../../redux';
 import { stringifyParam } from '../../util/save';
 
 const RMP_MASTER_CHANNEL_NAME = 'RMP_MASTER_CHANNEL';
 const RMP_MASTER_CHANNEL_POST = 'MASTER_POST';
-const CHN_MASTER = new BroadcastChannel(RMP_MASTER_CHANNEL_NAME);
+
+export const getMasterRequestIdFromLocation = (
+    href = typeof window !== 'undefined' ? window.location.href : ''
+): string | null => {
+    if (!href) return null;
+    try {
+        const url = new URL(href, 'http://localhost');
+        const fromSearch = url.searchParams.get('requestId');
+        if (fromSearch) return fromSearch;
+        const hashQueryIdx = url.hash.indexOf('?');
+        if (hashQueryIdx !== -1) {
+            return new URLSearchParams(url.hash.slice(hashQueryIdx + 1)).get('requestId');
+        }
+    } catch {
+        return null;
+    }
+    return null;
+};
+
+export const postMasterParamToRmp = (param: Param, requestId?: string | null) => {
+    flushPersistedLocalState();
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel(RMP_MASTER_CHANNEL_NAME);
+    try {
+        channel.postMessage({
+            event: RMP_MASTER_CHANNEL_POST,
+            data: stringifyParam(param),
+            ...(requestId ? { requestId } : {}),
+        });
+    } finally {
+        channel.close();
+    }
+};
 
 export const Export = (props: { isOpen: boolean; onClose: () => void; param: Param; exportMode?: boolean }) => {
     const { isOpen, onClose, param, exportMode } = props;
@@ -26,14 +59,10 @@ export const Export = (props: { isOpen: boolean; onClose: () => void; param: Par
     const [code, setCode] = React.useState('');
     React.useEffect(() => {
         setCode(stringifyParam(param));
-    }, [isOpen]);
+    }, [isOpen, param]);
 
     const postMessage = () => {
-        const post = stringifyParam(param);
-        CHN_MASTER.postMessage({
-            event: RMP_MASTER_CHANNEL_POST,
-            data: post,
-        });
+        postMasterParamToRmp(param, getMasterRequestIdFromLocation());
         onClose();
     };
 

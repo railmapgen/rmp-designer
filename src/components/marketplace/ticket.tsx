@@ -12,7 +12,12 @@ import MultiLangEntryCard from './multi-lang-entry-card';
 
 const RMP_MASTER_CHANNEL_NAME = 'RMP_MASTER_CHANNEL';
 const RMP_MASTER_CHANNEL_POST = 'MASTER_POST';
-const CHN = new BroadcastChannel(RMP_MASTER_CHANNEL_NAME);
+const RMP_MASTER_CHANNEL_REPLACE_POST = 'MASTER_REPLACE_POST';
+
+const createGalleryRequestId = () =>
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
 const pageStyles: SystemStyleObject = {
     px: 2,
@@ -40,21 +45,37 @@ export default function Ticket() {
 
     const handleBack = () => navigate('/');
 
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [openGallery, setOpenGallery] = React.useState(false);
+    const [galleryRequestId, setGalleryRequestId] = React.useState<string | null>(null);
+
     React.useEffect(() => {
+        if (!openGallery || typeof BroadcastChannel === 'undefined') return;
+        const channel = new BroadcastChannel(RMP_MASTER_CHANNEL_NAME);
         const handleMessage = (e: MessageEvent) => {
-            const { event, id } = e.data;
-            console.log('Received message from RMP_MASTER_CHANNEL:', e.data);
-            if (event === RMP_MASTER_CHANNEL_POST && id) {
-                setMetadata(prev => ({ ...prev, id: Number(id) }));
-                setOpenGallery(false);
-            }
+            const { event, id, data, requestId } = (e.data ?? {}) as {
+                event?: string;
+                id?: unknown;
+                data?: unknown;
+                requestId?: string;
+            };
+            const isReplaceEvent =
+                (event === RMP_MASTER_CHANNEL_REPLACE_POST && id !== undefined) ||
+                (event === RMP_MASTER_CHANNEL_POST && data === undefined && id !== undefined);
+            if (!isReplaceEvent) return;
+            if (requestId && galleryRequestId && requestId !== galleryRequestId) return;
+
+            setMetadata(prev => ({ ...prev, id: Number(id) }));
+            setOpenGallery(false);
+            setGalleryRequestId(null);
         };
-        CHN.addEventListener('message', handleMessage);
+        channel.addEventListener('message', handleMessage);
 
         return () => {
-            CHN.removeEventListener('message', handleMessage);
+            channel.removeEventListener('message', handleMessage);
+            channel.close();
         };
-    }, []);
+    }, [openGallery, galleryRequestId]);
 
     const [metadata, setMetadata] = React.useState<MetadataDetail>(defaultMetadataDetail);
     React.useEffect(() => {
@@ -75,9 +96,6 @@ export default function Ticket() {
     }, [state]);
 
     const name = metadata.name['en']?.replace(/[^A-Za-z0-9]/g, '').toLowerCase() ?? '';
-
-    const [isLoading, setIsLoading] = React.useState(false);
-    const [openGallery, setOpenGallery] = React.useState(false);
 
     const handleSubmit = async () => {
         if (!login) return;
@@ -151,6 +169,7 @@ export default function Ticket() {
                 <Button
                     onClick={() => {
                         setMetadata({ ...metadata, id: 1 });
+                        setGalleryRequestId(createGalleryRequestId());
                         setOpenGallery(true);
                     }}
                 >
@@ -237,7 +256,14 @@ export default function Ticket() {
                     </Button>
                 </HStack>
             </Flex>
-            <RmpGalleryReplacingAppClip isOpen={openGallery} onClose={() => setOpenGallery(false)} />
+            <RmpGalleryReplacingAppClip
+                isOpen={openGallery}
+                onClose={() => {
+                    setOpenGallery(false);
+                    setGalleryRequestId(null);
+                }}
+                requestId={galleryRequestId}
+            />
         </RmgPage>
     );
 }

@@ -20,25 +20,29 @@ const styles: SystemStyleObject = {
 interface RmpGalleryAppClipProps {
     isOpen: boolean;
     onClose: () => void;
+    requestId?: string | null;
 }
+
+export const buildGalleryReplaceUrl = (requestId?: string | null) =>
+    `/rmp-gallery/?tabId=user&master=replace${requestId ? `&requestId=${encodeURIComponent(requestId)}` : ''}`;
 
 export default function RmpGalleryAppClip(props: RmpGalleryAppClipProps) {
     const { isOpen, onClose } = props;
 
     return (
         <RmgAppClip isOpen={isOpen} onClose={onClose} size="full" sx={styles}>
-            <iframe src="/rmp-gallery/?tabId=designer" loading="lazy" />
+            {isOpen && <iframe src="/rmp-gallery/?tabId=designer" />}
             <CloseButton onClick={onClose} position="fixed" top="5px" right="15px" />
         </RmgAppClip>
     );
 }
 
 export function RmpGalleryReplacingAppClip(props: RmpGalleryAppClipProps) {
-    const { isOpen, onClose } = props;
+    const { isOpen, onClose, requestId } = props;
 
     return (
         <RmgAppClip isOpen={isOpen} onClose={onClose} size="full" sx={styles}>
-            <iframe src="/rmp-gallery/?tabId=user&master=true" loading="lazy" />
+            {isOpen && <iframe key={requestId ?? 'replace'} src={buildGalleryReplaceUrl(requestId)} />}
             <CloseButton onClick={onClose} position="fixed" top="5px" right="15px" />
         </RmgAppClip>
     );
