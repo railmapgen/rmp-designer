@@ -40,25 +40,26 @@ const toNum = (v: unknown, fallback = 0): number => {
 
 export const ShapeManipulatorOverlay = (props: ShapeManipulatorOverlayProps) => {
     const { target, hoveredBox, metrics, activeHandle, activeCallout, handlers } = props;
-    const {
-        handleRadius,
-        squareSize,
-        strokeWidth,
-        guideStrokeWidth,
-        dashArray,
-        rotateStemLength,
-        fontSize,
-        badgePadX,
-        badgePadY,
-    } = metrics;
+    const { scale, handleRadius, squareSize, strokeWidth, guideStrokeWidth, dashArray, rotateStemLength, fontSize } =
+        metrics;
 
     const renderPill = (x: number, y: number, text: string, bg = BLUE) => {
-        const width = Math.max(fontSize * 2.2, text.length * fontSize * 0.68 + badgePadX * 2);
-        const height = fontSize + badgePadY * 2;
+        const pixelFontSize = 11;
+        const pixelPadX = 5;
+        const pixelPadY = 3;
+        const width = Math.max(pixelFontSize * 2.2, text.length * pixelFontSize * 0.68 + pixelPadX * 2);
+        const height = pixelFontSize + pixelPadY * 2;
         return (
-            <g transform={`translate(${x}, ${y})`} pointerEvents="none">
+            <g transform={`translate(${x}, ${y}) scale(${scale})`} pointerEvents="none">
                 <rect x={-width / 2} y={-height / 2} width={width} height={height} rx={height / 3} fill={bg} />
-                <text x={0} y={fontSize * 0.35} textAnchor="middle" fontSize={fontSize} fill="#FFFFFF" fontWeight="600">
+                <text
+                    x={0}
+                    y={pixelFontSize * 0.35}
+                    textAnchor="middle"
+                    fontSize={pixelFontSize}
+                    fill="#FFFFFF"
+                    fontWeight="600"
+                >
                     {text}
                 </text>
             </g>
@@ -165,8 +166,8 @@ export const ShapeManipulatorOverlay = (props: ShapeManipulatorOverlayProps) => 
                 <rect
                     x={hoveredBox.left - guideStrokeWidth}
                     y={hoveredBox.top - guideStrokeWidth}
-                    width={Math.max(2, hoveredBox.width + guideStrokeWidth * 2)}
-                    height={Math.max(2, hoveredBox.height + guideStrokeWidth * 2)}
+                    width={Math.max(guideStrokeWidth * 2, hoveredBox.width + guideStrokeWidth * 2)}
+                    height={Math.max(guideStrokeWidth * 2, hoveredBox.height + guideStrokeWidth * 2)}
                     fill="rgba(56, 178, 172, 0.08)"
                     stroke={TEAL}
                     strokeWidth={guideStrokeWidth * 1.4}

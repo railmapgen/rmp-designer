@@ -16,6 +16,12 @@ export const pointerPosToSVGCoord = (
     svgViewBoxMin: { x: number; y: number }
 ) => ({ x: (x * svgViewBoxZoom) / 100 + svgViewBoxMin.x, y: (y * svgViewBoxZoom) / 100 + svgViewBoxMin.y });
 
+/**
+ * Converts a size in screen pixels into SVG user units for the current `svgViewBoxZoom`,
+ * so canvas overlays (handles, snap markers, labels) stay a fixed visual size at every zoom level.
+ */
+export const getScreenToSvgScale = (svgViewBoxZoom: number): number => Math.max(1, svgViewBoxZoom) / 100;
+
 export const roundToNearestN = (x: number, n: number) => Math.round(x / n) * n;
 
 export const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', 10);

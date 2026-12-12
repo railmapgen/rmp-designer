@@ -5,6 +5,7 @@ import { compileAttrRecord, evaluateSvgAttrs, legacyAttrToBinding } from '../../
 import { isUserGroup } from '../../util/group-ops';
 import { SMOOTH_PATH_DATA_ATTR } from '../../util/smooth-path';
 import { updateSvgAtPath } from '../../util/svg-panel';
+import { getScreenToSvgScale } from '../../util/helper';
 import {
     getElemWorldBox,
     makeSnapBox,
@@ -34,6 +35,7 @@ export type ManipulatorHandleKind =
     | 'pattern-scale';
 
 export interface ManipulatorScaleMetrics {
+    scale: number;
     handleRadius: number;
     squareSize: number;
     strokeWidth: number;
@@ -88,8 +90,9 @@ export const roundStep = (value: number, step = 0.5): number => {
 };
 
 export const getManipulatorScaleMetrics = (svgViewBoxZoom: number): ManipulatorScaleMetrics => {
-    const scale = Math.max(0.15, svgViewBoxZoom / 100);
+    const scale = getScreenToSvgScale(svgViewBoxZoom);
     return {
+        scale,
         handleRadius: 4.5 * scale,
         squareSize: 7.5 * scale,
         strokeWidth: 1.4 * scale,
@@ -291,6 +294,7 @@ export const computeManipulatorDragUpdate = (options: {
     } = options;
     const { elem, path, parentOffset, locks, box: startBox } = startTarget;
     const step = shiftKey ? 0.1 : 0.5;
+    const scale = getScreenToSvgScale(svgViewBoxZoom);
 
     // 1. Rect 8-way resize
     if (handle.startsWith('resize-') && elem.type === 'rect') {
@@ -405,7 +409,7 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, updates, components),
             guides,
-            callout: { x: left + width / 2, y: top - 6, text: `${width} × ${height}` },
+            callout: { x: left + width / 2, y: top - 14 * scale, text: `${width} × ${height}` },
         };
     }
 
@@ -424,7 +428,7 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, updates, components),
             guides: [],
-            callout: { x: startBox.left + rx, y: startBox.top - 6, text: `R ${rx}` },
+            callout: { x: startBox.left + rx, y: startBox.top - 14 * scale, text: `R ${rx}` },
         };
     }
 
@@ -455,7 +459,7 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, { r: nextR }, components),
             guides,
-            callout: { x: cx + nextR / 2, y: cy - 6, text: `R ${nextR}` },
+            callout: { x: cx + nextR / 2, y: cy - 14 * scale, text: `R ${nextR}` },
         };
     }
 
@@ -469,7 +473,7 @@ export const computeManipulatorDragUpdate = (options: {
             return {
                 svgs: applyLiteralUpdates(param.svgs, path, { rx }, components),
                 guides: [],
-                callout: { x: cx + rx / 2, y: cy - 6, text: `RX ${rx}` },
+                callout: { x: cx + rx / 2, y: cy - 14 * scale, text: `RX ${rx}` },
             };
         } else {
             if (locks.ry) return undefined;
@@ -477,7 +481,7 @@ export const computeManipulatorDragUpdate = (options: {
             return {
                 svgs: applyLiteralUpdates(param.svgs, path, { ry }, components),
                 guides: [],
-                callout: { x: cx + 8, y: cy + ry / 2, text: `RY ${ry}` },
+                callout: { x: cx + 18 * scale, y: cy + ry / 2, text: `RY ${ry}` },
             };
         }
     }
@@ -496,7 +500,7 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, updates, components),
             guides: [],
-            callout: { x: startBox.centerX, y: pointer.y + 10, text: `边宽 ${nextStroke}` },
+            callout: { x: startBox.centerX, y: pointer.y + 18 * scale, text: `边宽 ${nextStroke}` },
         };
     }
 
@@ -518,7 +522,7 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, { transform: nextTransform }, components),
             guides: [],
-            callout: { x: cx, y: startBox.top - 12, text: `${angle}°` },
+            callout: { x: cx, y: startBox.top - 28 * scale, text: `${angle}°` },
         };
     }
 
@@ -532,7 +536,7 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, updates, components),
             guides: [],
-            callout: { x: pointer.x, y: pointer.y - 8, text: `${localX}, ${localY}` },
+            callout: { x: pointer.x, y: pointer.y - 16 * scale, text: `${localX}, ${localY}` },
         };
     }
 
@@ -545,7 +549,7 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, { 'font-size': nextSize }, components),
             guides: [],
-            callout: { x: startBox.right + 6, y: startBox.bottom, text: `Aa ${nextSize}` },
+            callout: { x: startBox.right + 18 * scale, y: startBox.bottom, text: `Aa ${nextSize}` },
         };
     }
 
@@ -562,7 +566,7 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, { transform: nextTransform }, components),
             guides: [],
-            callout: { x: startBox.centerX, y: startBox.top - 8, text: `${Math.round(nextScale * 100)}%` },
+            callout: { x: startBox.centerX, y: startBox.top - 16 * scale, text: `${Math.round(nextScale * 100)}%` },
         };
     }
 

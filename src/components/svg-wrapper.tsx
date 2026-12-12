@@ -23,7 +23,14 @@ import type { Components } from '../constants/components';
 import { Id, Param, SvgsElem } from '../constants/constants';
 import { SvgsType } from '../constants/svgs';
 import { createPatternElemFromPreset, DEFAULT_PATTERN_PRESET_ID } from '../constants/pattern-presets';
-import { getMousePosition, isMacClient, nanoid, pointerPosToSVGCoord, roundToNearestN } from '../util/helper';
+import {
+    getMousePosition,
+    getScreenToSvgScale,
+    isMacClient,
+    nanoid,
+    pointerPosToSVGCoord,
+    roundToNearestN,
+} from '../util/helper';
 import { useWindowSize } from '../util/hook';
 import { CreateSvgs } from './svgs/createSvgs';
 import svgs from './svgs/module/svgs';
@@ -882,7 +889,7 @@ export default function SvgWrapper(props: {
         }
     });
 
-    const zoomScale = Math.max(0.15, svgViewBoxZoom / 100);
+    const zoomScale = getScreenToSvgScale(svgViewBoxZoom);
     const axisStrokeWidth = 0.8 * zoomScale;
     const axisColor = canvasColor === 'dark' ? '#4A5568' : '#CBD5E0';
 
@@ -890,12 +897,12 @@ export default function SvgWrapper(props: {
         if (!drawingDraft) return null;
         const geom = computeDraftGeometry(drawingDraft);
         const strokeW = 1.2 * zoomScale;
-        const fontSize = 11 * zoomScale;
+        const pixelFontSize = 11;
 
         let shapeNode: React.ReactNode = null;
         let labelText = '';
         let labelX = geom.end.x;
-        let labelY = geom.top - 8 * zoomScale;
+        let labelY = geom.top - 12 * zoomScale;
 
         if (drawingDraft.type === SvgsType.Rect) {
             shapeNode = (
@@ -904,7 +911,7 @@ export default function SvgWrapper(props: {
                     y={geom.top}
                     width={Math.max(0.5, geom.width)}
                     height={Math.max(0.5, geom.height)}
-                    rx={1}
+                    rx={1.5 * zoomScale}
                     fill="rgba(49, 130, 206, 0.16)"
                     stroke="#3182CE"
                     strokeWidth={strokeW}
@@ -937,7 +944,7 @@ export default function SvgWrapper(props: {
             );
             labelText = `R ${roundStep(r, 0.5)}`;
             labelX = (geom.start.x + geom.end.x) / 2;
-            labelY = (geom.start.y + geom.end.y) / 2 - 8 * zoomScale;
+            labelY = (geom.start.y + geom.end.y) / 2 - 12 * zoomScale;
         } else if (drawingDraft.type === SvgsType.Polygon) {
             const cx = geom.left + geom.width / 2;
             const cy = geom.top + geom.height / 2;
@@ -960,20 +967,20 @@ export default function SvgWrapper(props: {
                     x2={geom.end.x}
                     y2={geom.end.y}
                     stroke="#3182CE"
-                    strokeWidth={Math.max(strokeW * 2, 2)}
+                    strokeWidth={Math.max(strokeW * 2, 2 * zoomScale)}
                     strokeLinecap="round"
                 />
             );
             labelText = `L ${roundStep(geom.dist, 0.5)}`;
             labelX = (geom.start.x + geom.end.x) / 2;
-            labelY = (geom.start.y + geom.end.y) / 2 - 8 * zoomScale;
+            labelY = (geom.start.y + geom.end.y) / 2 - 12 * zoomScale;
         } else {
             shapeNode = (
                 <rect
                     x={geom.left}
                     y={geom.top}
-                    width={Math.max(2, geom.width)}
-                    height={Math.max(2, geom.height)}
+                    width={Math.max(2 * zoomScale, geom.width)}
+                    height={Math.max(2 * zoomScale, geom.height)}
                     fill="rgba(49, 130, 206, 0.12)"
                     stroke="#3182CE"
                     strokeWidth={strokeW}
@@ -984,14 +991,14 @@ export default function SvgWrapper(props: {
             labelX = geom.left + geom.width / 2;
         }
 
-        const pillW = Math.max(fontSize * 3, labelText.length * fontSize * 0.65 + 10 * zoomScale);
-        const pillH = fontSize + 6 * zoomScale;
+        const pillW = Math.max(pixelFontSize * 3, labelText.length * pixelFontSize * 0.65 + 10);
+        const pillH = pixelFontSize + 6;
 
         return (
             <g pointerEvents="none">
                 {shapeNode}
                 {geom.dist >= 2 && (
-                    <g transform={`translate(${labelX}, ${labelY})`}>
+                    <g transform={`translate(${labelX}, ${labelY}) scale(${zoomScale})`}>
                         <rect
                             x={-pillW / 2}
                             y={-pillH / 2}
@@ -1002,9 +1009,9 @@ export default function SvgWrapper(props: {
                         />
                         <text
                             x={0}
-                            y={fontSize * 0.35}
+                            y={pixelFontSize * 0.35}
                             textAnchor="middle"
-                            fontSize={fontSize}
+                            fontSize={pixelFontSize}
                             fill="#FFFFFF"
                             fontWeight="600"
                         >
@@ -1209,8 +1216,8 @@ export default function SvgWrapper(props: {
                         <rect
                             x={selectOnlyBox.left - 2 * zoomScale}
                             y={selectOnlyBox.top - 2 * zoomScale}
-                            width={Math.max(2, selectOnlyBox.width + 4 * zoomScale)}
-                            height={Math.max(2, selectOnlyBox.height + 4 * zoomScale)}
+                            width={Math.max(2 * zoomScale, selectOnlyBox.width + 4 * zoomScale)}
+                            height={Math.max(2 * zoomScale, selectOnlyBox.height + 4 * zoomScale)}
                             fill={highlightAttr === 'fill' ? 'rgba(221, 107, 32, 0.22)' : 'rgba(128, 90, 213, 0.08)'}
                             stroke={
                                 highlightAttr === 'stroke' || highlightAttr === 'stroke-width' ? '#DD6B20' : '#805AD5'
@@ -1327,8 +1334,8 @@ export default function SvgWrapper(props: {
                     <rect
                         x={hoveredBox.left - 1.5 * zoomScale}
                         y={hoveredBox.top - 1.5 * zoomScale}
-                        width={Math.max(2, hoveredBox.width + 3 * zoomScale)}
-                        height={Math.max(2, hoveredBox.height + 3 * zoomScale)}
+                        width={Math.max(2 * zoomScale, hoveredBox.width + 3 * zoomScale)}
+                        height={Math.max(2 * zoomScale, hoveredBox.height + 3 * zoomScale)}
                         fill="rgba(56, 178, 172, 0.08)"
                         stroke="#319795"
                         strokeWidth={1.4 * zoomScale}
@@ -1360,8 +1367,8 @@ export default function SvgWrapper(props: {
                                 key={item.id}
                                 x={item.left - 1 * zoomScale}
                                 y={item.top - 1 * zoomScale}
-                                width={Math.max(1, item.width + 2 * zoomScale)}
-                                height={Math.max(1, item.height + 2 * zoomScale)}
+                                width={Math.max(1 * zoomScale, item.width + 2 * zoomScale)}
+                                height={Math.max(1 * zoomScale, item.height + 2 * zoomScale)}
                                 fill="none"
                                 stroke="#63B3ED"
                                 strokeWidth={1 * zoomScale}
@@ -1371,8 +1378,8 @@ export default function SvgWrapper(props: {
                         <rect
                             x={multiOrGroupSelectionBoxes.union.left - 2.5 * zoomScale}
                             y={multiOrGroupSelectionBoxes.union.top - 2.5 * zoomScale}
-                            width={Math.max(2, multiOrGroupSelectionBoxes.union.width + 5 * zoomScale)}
-                            height={Math.max(2, multiOrGroupSelectionBoxes.union.height + 5 * zoomScale)}
+                            width={Math.max(2 * zoomScale, multiOrGroupSelectionBoxes.union.width + 5 * zoomScale)}
+                            height={Math.max(2 * zoomScale, multiOrGroupSelectionBoxes.union.height + 5 * zoomScale)}
                             fill="rgba(49, 130, 206, 0.04)"
                             stroke="#3182CE"
                             strokeWidth={1.5 * zoomScale}

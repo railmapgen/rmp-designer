@@ -1,4 +1,5 @@
 import React from 'react';
+import { getScreenToSvgScale } from '../../util/helper';
 import type { SnapGuide } from '../../util/smart-snap';
 
 interface SmartSnapOverlayProps {
@@ -43,14 +44,33 @@ export const SmartSnapOverlay = (props: SmartSnapOverlayProps) => {
     const { guides, svgViewBoxZoom } = props;
     if (guides.length === 0) return null;
 
-    const scale = Math.max(0.15, svgViewBoxZoom / 100);
+    const scale = getScreenToSvgScale(svgViewBoxZoom);
     const strokeWidth = 1.15 * scale;
     const dashArray = `${4 * scale} ${2.5 * scale}`;
     const markerSize = 2.6 * scale;
     const arrowSize = 4.2 * scale;
-    const fontSize = 10 * scale;
-    const pillH = 14 * scale;
-    const pillPad = 4 * scale;
+    const pixelFontSize = 10;
+    const pixelPillH = 14;
+    const pixelPillPad = 4;
+
+    const renderScreenPill = (x: number, y: number, text: string, bg: string, minWidth: number) => {
+        const pillW = Math.max(minWidth, text.length * pixelFontSize * 0.7 + pixelPillPad * 2);
+        return (
+            <g transform={`translate(${x}, ${y}) scale(${scale})`} pointerEvents="none">
+                <rect x={-pillW / 2} y={-pixelPillH / 2} width={pillW} height={pixelPillH} rx={3} fill={bg} />
+                <text
+                    x={0}
+                    y={pixelFontSize * 0.35}
+                    textAnchor="middle"
+                    fontSize={pixelFontSize}
+                    fill="#FFFFFF"
+                    fontWeight="bold"
+                >
+                    {text}
+                </text>
+            </g>
+        );
+    };
 
     return (
         <g id="rmp-smart-snap-guides" pointerEvents="none">
@@ -75,32 +95,15 @@ export const SmartSnapOverlay = (props: SmartSnapOverlayProps) => {
                             {guide.markers.map((m, mIdx) =>
                                 renderCrossMarker(m.x, m.y, markerSize, color, strokeWidth, `m-${idx}-${mIdx}`)
                             )}
-                            {guide.isOrigin && guide.label && (
-                                <g
-                                    transform={`translate(${guide.axis === 'x' ? guide.position + 6 * scale : (x1 + x2) / 2}, ${
-                                        guide.axis === 'x' ? (y1 + y2) / 2 : guide.position - 6 * scale
-                                    })`}
-                                >
-                                    <rect
-                                        x={-14 * scale}
-                                        y={-pillH / 2}
-                                        width={28 * scale}
-                                        height={pillH}
-                                        rx={3 * scale}
-                                        fill={color}
-                                    />
-                                    <text
-                                        x={0}
-                                        y={fontSize * 0.35}
-                                        textAnchor="middle"
-                                        fontSize={fontSize}
-                                        fill="#FFFFFF"
-                                        fontWeight="bold"
-                                    >
-                                        {guide.label}
-                                    </text>
-                                </g>
-                            )}
+                            {guide.isOrigin &&
+                                guide.label &&
+                                renderScreenPill(
+                                    guide.axis === 'x' ? guide.position + 18 * scale : (x1 + x2) / 2,
+                                    guide.axis === 'x' ? (y1 + y2) / 2 : guide.position - 12 * scale,
+                                    guide.label,
+                                    color,
+                                    28
+                                )}
                         </g>
                     );
                 }
@@ -117,7 +120,6 @@ export const SmartSnapOverlay = (props: SmartSnapOverlayProps) => {
                                 const midX = (x1 + x2) / 2;
                                 const midY = (y1 + y2) / 2;
                                 const text = String(seg.gap);
-                                const pillW = Math.max(18 * scale, text.length * fontSize * 0.7 + pillPad * 2);
 
                                 return (
                                     <g key={`seg-${idx}-${sIdx}`}>
@@ -145,24 +147,7 @@ export const SmartSnapOverlay = (props: SmartSnapOverlayProps) => {
                                             SPACING_COLOR,
                                             `a2-${idx}-${sIdx}`
                                         )}
-                                        <rect
-                                            x={midX - pillW / 2}
-                                            y={midY - pillH / 2 - (isX ? 9 * scale : 0)}
-                                            width={pillW}
-                                            height={pillH}
-                                            rx={3 * scale}
-                                            fill={SPACING_COLOR}
-                                        />
-                                        <text
-                                            x={midX}
-                                            y={midY - (isX ? 9 * scale : 0) + fontSize * 0.35}
-                                            textAnchor="middle"
-                                            fontSize={fontSize}
-                                            fill="#FFFFFF"
-                                            fontWeight="bold"
-                                        >
-                                            {text}
-                                        </text>
+                                        {renderScreenPill(midX, midY - (isX ? 11 * scale : 0), text, SPACING_COLOR, 18)}
                                     </g>
                                 );
                             })}
@@ -173,7 +158,6 @@ export const SmartSnapOverlay = (props: SmartSnapOverlayProps) => {
                 // Equal width / height match guide
                 const offset = 8 * scale;
                 const text = `${guide.axis === 'x' ? 'W' : 'H'} ${guide.size}`;
-                const pillW = Math.max(28 * scale, text.length * fontSize * 0.65 + pillPad * 2);
                 return (
                     <g key={`size-${idx}`}>
                         {guide.boxes.map((b, bIdx) => {
@@ -210,24 +194,13 @@ export const SmartSnapOverlay = (props: SmartSnapOverlayProps) => {
                                         SIZE_COLOR,
                                         `sa2-${idx}-${bIdx}`
                                     )}
-                                    <rect
-                                        x={midX - pillW / 2}
-                                        y={midY + (isX ? 3 * scale : -pillH / 2)}
-                                        width={pillW}
-                                        height={pillH}
-                                        rx={3 * scale}
-                                        fill={SIZE_COLOR}
-                                    />
-                                    <text
-                                        x={midX}
-                                        y={midY + (isX ? 3 * scale + pillH / 2 : 0) + fontSize * 0.35}
-                                        textAnchor="middle"
-                                        fontSize={fontSize}
-                                        fill="#FFFFFF"
-                                        fontWeight="bold"
-                                    >
-                                        {text}
-                                    </text>
+                                    {renderScreenPill(
+                                        midX,
+                                        midY + (isX ? (3 + pixelPillH / 2) * scale : 0),
+                                        text,
+                                        SIZE_COLOR,
+                                        28
+                                    )}
                                 </g>
                             );
                         })}
