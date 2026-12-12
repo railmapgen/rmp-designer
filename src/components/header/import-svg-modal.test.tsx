@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { createTestStore, render } from '../../test-utils';
-import { ImportFromSvg } from './import-svg-modal';
+import { ImportFromSvg, loadSvgs } from './import-svg-modal';
 
 const SIMPLE_SVG =
     '<svg xmlns="http://www.w3.org/2000/svg"><circle r="5" fill="#fff"/><rect width="10" height="4"/></svg>';
@@ -58,5 +58,16 @@ describe('ImportFromSvg dual-mode upload', () => {
         expect(imported.isPattern).toBe(true);
         expect(imported.type).toBe('g');
         expect(imported.children).toHaveLength(105);
+    });
+
+    it('strips script elements, event handler attributes, and javascript URLs on import', () => {
+        const unsafeSvg =
+            '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><rect width="10" height="10" onclick="alert(1)" href="javascript:alert(1)" fill="#000"/></svg>';
+        const nodes = loadSvgs(unsafeSvg);
+        expect(nodes).toHaveLength(1);
+        expect(nodes[0].type).toBe('rect');
+        expect(nodes[0].attrs.onclick).toBeUndefined();
+        expect(nodes[0].attrs.href).toBeUndefined();
+        expect(nodes[0].attrs.fill).toBe('1"#000"');
     });
 });

@@ -35,6 +35,7 @@ import { setLabel, setSvgs, setTransform } from '../../redux/param/param-slice';
 import { backupParam, clearGlobalAlerts, setSelected } from '../../redux/runtime/runtime-slice';
 import { compileAttrRecord, legacyAttrToBinding } from '../../util/attr-binding';
 import { nanoid, readFileAsText } from '../../util/helper';
+import { parseSvgXml, type ParsedXmlNode } from '../../util/parse-svg-xml';
 import { countRawSvgNodes, MAX_EDITABLE_SVG_NODE_COUNT } from '../../util/svg-node-count';
 
 export type SvgImportMode = 'component' | 'pattern';
@@ -58,7 +59,13 @@ export const loadSvgs = (svgString: string): SvgsElem[] => {
                     const trimmedProperty = property.trim();
                     const trimmedValue = value.trim();
                     const camelCaseProperty = trimmedProperty.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-                    styleObj[camelCaseProperty] = trimmedValue;
+                    if (
+                        camelCaseProperty !== '__proto__' &&
+                        camelCaseProperty !== 'constructor' &&
+                        camelCaseProperty !== 'prototype'
+                    ) {
+                        styleObj[camelCaseProperty] = trimmedValue;
+                    }
                 }
             });
             return styleObj;
@@ -66,30 +73,55 @@ export const loadSvgs = (svgString: string): SvgsElem[] => {
         return {};
     }
 
-    function isGarbageAttr(attrName: string): boolean {
-        return (
-            attrName.startsWith('sodipodi:') ||
-            attrName.startsWith('inkscape:') ||
-            attrName.startsWith('xmlns:') ||
-            attrName.startsWith('xml:space')
-        );
+    function isGarbageAttr(attrName: string, attrValue: string): boolean {
+        const lowerName = attrName.toLowerCase();
+        if (
+            lowerName.startsWith('sodipodi:') ||
+            lowerName.startsWith('inkscape:') ||
+            lowerName.startsWith('xmlns:') ||
+            lowerName.startsWith('xml:space') ||
+            lowerName.startsWith('on') ||
+            lowerName === '__proto__' ||
+            lowerName === 'constructor' ||
+            lowerName === 'prototype'
+        ) {
+            return true;
+        }
+        if ((lowerName === 'href' || lowerName === 'xlink:href') && /^\s*javascript:/i.test(attrValue)) {
+            return true;
+        }
+        return false;
     }
 
     function isGarbageNode(tagName: string): boolean {
-        return ['sodipodi:namedview', 'metadata', 'rdf:RDF', 'cc:Work', 'dc:format', 'dc:type', 'dc:title'].includes(
-            tagName
-        );
+        const lowerTag = tagName.toLowerCase();
+        return [
+            'sodipodi:namedview',
+            'metadata',
+            'rdf:rdf',
+            'cc:work',
+            'dc:format',
+            'dc:type',
+            'dc:title',
+            'script',
+            'foreignobject',
+            'iframe',
+            'object',
+            'embed',
+        ].includes(lowerTag);
     }
 
-    function dfs(element: Element): SvgsElem | null {
+    function dfs(element: ParsedXmlNode): SvgsElem | null {
         if (isGarbageNode(element.tagName)) {
             return null;
         }
 
         const attributes: Record<string, string> = {};
         const attrBindings: Record<string, AttrBinding> = {};
-        Array.from(element.attributes).forEach(attr => {
-            if (isGarbageAttr(attr.name)) return;
+        let elementId: string | undefined;
+        element.attributes.forEach(attr => {
+            if (isGarbageAttr(attr.name, attr.value)) return;
+            if (attr.name === 'id') elementId = attr.value;
 
             if (attr.name === 'style') {
                 const styleObj = convertStyleStringToObject(attr.value);
@@ -102,14 +134,14 @@ export const loadSvgs = (svgString: string): SvgsElem[] => {
             }
         });
 
-        if (element.tagName !== 'g' && element.children.length === 0 && element.textContent?.trim()) {
+        if (element.tagName !== 'g' && element.children.length === 0 && element.textContent.trim()) {
             const textVal = element.textContent.trim();
             attributes['_rmp_children_text'] = `1"${textVal}"`;
             attrBindings['_rmp_children_text'] = createLiteralAttrBinding(textVal);
         }
 
         const children: SvgsElem[] = [];
-        Array.from(element.children).forEach(child => {
+        element.children.forEach(child => {
             const parsed = dfs(child);
             if (parsed) children.push(parsed);
         });
@@ -117,20 +149,14 @@ export const loadSvgs = (svgString: string): SvgsElem[] => {
         return {
             id: `id_${nanoid(10)}`,
             type: element.tagName,
-            label: element.getAttribute('id') || nanoid(5),
+            label: elementId || nanoid(5),
             attrs: attributes,
             attrBindings,
             children: children.length ? children : undefined,
         };
     }
 
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(svgString, 'image/svg+xml');
-    if (doc.querySelector('parsererror')) {
-        return [];
-    }
-
-    const svgRoot = doc.documentElement;
+    const svgRoot = parseSvgXml(svgString);
     if (!svgRoot || svgRoot.tagName.toLowerCase() !== 'svg') {
         return [];
     }
