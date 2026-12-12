@@ -4,6 +4,7 @@ import circleSvgs from './circle';
 import pathSvgs from './path';
 import textSvgs from './text';
 import polygonSvgs from './polygon';
+import patternSvgs from './pattern';
 import gSvgs from './g';
 import anySvgs from './any';
 
@@ -13,6 +14,7 @@ const svgs = {
     [SvgsType.Polygon]: polygonSvgs,
     [SvgsType.Path]: pathSvgs,
     [SvgsType.Text]: textSvgs,
+    [SvgsType.Pattern]: patternSvgs,
     [SvgsType.G]: gSvgs,
     [SvgsType.Any]: anySvgs,
 };

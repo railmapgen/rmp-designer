@@ -20,9 +20,17 @@ import {
 import { addSvg, setParam, setSvgs } from '../redux/param/param-slice';
 import { createLiteralAttrBinding, type AttrBinding } from '../constants/attr-binding';
 import type { Components } from '../constants/components';
-import { Id, SvgsElem } from '../constants/constants';
+import { Id, Param, SvgsElem } from '../constants/constants';
 import { SvgsType } from '../constants/svgs';
-import { getMousePosition, isMacClient, nanoid, pointerPosToSVGCoord, roundToNearestN } from '../util/helper';
+import { createPatternElemFromPreset, DEFAULT_PATTERN_PRESET_ID } from '../constants/pattern-presets';
+import {
+    getMousePosition,
+    getScreenToSvgScale,
+    isMacClient,
+    nanoid,
+    pointerPosToSVGCoord,
+    roundToNearestN,
+} from '../util/helper';
 import { useWindowSize } from '../util/hook';
 import { CreateSvgs } from './svgs/createSvgs';
 import svgs from './svgs/module/svgs';
@@ -34,11 +42,61 @@ import { SmoothPathOverlay } from './smooth-path/smooth-path-overlay';
 import { compileAttrBindingToLegacyAttr, compileAttrRecord, legacyAttrToBinding } from '../util/attr-binding';
 import { usePolygonEditor } from './polygon/use-polygon-editor';
 import { PolygonOverlay } from './polygon/polygon-overlay';
+import {
+    collectSnapTargetBoxes,
+    getElemWorldBox,
+    makeSnapBox,
+    shiftSnapBox,
+    snapCoordinate,
+    snapMatchingDimensions,
+    snapMoveBox,
+    unionSnapBoxes,
+    type SnapBox,
+    type SnapGuide,
+} from '../util/smart-snap';
+import { SmartSnapOverlay } from './canvas-manipulator/smart-snap-overlay';
+import { ShapeManipulatorOverlay } from './canvas-manipulator/shape-manipulator-overlay';
+import { useShapeManipulator } from './canvas-manipulator/use-shape-manipulator';
+import { locateSvgElemById, roundStep } from './canvas-manipulator/shape-manipulator-controller';
+import {
+    canGroupSelected,
+    canUngroupSelected,
+    expandSelectedToMembers,
+    getEffectiveCanvasSelectionId,
+    groupSelectedSvgs,
+    isUserGroup,
+    ungroupSelectedSvgs,
+} from '../util/group-ops';
+import { CanvasContextMenu } from './editor/canvas-context-menu';
 
 type AttrPatch = {
     attrs: Record<string, string>;
     attrBindings: Record<string, AttrBinding>;
 };
+
+interface DrawingDraft {
+    type: SvgsType;
+    start: { x: number; y: number };
+    current: { x: number; y: number };
+    shiftKey: boolean;
+    altKey: boolean;
+}
+
+interface NodeDragState {
+    nodeId: Id;
+    moveIds: Set<Id>;
+    startClient: { x: number; y: number };
+    startParam: Param;
+    startSelectedBox: SnapBox | undefined;
+    snapTargets: SnapBox[];
+    hasMoved: boolean;
+}
+
+interface MarqueeDraft {
+    start: { x: number; y: number };
+    current: { x: number; y: number };
+    shiftKey: boolean;
+}
 
 const numericLiteralValue = (value: unknown): number | undefined => {
     if (typeof value !== 'number' && typeof value !== 'string') return undefined;
@@ -67,7 +125,7 @@ const getMovedNumericAttrPatch = (
     const currentValue = getMovableNumericAttrValue(elem, key, components);
     if (currentValue === undefined) return undefined;
 
-    const binding = createLiteralAttrBinding(roundToNearestN(currentValue + delta, 1));
+    const binding = createLiteralAttrBinding(roundStep(currentValue + delta, 0.5));
     return {
         attr: compileAttrBindingToLegacyAttr(binding, components),
         binding,
@@ -130,30 +188,130 @@ const applyAttrPatch = (elem: SvgsElem, patch: AttrPatch | undefined): SvgsElem 
 const isClipboardShortcut = (e: React.KeyboardEvent<SVGSVGElement>, key: 'c' | 'v') =>
     e.key.toLowerCase() === key && (e.ctrlKey || (isMacClient && e.metaKey)) && !e.altKey;
 
-export default function SvgWrapper(props: { height?: number }) {
-    const { height } = props;
+const buildHexagonPoints = (rx: number, ry: number): string => {
+    const pts: string[] = [];
+    for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i - Math.PI / 6;
+        pts.push(`${roundStep(Math.cos(angle) * rx, 0.5)},${roundStep(Math.sin(angle) * ry, 0.5)}`);
+    }
+    return pts.join(' ');
+};
+
+const computeDraftGeometry = (draft: DrawingDraft) => {
+    const { type, start, current, shiftKey } = draft;
+    let endX = current.x;
+    let endY = current.y;
+
+    if (shiftKey && (type === SvgsType.Rect || type === SvgsType.Polygon)) {
+        const dx = endX - start.x;
+        const dy = endY - start.y;
+        const side = Math.max(Math.abs(dx), Math.abs(dy));
+        endX = start.x + (dx >= 0 ? side : -side);
+        endY = start.y + (dy >= 0 ? side : -side);
+    } else if (shiftKey && type === SvgsType.Path) {
+        const dx = endX - start.x;
+        const dy = endY - start.y;
+        const dist = Math.hypot(dx, dy);
+        const angle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+        endX = start.x + Math.cos(angle) * dist;
+        endY = start.y + Math.sin(angle) * dist;
+    }
+
+    const left = Math.min(start.x, endX);
+    const top = Math.min(start.y, endY);
+    const width = Math.abs(endX - start.x);
+    const height = Math.abs(endY - start.y);
+    const dist = Math.hypot(endX - start.x, endY - start.y);
+
+    return { start, end: { x: endX, y: endY }, left, top, width, height, dist };
+};
+
+export default function SvgWrapper(props: {
+    height?: number;
+    readOnly?: boolean;
+    selectOnly?: boolean;
+    highlightAttr?: string;
+}) {
+    const { height, readOnly = false, selectOnly = false, highlightAttr } = props;
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
     const { canvasColor } = useRootSelector(store => store.app);
-    const { selected, mode, active, svgViewBoxMin, svgViewBoxZoom, history, undo_history } = useRootSelector(
-        state => state.runtime
-    );
+    const {
+        selected,
+        hoveredId,
+        snapEnabled,
+        previewLines,
+        mode,
+        active,
+        svgViewBoxMin,
+        svgViewBoxZoom,
+        history,
+        undo_history,
+    } = useRootSelector(state => state.runtime);
     const size = useWindowSize();
-    const svgWidth = (size.width ?? 720) - 40;
-    const svgHeight = height ?? (((size.height ?? 720) - 40) * 3) / 5;
-    const [offset, setOffset] = React.useState({ x: 0, y: 0 });
-    const [svgViewBoxMinTmp, setSvgViewBoxMinTmp] = React.useState({ x: 0, y: 0 }); // temp copy of svgViewBoxMin
+    const svgRef = React.useRef<SVGSVGElement | null>(null);
+    const containerRef = React.useRef<HTMLDivElement | null>(null);
+    const [containerSize, setContainerSize] = React.useState<{ width: number; height: number }>({
+        width: 0,
+        height: 0,
+    });
+
+    React.useEffect(() => {
+        const el = containerRef.current;
+        if (!el || typeof ResizeObserver === 'undefined') return;
+        const update = () => {
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                setContainerSize({ width: rect.width, height: rect.height });
+            }
+        };
+        update();
+        const observer = new ResizeObserver(update);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    const svgWidth = containerSize.width > 0 ? containerSize.width : (size.width ?? 720) - 40;
+    const svgHeight =
+        height ?? (containerSize.height > 0 ? containerSize.height : Math.max(320, (size.height ?? 720) - 44));
+
+    const [panOffset, setPanOffset] = React.useState({ x: 0, y: 0 });
+    const [svgViewBoxMinTmp, setSvgViewBoxMinTmp] = React.useState({ x: 0, y: 0 });
+    const [drawingDraft, setDrawingDraft] = React.useState<DrawingDraft>();
+    const [marqueeDraft, setMarqueeDraft] = React.useState<MarqueeDraft>();
+    const [contextMenuPos, setContextMenuPos] = React.useState<{ x: number; y: number }>();
+    const nodeDragRef = React.useRef<NodeDragState>();
+    const [snapGuides, setSnapGuides] = React.useState<SnapGuide[]>([]);
+
     const components = React.useMemo(() => param.components, [param.components]);
     const svgNodeCount = React.useMemo(() => countSvgNodes(param.svgs), [param.svgs]);
-    const svgTreeEditable = svgNodeCount <= MAX_EDITABLE_SVG_NODE_COUNT;
+    const svgTreeEditable = !readOnly && !selectOnly && svgNodeCount <= MAX_EDITABLE_SVG_NODE_COUNT;
+    const svgNodesClickable = svgTreeEditable || selectOnly;
     const rootPrefixes = React.useMemo(() => new Map(param.svgs.map(s => [s.id, [s.id] as Id[]])), [param.svgs]);
     const canvasBackground =
         canvasColor === 'dark' ? 'var(--chakra-colors-gray-800)' : canvasColor === 'white' ? 'white' : '';
+
+    const measureDomBox = React.useCallback((id: Id) => {
+        const svgEl = svgRef.current;
+        if (!svgEl) return undefined;
+        const node = svgEl.querySelector(`#${CSS.escape ? CSS.escape(id) : id}`) as SVGGraphicsElement | null;
+        if (!node || typeof node.getBBox !== 'function') return undefined;
+        try {
+            const bbox = node.getBBox();
+            if (Number.isFinite(bbox.width) && Number.isFinite(bbox.height) && (bbox.width > 0 || bbox.height > 0)) {
+                return { x: bbox.x, y: bbox.y, width: bbox.width, height: bbox.height };
+            }
+        } catch {
+            // getBBox throws if element is hidden or not rendered in jsdom
+        }
+        return undefined;
+    }, []);
+
     const smoothPathEditor = useSmoothPathEditor({
         param,
         components,
         selected,
-        mode,
+        mode: readOnly ? 'free' : mode,
         active,
         svgViewBoxZoom,
         svgViewBoxMin,
@@ -162,173 +320,487 @@ export default function SvgWrapper(props: { height?: number }) {
         param,
         components,
         selected,
-        mode,
+        mode: readOnly ? 'free' : mode,
         svgViewBoxZoom,
         svgViewBoxMin,
     });
-    const { copySelectedSvg, pasteSvg } = useSvgClipboardActions();
+    const shapeManipulator = useShapeManipulator({
+        param,
+        components,
+        selected,
+        mode: readOnly ? 'free' : mode,
+        svgViewBoxZoom,
+        svgViewBoxMin,
+        snapEnabled,
+        measureDomBox,
+        onSnapGuidesChange: setSnapGuides,
+    });
 
-    const handleBackgroundDown = useEvent((e: React.PointerEvent<SVGSVGElement>) => {
-        if (!svgTreeEditable && (mode.startsWith('svgs-') || mode === 'draw-smooth-path')) {
-            dispatch(setMode('free'));
-            return;
+    const hoveredBox = React.useMemo(() => {
+        if (!hoveredId || !svgNodesClickable) return undefined;
+        const located = locateSvgElemById(param.svgs, hoveredId, components);
+        if (!located) return undefined;
+        return getElemWorldBox(located.elem, components, located.parentOffset, measureDomBox);
+    }, [components, hoveredId, measureDomBox, param.svgs, svgNodesClickable]);
+
+    const selectOnlyBox = React.useMemo(() => {
+        if ((!selectOnly && !highlightAttr) || selected.size === 0) return undefined;
+        const boxes: SnapBox[] = [];
+        selected.forEach(selId => {
+            const located = locateSvgElemById(param.svgs, selId, components);
+            if (located) boxes.push(getElemWorldBox(located.elem, components, located.parentOffset, measureDomBox));
+        });
+        return unionSnapBoxes(boxes);
+    }, [components, highlightAttr, measureDomBox, param.svgs, selectOnly, selected]);
+
+    const { canCopy, copySelectedSvg, pasteSvg } = useSvgClipboardActions();
+
+    const canGroup = React.useMemo(() => canGroupSelected(param.svgs, selected), [param.svgs, selected]);
+    const canUngroup = React.useMemo(() => canUngroupSelected(param.svgs, selected), [param.svgs, selected]);
+
+    const handleGroupSelected = useEvent(() => {
+        const result = groupSelectedSvgs(param.svgs, selected);
+        if (!result) return;
+        dispatch(backupParam(param));
+        dispatch(setSvgs(result.svgs));
+        dispatch(setSelected(new Set<Id>([result.groupId])));
+    });
+
+    const handleUngroupSelected = useEvent(() => {
+        const result = ungroupSelectedSvgs(param.svgs, selected);
+        if (!result) return;
+        dispatch(backupParam(param));
+        dispatch(setSvgs(result.svgs));
+        dispatch(setSelected(new Set<Id>(result.ungroupedIds)));
+    });
+
+    const handleDeleteSelected = useEvent(() => {
+        if (selected.size === 0) return;
+        const dfsRemove = (data: SvgsElem[]): SvgsElem[] =>
+            data
+                .filter(s => !selected.has(s.id))
+                .map(s => {
+                    const children = s.children ? dfsRemove(s.children) : undefined;
+                    return { ...s, children: children && children.length > 0 ? children : undefined };
+                })
+                .filter(s => !(isUserGroup(s) && (!s.children || s.children.length === 0)));
+        dispatch(backupParam(param));
+        dispatch(setSvgs(dfsRemove(param.svgs)));
+        dispatch(clearGlobalAlerts());
+        dispatch(clearSelected());
+    });
+
+    const multiOrGroupSelectionBoxes = React.useMemo(() => {
+        if (!svgTreeEditable || selected.size === 0)
+            return { union: undefined as SnapBox | undefined, items: [] as SnapBox[] };
+        const selectedArr = Array.from(selected);
+        const isSingleUserGroup =
+            selectedArr.length === 1 &&
+            (() => {
+                const loc = locateSvgElemById(param.svgs, selectedArr[0], components);
+                return Boolean(loc && isUserGroup(loc.elem));
+            })();
+        if (selectedArr.length <= 1 && !isSingleUserGroup) {
+            return { union: undefined as SnapBox | undefined, items: [] as SnapBox[] };
         }
+        const members = expandSelectedToMembers(param.svgs, selected);
+        const items: SnapBox[] = [];
+        members.forEach(m => {
+            const loc = locateSvgElemById(param.svgs, m.id, components);
+            if (loc) items.push(getElemWorldBox(loc.elem, components, loc.parentOffset, measureDomBox));
+        });
+        return { union: unionSnapBoxes(items), items };
+    }, [components, measureDomBox, param.svgs, selected, svgTreeEditable]);
 
-        if (smoothPathEditor.handleBackgroundDown(e)) return;
+    const commitDrawnShape = useEvent((draft: DrawingDraft) => {
+        const geom = computeDraftGeometry(draft);
+        const isDrag = geom.dist >= 2;
+        const type = draft.type;
+        const id: Id = `id_${nanoid(10)}`;
 
-        const { x, y } = getMousePosition(e);
-        if (mode.startsWith('svgs-')) {
-            dispatch(setMode('free'));
-            const rand = nanoid(10);
-            const id: Id = `id_${rand}`;
-            const { x: svgX, y: svgY } = pointerPosToSVGCoord(x, y, svgViewBoxZoom, svgViewBoxMin);
-            const type = mode.slice(5) as SvgsType;
+        let newElem: SvgsElem;
+        if (type === SvgsType.Pattern) {
+            const cx = isDrag ? roundStep(geom.left + geom.width / 2, 0.5) : roundToNearestN(geom.start.x, 1);
+            const cy = isDrag ? roundStep(geom.top + geom.height / 2, 0.5) : roundToNearestN(geom.start.y, 1);
+            const scale = isDrag ? Math.max(0.4, roundStep(Math.max(geom.width, geom.height) / 10, 0.1)) : 1;
+            newElem = createPatternElemFromPreset(DEFAULT_PATTERN_PRESET_ID, cx, cy, components, { id, scale });
+        } else {
             const attrBindings: Record<string, AttrBinding> = {
                 ...structuredClone(svgs[type].defaultAttrBindings),
-                x: createLiteralAttrBinding(roundToNearestN(svgX, 1)),
-                y: createLiteralAttrBinding(roundToNearestN(svgY, 1)),
+                x: createLiteralAttrBinding(roundToNearestN(geom.start.x, 1)),
+                y: createLiteralAttrBinding(roundToNearestN(geom.start.y, 1)),
             };
 
-            const svgElem: SvgsElem = {
+            if (isDrag) {
+                if (type === SvgsType.Rect) {
+                    attrBindings.x = createLiteralAttrBinding(roundStep(geom.left, 0.5));
+                    attrBindings.y = createLiteralAttrBinding(roundStep(geom.top, 0.5));
+                    attrBindings.width = createLiteralAttrBinding(Math.max(1, roundStep(geom.width, 0.5)));
+                    attrBindings.height = createLiteralAttrBinding(Math.max(1, roundStep(geom.height, 0.5)));
+                } else if (type === SvgsType.Circle) {
+                    attrBindings.x = createLiteralAttrBinding(roundStep(geom.start.x, 0.5));
+                    attrBindings.y = createLiteralAttrBinding(roundStep(geom.start.y, 0.5));
+                    attrBindings.r = createLiteralAttrBinding(Math.max(1, roundStep(geom.dist, 0.5)));
+                } else if (type === SvgsType.Polygon) {
+                    attrBindings.x = createLiteralAttrBinding(roundStep(geom.left + geom.width / 2, 0.5));
+                    attrBindings.y = createLiteralAttrBinding(roundStep(geom.top + geom.height / 2, 0.5));
+                    attrBindings.points = createLiteralAttrBinding(
+                        buildHexagonPoints(Math.max(2, geom.width / 2), Math.max(2, geom.height / 2))
+                    );
+                } else if (type === SvgsType.Path) {
+                    const dx = roundStep(geom.end.x - geom.start.x, 0.5);
+                    const dy = roundStep(geom.end.y - geom.start.y, 0.5);
+                    attrBindings.x = createLiteralAttrBinding(roundStep(geom.start.x, 0.5));
+                    attrBindings.y = createLiteralAttrBinding(roundStep(geom.start.y, 0.5));
+                    attrBindings.d = createLiteralAttrBinding(`M 0 0 L ${dx} ${dy}`);
+                } else if (type === SvgsType.Text) {
+                    const fontSize = Math.min(48, Math.max(6, roundStep(Math.max(geom.height, 8), 0.5)));
+                    attrBindings.x = createLiteralAttrBinding(roundStep(geom.start.x, 0.5));
+                    attrBindings.y = createLiteralAttrBinding(roundStep(geom.start.y, 0.5));
+                    attrBindings['font-size'] = createLiteralAttrBinding(fontSize);
+                }
+            }
+
+            newElem = {
                 id,
                 type,
                 label: nanoid(5),
                 attrs: compileAttrRecord({}, attrBindings, components),
                 attrBindings,
             };
-            dispatch(backupParam(param));
-            dispatch(addSvg(svgElem));
-        } else if (mode === 'free') {
-            // set initial position of the pointer, this is used in handleBackgroundMove
-            setOffset({ x, y });
+        }
+
+        dispatch(backupParam(param));
+        dispatch(addSvg(newElem));
+        dispatch(setMode('free'));
+        dispatch(setSelected(new Set<Id>([newElem.id])));
+    });
+
+    const handleBackgroundDown = useEvent((e: React.PointerEvent<SVGSVGElement>) => {
+        if (e.button === 2) return;
+        if (contextMenuPos) setContextMenuPos(undefined);
+
+        if (!svgTreeEditable && (mode.startsWith('svgs-') || mode === 'draw-smooth-path')) {
+            dispatch(setMode('free'));
+            return;
+        }
+
+        if (!readOnly && !selectOnly && smoothPathEditor.handleBackgroundDown(e)) return;
+
+        const { x, y } = getMousePosition(e);
+        if (!readOnly && !selectOnly && mode === 'select') {
+            const start = pointerPosToSVGCoord(x, y, svgViewBoxZoom, svgViewBoxMin);
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            setMarqueeDraft({ start, current: start, shiftKey: e.shiftKey });
+        } else if (!readOnly && !selectOnly && mode.startsWith('svgs-')) {
+            const rawCoord = pointerPosToSVGCoord(x, y, svgViewBoxZoom, svgViewBoxMin);
+            const snapTargets = collectSnapTargetBoxes(param.svgs, new Set(), components, measureDomBox);
+            const sx = snapCoordinate({
+                value: rawCoord.x,
+                axis: 'x',
+                crossStart: rawCoord.y - 10,
+                crossEnd: rawCoord.y + 10,
+                targets: snapTargets,
+                svgViewBoxZoom,
+                enabled: snapEnabled,
+                bypass: e.altKey,
+            });
+            const sy = snapCoordinate({
+                value: rawCoord.y,
+                axis: 'y',
+                crossStart: rawCoord.x - 10,
+                crossEnd: rawCoord.x + 10,
+                targets: snapTargets,
+                svgViewBoxZoom,
+                enabled: snapEnabled,
+                bypass: e.altKey,
+            });
+            const start = { x: sx.value, y: sy.value };
+            const type = mode.slice(5) as SvgsType;
+            e.currentTarget.setPointerCapture?.(e.pointerId);
+            setDrawingDraft({ type, start, current: start, shiftKey: e.shiftKey, altKey: e.altKey });
+            setSnapGuides([...sx.guides, ...sy.guides]);
+        } else if (mode === 'free' || readOnly || selectOnly) {
+            setPanOffset({ x, y });
             setSvgViewBoxMinTmp(svgViewBoxMin);
             if (!e.shiftKey) {
-                // when user holding the shift key and mis-click the background
-                // preserve the current selection
                 dispatch(setActive('background'));
-                dispatch(clearSelected());
+                if (!readOnly && !selectOnly) dispatch(clearSelected());
             }
         }
     });
+
     const handleBackgroundMove = useEvent((e: React.PointerEvent<SVGSVGElement>) => {
-        if (smoothPathEditor.handleBackgroundMove(e)) return;
+        if (!readOnly && smoothPathEditor.handleBackgroundMove(e)) return;
 
         const { x, y } = getMousePosition(e);
+        if (marqueeDraft) {
+            const current = pointerPosToSVGCoord(x, y, svgViewBoxZoom, svgViewBoxMin);
+            setMarqueeDraft({ ...marqueeDraft, current, shiftKey: e.shiftKey });
+            return;
+        }
+        if (drawingDraft) {
+            const rawCoord = pointerPosToSVGCoord(x, y, svgViewBoxZoom, svgViewBoxMin);
+            const snapTargets = collectSnapTargetBoxes(param.svgs, new Set(), components, measureDomBox);
+            const sx = snapCoordinate({
+                value: rawCoord.x,
+                axis: 'x',
+                crossStart: Math.min(drawingDraft.start.y, rawCoord.y),
+                crossEnd: Math.max(drawingDraft.start.y, rawCoord.y),
+                targets: snapTargets,
+                svgViewBoxZoom,
+                enabled: snapEnabled,
+                bypass: e.altKey,
+            });
+            const sy = snapCoordinate({
+                value: rawCoord.y,
+                axis: 'y',
+                crossStart: Math.min(drawingDraft.start.x, rawCoord.x),
+                crossEnd: Math.max(drawingDraft.start.x, rawCoord.x),
+                targets: snapTargets,
+                svgViewBoxZoom,
+                enabled: snapEnabled,
+                bypass: e.altKey,
+            });
+
+            let curX = sx.value;
+            let curY = sy.value;
+            const nextGuides: SnapGuide[] = [...sx.guides, ...sy.guides];
+
+            // Equal width/height snapping during rect drag-draw when edge did not snap directly
+            if (drawingDraft.type === SvgsType.Rect && nextGuides.length === 0) {
+                const draftBox = makeSnapBox(
+                    Math.min(drawingDraft.start.x, curX),
+                    Math.min(drawingDraft.start.y, curY),
+                    Math.abs(curX - drawingDraft.start.x),
+                    Math.abs(curY - drawingDraft.start.y)
+                );
+                const dimSnap = snapMatchingDimensions({
+                    box: draftBox,
+                    targets: snapTargets,
+                    svgViewBoxZoom,
+                    enabled: snapEnabled,
+                    bypass: e.altKey,
+                });
+                if (dimSnap.snappedWidth) {
+                    curX = drawingDraft.start.x + (curX >= drawingDraft.start.x ? dimSnap.width : -dimSnap.width);
+                }
+                if (dimSnap.snappedHeight) {
+                    curY = drawingDraft.start.y + (curY >= drawingDraft.start.y ? dimSnap.height : -dimSnap.height);
+                }
+                nextGuides.push(...dimSnap.guides);
+            }
+
+            setDrawingDraft({
+                ...drawingDraft,
+                current: { x: curX, y: curY },
+                shiftKey: e.shiftKey,
+                altKey: e.altKey,
+            });
+            setSnapGuides(nextGuides);
+            return;
+        }
+
         if (active === 'background') {
             dispatch(
                 setSvgViewBoxMin({
-                    x: svgViewBoxMinTmp.x + ((offset.x - x) * svgViewBoxZoom) / 100,
-                    y: svgViewBoxMinTmp.y + ((offset.y - y) * svgViewBoxZoom) / 100,
+                    x: svgViewBoxMinTmp.x + ((panOffset.x - x) * svgViewBoxZoom) / 100,
+                    y: svgViewBoxMinTmp.y + ((panOffset.y - y) * svgViewBoxZoom) / 100,
                 })
             );
         }
     });
+
     const handleBackgroundUp = useEvent((e: React.PointerEvent<SVGSVGElement>) => {
-        if (smoothPathEditor.handleBackgroundUp(e)) return;
+        if (!readOnly && smoothPathEditor.handleBackgroundUp(e)) return;
+
+        if (marqueeDraft) {
+            const left = Math.min(marqueeDraft.start.x, marqueeDraft.current.x);
+            const right = Math.max(marqueeDraft.start.x, marqueeDraft.current.x);
+            const top = Math.min(marqueeDraft.start.y, marqueeDraft.current.y);
+            const bottom = Math.max(marqueeDraft.start.y, marqueeDraft.current.y);
+            const hitIds: Id[] = [];
+            for (const elem of param.svgs) {
+                const box = getElemWorldBox(elem, components, { x: 0, y: 0 }, measureDomBox);
+                const intersects = box.right >= left && box.left <= right && box.bottom >= top && box.top <= bottom;
+                if (intersects) hitIds.push(elem.id);
+            }
+            const nextSelected = new Set<Id>([...(marqueeDraft.shiftKey ? Array.from(selected) : []), ...hitIds]);
+            dispatch(setSelected(nextSelected));
+            dispatch(setMode('free'));
+            setMarqueeDraft(undefined);
+            return;
+        }
+
+        if (drawingDraft) {
+            const finalDraft = drawingDraft;
+            setDrawingDraft(undefined);
+            setSnapGuides([]);
+            commitDrawnShape(finalDraft);
+            return;
+        }
 
         if (active === 'background' && !e.shiftKey) {
-            dispatch(setActive(undefined)); // svg mouse event only
+            dispatch(setActive(undefined));
         }
     });
-    const handlePointerDown = useEvent((node: Id, path: Id[], e: React.PointerEvent<SVGElement>) => {
+
+    const handlePointerDown = useEvent((node: Id, _path: Id[], e: React.PointerEvent<SVGElement>) => {
+        if (readOnly || e.button === 2) return;
+        if (contextMenuPos) setContextMenuPos(undefined);
+
+        if (selectOnly) {
+            e.stopPropagation();
+            dispatch(setSelected(new Set<Id>([node])));
+            return;
+        }
+        if (mode === 'select') {
+            dispatch(setMode('free'));
+        } else if (mode !== 'free') {
+            // If user is in shape-drawing mode, let the click start drawing instead of selecting underlying shapes
+            return;
+        }
+
         e.stopPropagation();
 
         const el = e.currentTarget;
-        const { x, y } = getMousePosition(e);
-        el.setPointerCapture(e.pointerId);
+        el.setPointerCapture?.(e.pointerId);
 
-        setOffset({ x, y });
+        const targetId = getEffectiveCanvasSelectionId(param.svgs, node, selected);
 
-        dispatch(backupParam(param));
-        dispatch(setActive(node));
-
-        if (!e.shiftKey) {
-            // no shift key -> non multiple selection case
-            if (path.filter(s => selected.has(s)).length === 0) {
-                // set the current as the only one no matter what the previous selected were
-                dispatch(setSelected(new Set<Id>([node])));
+        if (e.shiftKey) {
+            if (selected.has(targetId)) {
+                dispatch(removeSelected(targetId));
             } else {
-                // no-op as users may drag the previously selected node(s) for the current selected
+                dispatch(addSelected(targetId));
             }
-        } else {
-            // shift key pressed -> multiple selection case
-            if (selected.has(node)) {
-                // remove current if it is already in the multiple selection
-                dispatch(removeSelected(node));
-            } else {
-                // add current in the multiple selection
-                dispatch(addSelected(node));
-            }
+            return;
         }
+
+        const alreadySelected = selected.has(targetId);
+
+        if (!alreadySelected) {
+            // Select-first-then-adjust: clicking an unselected element (or group) selects it cleanly without moving
+            dispatch(setSelected(new Set<Id>([targetId])));
+            return;
+        }
+
+        // Element or group is already selected -> start smart-snapped drag move using stable viewport clientX/clientY
+        const membersToMove = expandSelectedToMembers(param.svgs, selected);
+        const moveIds = new Set<Id>(membersToMove.map(m => m.id));
+        const selectedBoxes: SnapBox[] = [];
+        selected.forEach(selId => {
+            const located = locateSvgElemById(param.svgs, selId, components);
+            if (located) {
+                selectedBoxes.push(getElemWorldBox(located.elem, components, located.parentOffset, measureDomBox));
+            }
+        });
+        const startSelectedBox = unionSnapBoxes(selectedBoxes);
+        const excludeFromSnap = new Set<Id>([...Array.from(selected), ...Array.from(moveIds)]);
+        const snapTargets = collectSnapTargetBoxes(param.svgs, excludeFromSnap, components, measureDomBox);
+
+        dispatch(setActive(node));
+        nodeDragRef.current = {
+            nodeId: node,
+            moveIds,
+            startClient: { x: e.clientX, y: e.clientY },
+            startParam: param,
+            startSelectedBox,
+            snapTargets,
+            hasMoved: false,
+        };
     });
-    const handlePointerMove = useEvent((node: Id, path: Id[], e: React.PointerEvent<SVGElement>) => {
-        const { x, y } = getMousePosition(e);
+
+    const handlePointerMove = useEvent((node: Id, _path: Id[], e: React.PointerEvent<SVGElement>) => {
+        if (readOnly || selectOnly) return;
+        const drag = nodeDragRef.current;
+        if (mode !== 'free' || active !== node || !drag || drag.nodeId !== node) return;
+
         e.stopPropagation();
 
-        const dfsMoveNodes = (svgs: SvgsElem[]): SvgsElem[] => {
-            if (svgs.length === 0) {
-                return [];
-            }
-            return svgs.map(s => {
-                if (selected.has(s.id)) {
-                    const dx = ((x - offset.x) * svgViewBoxZoom) / 100;
-                    const dy = ((y - offset.y) * svgViewBoxZoom) / 100;
+        const clientDx = e.clientX - drag.startClient.x;
+        const clientDy = e.clientY - drag.startClient.y;
+        if (!drag.hasMoved && Math.hypot(clientDx, clientDy) < 2) {
+            return;
+        }
+
+        if (!drag.hasMoved) {
+            drag.hasMoved = true;
+            dispatch(backupParam(drag.startParam));
+        }
+
+        const rawDx = (clientDx * svgViewBoxZoom) / 100;
+        const rawDy = (clientDy * svgViewBoxZoom) / 100;
+
+        let finalDx = rawDx;
+        let finalDy = rawDy;
+        if (drag.startSelectedBox) {
+            const proposed = shiftSnapBox(drag.startSelectedBox, rawDx, rawDy);
+            const snapped = snapMoveBox({
+                proposedBox: proposed,
+                targets: drag.snapTargets,
+                svgViewBoxZoom,
+                enabled: snapEnabled,
+                bypass: e.altKey,
+            });
+            finalDx = rawDx + snapped.dx;
+            finalDy = rawDy + snapped.dy;
+            setSnapGuides(snapped.guides);
+        } else {
+            setSnapGuides([]);
+        }
+
+        const dfsMoveNodes = (list: SvgsElem[]): SvgsElem[] => {
+            if (list.length === 0) return [];
+            return list.map(s => {
+                if (isUserGroup(s)) {
+                    const ch = s.children ? dfsMoveNodes(s.children) : undefined;
+                    return { ...s, attrs: {}, attrBindings: {}, children: ch && ch.length !== 0 ? ch : undefined };
+                }
+                if (drag.moveIds.has(s.id)) {
                     const hasPositionAttr = hasSvgAttr(s, 'x') || hasSvgAttr(s, 'y');
                     const hasTransformAttr = hasSvgAttr(s, 'transform');
                     if (hasPositionAttr || (!hasPositionAttr && !hasTransformAttr)) {
-                        return applyAttrPatch(s, getMovedPositionPatch(s, dx, dy, components));
+                        return applyAttrPatch(s, getMovedPositionPatch(s, finalDx, finalDy, components));
                     } else if (hasTransformAttr) {
-                        return applyAttrPatch(s, getMovedTransformPatch(s, dx, dy, components));
-                    } else {
-                        return s;
+                        return applyAttrPatch(s, getMovedTransformPatch(s, finalDx, finalDy, components));
                     }
-                } else {
-                    if (s.children && s.children.length > 0) {
-                        const ch = dfsMoveNodes(s.children);
-                        return { ...s, children: ch.length !== 0 ? ch : undefined };
-                    } else {
-                        return s;
-                    }
+                    return s;
                 }
+                if (s.children && s.children.length > 0 && !s.isPattern) {
+                    const ch = dfsMoveNodes(s.children);
+                    return { ...s, children: ch.length !== 0 ? ch : undefined };
+                }
+                return s;
             });
         };
 
-        if (mode === 'free' && active === node) {
-            dispatch(setSvgs(dfsMoveNodes(param.svgs)));
-        }
+        dispatch(setSvgs(dfsMoveNodes(drag.startParam.svgs)));
     });
-    const handlePointerUp = useEvent((node: Id, path: Id[], e: React.PointerEvent<SVGElement>) => {
-        // if (mode === 'free') {
-        // if (active) {
-        // the node is pointed down before
-        // check the offset and if it's not 0, it must be a click not move
-        // const { x, y } = getMousePosition(e);
-        // if (offset.x - x === 0 && offset.y - y === 0) {
-        // no-op for click as the node is already added in pointer down
-        // } else {
-        // its a moving node operation
-        // }
-        // } else {
-        // no-op for a new node is just placed, already added to selected in pointer down
-        // }
-        // }
+
+    const handlePointerUp = useEvent((_node: Id, _path: Id[], e: React.PointerEvent<SVGElement>) => {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+            e.currentTarget.releasePointerCapture?.(e.pointerId);
+        }
+        if (nodeDragRef.current) {
+            nodeDragRef.current = undefined;
+            setSnapGuides([]);
+        }
         dispatch(setActive(undefined));
     });
 
     const handleBackgroundWheel = useEvent((e: React.WheelEvent<SVGSVGElement>) => {
         e.stopPropagation();
+        const step = svgViewBoxZoom <= 25 ? 2 : svgViewBoxZoom <= 80 ? 5 : 10;
         let newSvgViewBoxZoom = svgViewBoxZoom;
-        if (e.deltaY > 0 && svgViewBoxZoom + 10 < 400) newSvgViewBoxZoom = svgViewBoxZoom + 10;
-        else if (e.deltaY < 0 && svgViewBoxZoom - 10 > 0) newSvgViewBoxZoom = svgViewBoxZoom - 10;
+        if (e.deltaY > 0) newSvgViewBoxZoom = Math.min(400, svgViewBoxZoom + step);
+        else if (e.deltaY < 0) newSvgViewBoxZoom = Math.max(5, svgViewBoxZoom - step);
+        if (newSvgViewBoxZoom === svgViewBoxZoom) return;
         dispatch(setSvgViewBoxZoom(newSvgViewBoxZoom));
 
-        // the position the pointer points will still be in the same place after zooming
         const { x, y } = getMousePosition(e);
         const bbox = e.currentTarget.getBoundingClientRect();
-        // calculate the proportion of the pointer in the canvas
-        const [x_factor, y_factor] = [x / bbox.width, y / bbox.height];
-        // the final svgViewBoxMin will be the position the pointer points minus
-        // the left/top part of the new canvas (new width/height times the proportion)
+        const [x_factor, y_factor] = [bbox.width ? x / bbox.width : 0.5, bbox.height ? y / bbox.height : 0.5];
         dispatch(
             setSvgViewBoxMin({
                 x: svgViewBoxMin.x + (x * svgViewBoxZoom) / 100 - ((svgWidth * newSvgViewBoxZoom) / 100) * x_factor,
@@ -344,14 +816,43 @@ export default function SvgWrapper(props: { height?: number }) {
     });
 
     const handleKeyDown = useEvent(async (e: React.KeyboardEvent<SVGSVGElement>) => {
-        // tabIndex need to be on the element to make onKeyDown worked
-        // https://www.delftstack.com/howto/react/onkeydown-react/
+        if (readOnly || selectOnly) return;
         if (isClipboardShortcut(e, 'c')) {
             e.preventDefault();
             await copySelectedSvg();
         } else if (isClipboardShortcut(e, 'v')) {
             e.preventDefault();
             await pasteSvg();
+        } else if (e.key.toLowerCase() === 'g' && (isMacClient ? e.metaKey : e.ctrlKey)) {
+            e.preventDefault();
+            if (e.shiftKey) {
+                handleUngroupSelected();
+            } else {
+                handleGroupSelected();
+            }
+        } else if (e.key === 'Escape') {
+            if (contextMenuPos) {
+                setContextMenuPos(undefined);
+            } else if (marqueeDraft) {
+                setMarqueeDraft(undefined);
+            } else if (drawingDraft) {
+                setDrawingDraft(undefined);
+                setSnapGuides([]);
+            } else if (mode !== 'free') {
+                dispatch(setMode('free'));
+            } else {
+                dispatch(clearSelected());
+            }
+        } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'v') {
+            dispatch(setMode('free'));
+        } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'r') {
+            dispatch(setMode(`svgs-${SvgsType.Rect}`));
+        } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'c') {
+            dispatch(setMode(`svgs-${SvgsType.Circle}`));
+        } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 't') {
+            dispatch(setMode(`svgs-${SvgsType.Text}`));
+        } else if (!e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === 'p') {
+            dispatch(setMode(`svgs-${SvgsType.Path}`));
         } else if (isMacClient ? e.key === 'Backspace' : e.key === 'Delete') {
             if (smoothPathEditor.handleKeyDelete()) {
                 e.preventDefault();
@@ -361,19 +862,8 @@ export default function SvgWrapper(props: { height?: number }) {
                 e.preventDefault();
                 return;
             }
-            // remove all the selected nodes and edges
             if (selected.size > 0) {
-                const dfsRemove = (data: SvgsElem[]): SvgsElem[] => {
-                    const p = data.filter(s => !selected.has(s.id));
-                    return p.map(s => {
-                        const children = s.children ? dfsRemove(s.children) : undefined;
-                        return { ...s, children: children ? (children.length === 0 ? [] : children) : undefined };
-                    });
-                };
-                dispatch(backupParam(param));
-                dispatch(setSvgs(dfsRemove(param.svgs)));
-                dispatch(clearGlobalAlerts());
-                dispatch(clearSelected());
+                handleDeleteSelected();
             }
         } else if (e.key.startsWith('Arrow')) {
             const d = 100;
@@ -381,14 +871,12 @@ export default function SvgWrapper(props: { height?: number }) {
             const y_factor = e.key.endsWith('Up') ? -1 : e.key.endsWith('Down') ? 1 : 0;
             dispatch(setSvgViewBoxMin(pointerPosToSVGCoord(d * x_factor, d * y_factor, svgViewBoxZoom, svgViewBoxMin)));
         } else if (e.key === 'z' && (isMacClient ? e.metaKey && !e.shiftKey : e.ctrlKey)) {
-            if (isMacClient) e.preventDefault(); // Cmd Z will step backward in safari and chrome
+            if (isMacClient) e.preventDefault();
             if (history.length > 0) {
                 dispatch(backupUndo(param));
                 dispatch(setParam(history[history.length - 1]));
                 dispatch(backupRemove());
             }
-        } else if (e.key === 's') {
-            // dispatch(setMode('select'));
         } else if (
             (isMacClient && e.key === 'z' && e.metaKey && e.shiftKey) ||
             (!isMacClient && e.key === 'y' && e.ctrlKey)
@@ -401,74 +889,549 @@ export default function SvgWrapper(props: { height?: number }) {
         }
     });
 
+    const zoomScale = getScreenToSvgScale(svgViewBoxZoom);
+    const axisStrokeWidth = 0.8 * zoomScale;
+    const axisColor = canvasColor === 'dark' ? '#4A5568' : '#CBD5E0';
+
+    const renderDrawingPreview = () => {
+        if (!drawingDraft) return null;
+        const geom = computeDraftGeometry(drawingDraft);
+        const strokeW = 1.2 * zoomScale;
+        const pixelFontSize = 11;
+
+        let shapeNode: React.ReactNode = null;
+        let labelText = '';
+        let labelX = geom.end.x;
+        let labelY = geom.top - 12 * zoomScale;
+
+        if (drawingDraft.type === SvgsType.Rect) {
+            shapeNode = (
+                <rect
+                    x={geom.left}
+                    y={geom.top}
+                    width={Math.max(0.5, geom.width)}
+                    height={Math.max(0.5, geom.height)}
+                    rx={1.5 * zoomScale}
+                    fill="rgba(49, 130, 206, 0.16)"
+                    stroke="#3182CE"
+                    strokeWidth={strokeW}
+                />
+            );
+            labelText = `${roundStep(geom.width, 0.5)} × ${roundStep(geom.height, 0.5)}`;
+            labelX = geom.left + geom.width / 2;
+        } else if (drawingDraft.type === SvgsType.Circle) {
+            const r = Math.max(0.5, geom.dist);
+            shapeNode = (
+                <>
+                    <circle
+                        cx={geom.start.x}
+                        cy={geom.start.y}
+                        r={r}
+                        fill="rgba(49, 130, 206, 0.16)"
+                        stroke="#3182CE"
+                        strokeWidth={strokeW}
+                    />
+                    <line
+                        x1={geom.start.x}
+                        y1={geom.start.y}
+                        x2={geom.end.x}
+                        y2={geom.end.y}
+                        stroke="#DD6B20"
+                        strokeWidth={strokeW}
+                        strokeDasharray={`${3 * zoomScale} ${2 * zoomScale}`}
+                    />
+                </>
+            );
+            labelText = `R ${roundStep(r, 0.5)}`;
+            labelX = (geom.start.x + geom.end.x) / 2;
+            labelY = (geom.start.y + geom.end.y) / 2 - 12 * zoomScale;
+        } else if (drawingDraft.type === SvgsType.Polygon) {
+            const cx = geom.left + geom.width / 2;
+            const cy = geom.top + geom.height / 2;
+            shapeNode = (
+                <polygon
+                    transform={`translate(${cx}, ${cy})`}
+                    points={buildHexagonPoints(Math.max(1, geom.width / 2), Math.max(1, geom.height / 2))}
+                    fill="rgba(49, 130, 206, 0.16)"
+                    stroke="#3182CE"
+                    strokeWidth={strokeW}
+                />
+            );
+            labelText = `${roundStep(geom.width, 0.5)} × ${roundStep(geom.height, 0.5)}`;
+            labelX = cx;
+        } else if (drawingDraft.type === SvgsType.Path) {
+            shapeNode = (
+                <line
+                    x1={geom.start.x}
+                    y1={geom.start.y}
+                    x2={geom.end.x}
+                    y2={geom.end.y}
+                    stroke="#3182CE"
+                    strokeWidth={Math.max(strokeW * 2, 2 * zoomScale)}
+                    strokeLinecap="round"
+                />
+            );
+            labelText = `L ${roundStep(geom.dist, 0.5)}`;
+            labelX = (geom.start.x + geom.end.x) / 2;
+            labelY = (geom.start.y + geom.end.y) / 2 - 12 * zoomScale;
+        } else {
+            shapeNode = (
+                <rect
+                    x={geom.left}
+                    y={geom.top}
+                    width={Math.max(2 * zoomScale, geom.width)}
+                    height={Math.max(2 * zoomScale, geom.height)}
+                    fill="rgba(49, 130, 206, 0.12)"
+                    stroke="#3182CE"
+                    strokeWidth={strokeW}
+                    strokeDasharray={`${3 * zoomScale} ${2 * zoomScale}`}
+                />
+            );
+            labelText = `${roundStep(geom.width, 0.5)} × ${roundStep(geom.height, 0.5)}`;
+            labelX = geom.left + geom.width / 2;
+        }
+
+        const pillW = Math.max(pixelFontSize * 3, labelText.length * pixelFontSize * 0.65 + 10);
+        const pillH = pixelFontSize + 6;
+
+        return (
+            <g pointerEvents="none">
+                {shapeNode}
+                {geom.dist >= 2 && (
+                    <g transform={`translate(${labelX}, ${labelY}) scale(${zoomScale})`}>
+                        <rect
+                            x={-pillW / 2}
+                            y={-pillH / 2}
+                            width={pillW}
+                            height={pillH}
+                            rx={pillH / 3}
+                            fill="#3182CE"
+                        />
+                        <text
+                            x={0}
+                            y={pixelFontSize * 0.35}
+                            textAnchor="middle"
+                            fontSize={pixelFontSize}
+                            fill="#FFFFFF"
+                            fontWeight="600"
+                        >
+                            {labelText}
+                        </text>
+                    </g>
+                )}
+            </g>
+        );
+    };
+
+    const handleContextMenu = useEvent((e: React.MouseEvent<SVGSVGElement>) => {
+        if (!svgTreeEditable) return;
+        e.preventDefault();
+
+        const rect = e.currentTarget.getBoundingClientRect();
+        const relX = e.clientX - rect.left;
+        const relY = e.clientY - rect.top;
+        if (Number.isFinite(relX) && Number.isFinite(relY)) {
+            dispatch(setSvgCursorPosition(pointerPosToSVGCoord(relX, relY, svgViewBoxZoom, svgViewBoxMin)));
+        }
+
+        // Check whether the user right-clicked directly on an SVG shape element
+        let cur = e.target as Element | null;
+        let hitId: Id | undefined;
+        while (cur && cur !== e.currentTarget) {
+            if (cur.id && cur.id.startsWith('id_') && locateSvgElemById(param.svgs, cur.id as Id, components)) {
+                hitId = cur.id as Id;
+                break;
+            }
+            cur = cur.parentElement;
+        }
+
+        if (hitId) {
+            const targetId = getEffectiveCanvasSelectionId(param.svgs, hitId, selected);
+            if (!selected.has(targetId) && !selected.has(hitId)) {
+                dispatch(setSelected(new Set<Id>([targetId])));
+            }
+        }
+        setContextMenuPos({ x: e.clientX, y: e.clientY });
+    });
+
+    const cursorStyle = readOnly
+        ? active === 'background'
+            ? 'grabbing'
+            : 'grab'
+        : mode === 'select' || mode.startsWith('svgs-') || mode === 'draw-smooth-path'
+          ? 'crosshair'
+          : active === 'background'
+            ? 'grabbing'
+            : 'default';
+
     return (
-        <svg
-            id="rmp-style-gen-svg"
-            xmlns="http://www.w3.org/2000/svg"
-            xmlnsXlink="http://www.w3.org/1999/xlink"
-            width={svgWidth}
-            height={svgHeight}
-            viewBox={`${svgViewBoxMin.x} ${svgViewBoxMin.y} ${(svgWidth * svgViewBoxZoom) / 100} ${
-                (svgHeight * svgViewBoxZoom) / 100
-            }`}
-            colorInterpolationFilters="sRGB"
+        <div
+            ref={containerRef}
             style={{
-                position: 'absolute',
-                left: 40,
-                userSelect: 'none',
-                touchAction: 'none',
-                backgroundColor: canvasBackground,
+                position: 'relative',
+                flex: 1,
+                width: '100%',
+                height: height ? `${height}px` : '100%',
+                minWidth: 0,
+                minHeight: 0,
+                overflow: 'hidden',
             }}
-            onPointerDown={handleBackgroundDown}
-            onPointerDownCapture={updateSvgCursorPosition}
-            onPointerMove={handleBackgroundMove}
-            onPointerMoveCapture={updateSvgCursorPosition}
-            onPointerUp={handleBackgroundUp}
-            onWheel={handleBackgroundWheel}
-            onKeyDown={handleKeyDown}
-            tabIndex={0}
         >
-            <rect id="canvas-x" x={-200000} y={-1} width={400000} height={2} fill="black" />
-            <rect id="canvas-y" x={-1} y={-200000} width={2} height={400000} fill="black" />
-            {smoothPathEditor.drawingPreviewPath && (
-                <path
-                    d={smoothPathEditor.drawingPreviewPath}
-                    fill="#D6ABC1"
-                    opacity={0.45}
-                    stroke="none"
+            <svg
+                ref={svgRef}
+                id="rmp-style-gen-svg"
+                xmlns="http://www.w3.org/2000/svg"
+                xmlnsXlink="http://www.w3.org/1999/xlink"
+                width={svgWidth}
+                height={svgHeight}
+                viewBox={`${svgViewBoxMin.x} ${svgViewBoxMin.y} ${(svgWidth * svgViewBoxZoom) / 100} ${
+                    (svgHeight * svgViewBoxZoom) / 100
+                }`}
+                colorInterpolationFilters="sRGB"
+                style={{
+                    display: 'block',
+                    width: '100%',
+                    height: '100%',
+                    userSelect: 'none',
+                    touchAction: 'none',
+                    backgroundColor: canvasBackground,
+                    cursor: cursorStyle,
+                }}
+                onPointerDown={handleBackgroundDown}
+                onPointerDownCapture={updateSvgCursorPosition}
+                onPointerMove={handleBackgroundMove}
+                onPointerMoveCapture={updateSvgCursorPosition}
+                onPointerUp={handleBackgroundUp}
+                onWheel={handleBackgroundWheel}
+                onKeyDown={handleKeyDown}
+                onContextMenu={handleContextMenu}
+                tabIndex={0}
+            >
+                {/* Clean subtle canvas center axes */}
+                <line
+                    id="canvas-x"
+                    x1={-200000}
+                    y1={0}
+                    x2={200000}
+                    y2={0}
+                    stroke={axisColor}
+                    strokeWidth={axisStrokeWidth}
                     pointerEvents="none"
                 />
-            )}
-            {param.svgs.map(s => {
-                return (
+                <line
+                    id="canvas-y"
+                    x1={0}
+                    y1={-200000}
+                    x2={0}
+                    y2={200000}
+                    stroke={axisColor}
+                    strokeWidth={axisStrokeWidth}
+                    pointerEvents="none"
+                />
+                <circle cx={0} cy={0} r={2.2 * zoomScale} fill={axisColor} pointerEvents="none" />
+
+                {/* Standard 5px transit reference preview lines (horizontal, vertical, 45° diagonals) */}
+                {(previewLines.horizontal || previewLines.vertical || previewLines.diag45 || previewLines.diag135) && (
+                    <g id="rmp-preview-lines" data-testid="canvas-preview-lines" pointerEvents="none">
+                        {previewLines.horizontal && (
+                            <line
+                                data-testid="preview-line-horizontal"
+                                x1={-10000}
+                                y1={0}
+                                x2={10000}
+                                y2={0}
+                                stroke="#C23A30"
+                                strokeWidth={5}
+                                strokeLinecap="round"
+                                opacity={0.85}
+                            />
+                        )}
+                        {previewLines.vertical && (
+                            <line
+                                data-testid="preview-line-vertical"
+                                x1={0}
+                                y1={-10000}
+                                x2={0}
+                                y2={10000}
+                                stroke="#C23A30"
+                                strokeWidth={5}
+                                strokeLinecap="round"
+                                opacity={0.85}
+                            />
+                        )}
+                        {previewLines.diag45 && (
+                            <line
+                                data-testid="preview-line-diag45"
+                                x1={-10000}
+                                y1={10000}
+                                x2={10000}
+                                y2={-10000}
+                                stroke="#C23A30"
+                                strokeWidth={5}
+                                strokeLinecap="round"
+                                opacity={0.85}
+                            />
+                        )}
+                        {previewLines.diag135 && (
+                            <line
+                                data-testid="preview-line-diag135"
+                                x1={-10000}
+                                y1={-10000}
+                                x2={10000}
+                                y2={10000}
+                                stroke="#C23A30"
+                                strokeWidth={5}
+                                strokeLinecap="round"
+                                opacity={0.85}
+                            />
+                        )}
+                    </g>
+                )}
+
+                {!readOnly && smoothPathEditor.drawingPreviewPath && (
+                    <path
+                        d={smoothPathEditor.drawingPreviewPath}
+                        fill="#D6ABC1"
+                        opacity={0.45}
+                        stroke="none"
+                        pointerEvents="none"
+                    />
+                )}
+
+                {param.svgs.map(s => (
                     <CreateSvgs
                         key={s.id}
                         svgsElem={s}
                         components={components}
                         prefix={rootPrefixes.get(s.id) ?? [s.id]}
-                        isEditable={svgTreeEditable}
+                        isEditable={svgNodesClickable}
                         handlePointerDown={handlePointerDown}
                         handlePointerMove={handlePointerMove}
                         handlePointerUp={handlePointerUp}
                     />
-                );
-            })}
+                ))}
+
+                {(selectOnly || Boolean(highlightAttr)) && selectOnlyBox && (
+                    <g pointerEvents="none">
+                        <rect
+                            x={selectOnlyBox.left - 2 * zoomScale}
+                            y={selectOnlyBox.top - 2 * zoomScale}
+                            width={Math.max(2 * zoomScale, selectOnlyBox.width + 4 * zoomScale)}
+                            height={Math.max(2 * zoomScale, selectOnlyBox.height + 4 * zoomScale)}
+                            fill={highlightAttr === 'fill' ? 'rgba(221, 107, 32, 0.22)' : 'rgba(128, 90, 213, 0.08)'}
+                            stroke={
+                                highlightAttr === 'stroke' || highlightAttr === 'stroke-width' ? '#DD6B20' : '#805AD5'
+                            }
+                            strokeWidth={
+                                (highlightAttr === 'stroke' || highlightAttr === 'stroke-width' ? 3 : 1.5) * zoomScale
+                            }
+                            strokeDasharray={
+                                highlightAttr === 'stroke' || highlightAttr === 'stroke-width'
+                                    ? undefined
+                                    : `${4 * zoomScale} ${3 * zoomScale}`
+                            }
+                        />
+                        {highlightAttr === 'r' && (
+                            <g>
+                                <circle
+                                    cx={selectOnlyBox.centerX}
+                                    cy={selectOnlyBox.centerY}
+                                    r={2.4 * zoomScale}
+                                    fill="#DD6B20"
+                                />
+                                <line
+                                    x1={selectOnlyBox.centerX}
+                                    y1={selectOnlyBox.centerY}
+                                    x2={selectOnlyBox.right}
+                                    y2={selectOnlyBox.centerY}
+                                    stroke="#DD6B20"
+                                    strokeWidth={2.4 * zoomScale}
+                                />
+                            </g>
+                        )}
+                        {highlightAttr === 'width' && (
+                            <g>
+                                <line
+                                    x1={selectOnlyBox.left}
+                                    y1={selectOnlyBox.top - 8 * zoomScale}
+                                    x2={selectOnlyBox.right}
+                                    y2={selectOnlyBox.top - 8 * zoomScale}
+                                    stroke="#3182CE"
+                                    strokeWidth={2.2 * zoomScale}
+                                />
+                                <circle
+                                    cx={selectOnlyBox.left}
+                                    cy={selectOnlyBox.top - 8 * zoomScale}
+                                    r={2.5 * zoomScale}
+                                    fill="#3182CE"
+                                />
+                                <circle
+                                    cx={selectOnlyBox.right}
+                                    cy={selectOnlyBox.top - 8 * zoomScale}
+                                    r={2.5 * zoomScale}
+                                    fill="#3182CE"
+                                />
+                            </g>
+                        )}
+                        {(highlightAttr === 'height' || highlightAttr === 'font-size') && (
+                            <g>
+                                <line
+                                    x1={selectOnlyBox.right + 8 * zoomScale}
+                                    y1={selectOnlyBox.top}
+                                    x2={selectOnlyBox.right + 8 * zoomScale}
+                                    y2={selectOnlyBox.bottom}
+                                    stroke="#D53F8C"
+                                    strokeWidth={2.2 * zoomScale}
+                                />
+                                <circle
+                                    cx={selectOnlyBox.right + 8 * zoomScale}
+                                    cy={selectOnlyBox.top}
+                                    r={2.5 * zoomScale}
+                                    fill="#D53F8C"
+                                />
+                                <circle
+                                    cx={selectOnlyBox.right + 8 * zoomScale}
+                                    cy={selectOnlyBox.bottom}
+                                    r={2.5 * zoomScale}
+                                    fill="#D53F8C"
+                                />
+                            </g>
+                        )}
+                        {(highlightAttr === 'rx' || highlightAttr === 'ry') && (
+                            <path
+                                d={`M ${selectOnlyBox.left} ${selectOnlyBox.top + Math.min(selectOnlyBox.height / 2, 10 * zoomScale)} A ${Math.min(selectOnlyBox.width / 2, 10 * zoomScale)} ${Math.min(selectOnlyBox.height / 2, 10 * zoomScale)} 0 0 1 ${selectOnlyBox.left + Math.min(selectOnlyBox.width / 2, 10 * zoomScale)} ${selectOnlyBox.top}`}
+                                fill="none"
+                                stroke="#DD6B20"
+                                strokeWidth={3.2 * zoomScale}
+                            />
+                        )}
+                        {highlightAttr === 'x' && (
+                            <line
+                                x1={selectOnlyBox.left - 18 * zoomScale}
+                                y1={selectOnlyBox.centerY}
+                                x2={selectOnlyBox.right + 18 * zoomScale}
+                                y2={selectOnlyBox.centerY}
+                                stroke="#3182CE"
+                                strokeWidth={2 * zoomScale}
+                                strokeDasharray={`${4 * zoomScale} ${2 * zoomScale}`}
+                            />
+                        )}
+                        {highlightAttr === 'y' && (
+                            <line
+                                x1={selectOnlyBox.centerX}
+                                y1={selectOnlyBox.top - 18 * zoomScale}
+                                x2={selectOnlyBox.centerX}
+                                y2={selectOnlyBox.bottom + 18 * zoomScale}
+                                stroke="#319795"
+                                strokeWidth={2 * zoomScale}
+                                strokeDasharray={`${4 * zoomScale} ${2 * zoomScale}`}
+                            />
+                        )}
+                    </g>
+                )}
+
+                {selectOnly && hoveredBox && hoveredBox.id !== Array.from(selected)[0] && (
+                    <rect
+                        x={hoveredBox.left - 1.5 * zoomScale}
+                        y={hoveredBox.top - 1.5 * zoomScale}
+                        width={Math.max(2 * zoomScale, hoveredBox.width + 3 * zoomScale)}
+                        height={Math.max(2 * zoomScale, hoveredBox.height + 3 * zoomScale)}
+                        fill="rgba(56, 178, 172, 0.08)"
+                        stroke="#319795"
+                        strokeWidth={1.4 * zoomScale}
+                        strokeDasharray={`${4 * zoomScale} ${3 * zoomScale}`}
+                        pointerEvents="none"
+                    />
+                )}
+
+                {!readOnly && !selectOnly && marqueeDraft && (
+                    <rect
+                        x={Math.min(marqueeDraft.start.x, marqueeDraft.current.x)}
+                        y={Math.min(marqueeDraft.start.y, marqueeDraft.current.y)}
+                        width={Math.abs(marqueeDraft.current.x - marqueeDraft.start.x)}
+                        height={Math.abs(marqueeDraft.current.y - marqueeDraft.start.y)}
+                        rx={1.5 * zoomScale}
+                        fill="rgba(49, 130, 206, 0.14)"
+                        stroke="#3182CE"
+                        strokeWidth={1.4 * zoomScale}
+                        strokeDasharray={`${4 * zoomScale} ${3 * zoomScale}`}
+                        pointerEvents="none"
+                        data-testid="marquee-selection-rect"
+                    />
+                )}
+
+                {svgTreeEditable && multiOrGroupSelectionBoxes.union && (
+                    <g pointerEvents="none" data-testid="group-selection-outline">
+                        {multiOrGroupSelectionBoxes.items.map(item => (
+                            <rect
+                                key={item.id}
+                                x={item.left - 1 * zoomScale}
+                                y={item.top - 1 * zoomScale}
+                                width={Math.max(1 * zoomScale, item.width + 2 * zoomScale)}
+                                height={Math.max(1 * zoomScale, item.height + 2 * zoomScale)}
+                                fill="none"
+                                stroke="#63B3ED"
+                                strokeWidth={1 * zoomScale}
+                                strokeDasharray={`${3 * zoomScale} ${2 * zoomScale}`}
+                            />
+                        ))}
+                        <rect
+                            x={multiOrGroupSelectionBoxes.union.left - 2.5 * zoomScale}
+                            y={multiOrGroupSelectionBoxes.union.top - 2.5 * zoomScale}
+                            width={Math.max(2 * zoomScale, multiOrGroupSelectionBoxes.union.width + 5 * zoomScale)}
+                            height={Math.max(2 * zoomScale, multiOrGroupSelectionBoxes.union.height + 5 * zoomScale)}
+                            fill="rgba(49, 130, 206, 0.04)"
+                            stroke="#3182CE"
+                            strokeWidth={1.5 * zoomScale}
+                            strokeDasharray={`${5 * zoomScale} ${3 * zoomScale}`}
+                        />
+                    </g>
+                )}
+
+                {!readOnly && !selectOnly && renderDrawingPreview()}
+
+                {svgTreeEditable && (
+                    <>
+                        <ShapeManipulatorOverlay
+                            target={shapeManipulator.target}
+                            hoveredBox={hoveredBox}
+                            metrics={shapeManipulator.metrics}
+                            activeHandle={shapeManipulator.activeHandle}
+                            activeCallout={shapeManipulator.activeCallout}
+                            handlers={shapeManipulator.handlers}
+                        />
+                        <SmoothPathOverlay
+                            selectedSmoothPath={smoothPathEditor.selectedSmoothPath}
+                            handleSize={smoothPathEditor.handleSize}
+                            handleSelection={smoothPathEditor.handleSelection}
+                            handlers={smoothPathEditor.overlayHandlers}
+                        />
+                        <PolygonOverlay
+                            selectedPolygon={polygonEditor.selectedPolygon}
+                            handleSize={polygonEditor.handleSize}
+                            handleSelection={polygonEditor.handleSelection}
+                            handlers={polygonEditor.overlayHandlers}
+                        />
+                        <SmartSnapOverlay guides={snapGuides} svgViewBoxZoom={svgViewBoxZoom} />
+                    </>
+                )}
+            </svg>
+
             {svgTreeEditable && (
-                <>
-                    <SmoothPathOverlay
-                        selectedSmoothPath={smoothPathEditor.selectedSmoothPath}
-                        handleSize={smoothPathEditor.handleSize}
-                        handleSelection={smoothPathEditor.handleSelection}
-                        handlers={smoothPathEditor.overlayHandlers}
-                    />
-                    <PolygonOverlay
-                        selectedPolygon={polygonEditor.selectedPolygon}
-                        handleSize={polygonEditor.handleSize}
-                        handleSelection={polygonEditor.handleSelection}
-                        handlers={polygonEditor.overlayHandlers}
-                    />
-                </>
+                <CanvasContextMenu
+                    position={contextMenuPos}
+                    canGroup={canGroup}
+                    canUngroup={canUngroup}
+                    canCopy={canCopy}
+                    canDelete={selected.size > 0}
+                    onClose={() => setContextMenuPos(undefined)}
+                    onGroup={handleGroupSelected}
+                    onUngroup={handleUngroupSelected}
+                    onCopy={() => void copySelectedSvg()}
+                    onPaste={() => void pasteSvg()}
+                    onDelete={handleDeleteSelected}
+                />
             )}
-        </svg>
+        </div>
     );
 }

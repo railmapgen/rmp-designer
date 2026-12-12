@@ -37,6 +37,11 @@ div#root {
     box-sizing: border-box;
 }
 
+select.chakra-select {
+    appearance: none;
+    -webkit-appearance: none;
+}
+
 /* Hide scrollbar for Chrome, Safari and Opera */
 .tools::-webkit-scrollbar {
     display: none;
