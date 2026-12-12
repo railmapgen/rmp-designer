@@ -8,6 +8,8 @@ export const RMT_SERVER = 'https://railmapgen.org/v1';
 
 export type Id = `id_${string}`;
 
+export type DesignerPage = 'edit' | 'interact' | 'publish';
+
 export interface SvgsElem {
     id: Id;
     type: string;
@@ -15,6 +17,10 @@ export interface SvgsElem {
     attrs: Record<string, string>;
     attrBindings?: Record<string, AttrBinding>;
     children?: SvgsElem[];
+    /** True when this node is a locked pattern graphic (internal children are immutable) */
+    isPattern?: boolean;
+    /** Optional built-in pattern preset id for color-slot editing and quick switching */
+    patternPresetId?: string;
 }
 
 export interface ParamTransform {
@@ -117,7 +123,7 @@ export const normalizeTheme = (value: unknown, fallback: Theme = defaultColorThe
     return [value[0] as CityCode, value[1], value[2] as ColourHex, monoColour];
 };
 
-export type RuntimeMode = 'free' | 'draw-smooth-path' | `svgs-${SvgsType}`;
+export type RuntimeMode = 'free' | 'select' | 'draw-smooth-path' | `svgs-${SvgsType}`;
 
 export type RuntimeActive = 'background' | Id | undefined;
 

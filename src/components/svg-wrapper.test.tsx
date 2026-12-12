@@ -3,7 +3,7 @@ import React from 'react';
 import { render, createTestStore } from '../test-utils';
 import { defaultParam, type SvgsElem } from '../constants/constants';
 import { setParam } from '../redux/param/param-slice';
-import { setSelected } from '../redux/runtime/runtime-slice';
+import { setSelected, setSvgViewBoxMin, setSvgViewBoxZoom } from '../redux/runtime/runtime-slice';
 import SvgWrapper from './svg-wrapper';
 
 const firstElem: SvgsElem = {
@@ -64,6 +64,8 @@ describe('SvgWrapper clipboard shortcuts', () => {
     it('copies the selected SVG elements and pastes them with fresh ids', async () => {
         const clipboard = installClipboardMock();
         const store = createTestStore();
+        store.dispatch(setSvgViewBoxZoom(100));
+        store.dispatch(setSvgViewBoxMin({ x: -500, y: -250 }));
         store.dispatch(setParam({ ...defaultParam, svgs: [firstElem, secondElem] }));
         store.dispatch(setSelected(new Set([firstElem.id, secondElem.id])));
 
@@ -137,5 +139,46 @@ describe('SvgWrapper clipboard shortcuts', () => {
         expect(pasted.map(elem => elem.id)).not.toContain(firstElem.id);
         expect(pasted.map(elem => elem.id)).not.toContain(secondElem.id);
         expect(store.getState().runtime.selected).toEqual(new Set(pasted.map(elem => elem.id)));
+    });
+
+    it('drags a selected element smoothly without jitter even as its own bounding rect moves', () => {
+        const store = createTestStore();
+        store.dispatch(setSvgViewBoxZoom(100));
+        store.dispatch(setSvgViewBoxMin({ x: -500, y: -250 }));
+        store.dispatch(setParam({ ...defaultParam, svgs: [firstElem] }));
+        store.dispatch(setSelected(new Set([firstElem.id])));
+
+        const { container } = render(<SvgWrapper height={300} />, { store });
+        const rectEl = container.querySelector(`#${firstElem.id}`) as SVGRectElement;
+
+        // Simulate the element's bounding rect moving on every render (the exact trigger of the old jitter bug)
+        vi.spyOn(rectEl, 'getBoundingClientRect').mockImplementation(() => {
+            const xBinding = store.getState().param.svgs[0].attrBindings?.x;
+            const yBinding = store.getState().param.svgs[0].attrBindings?.y;
+            const currentX = Number(xBinding?.kind === 'literal' ? xBinding.value : 10);
+            const currentY = Number(yBinding?.kind === 'literal' ? yBinding.value : 20);
+            return {
+                x: currentX,
+                y: currentY,
+                left: currentX,
+                top: currentY,
+                right: currentX + 30,
+                bottom: currentY + 40,
+                width: 30,
+                height: 40,
+                toJSON: () => ({}),
+            };
+        });
+
+        fireEvent(rectEl, new MouseEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+        fireEvent(rectEl, new MouseEvent('pointermove', { clientX: 120, clientY: 115, bubbles: true }));
+        expect(store.getState().param.svgs[0].attrBindings?.x).toEqual({ kind: 'literal', value: 30 });
+        expect(store.getState().param.svgs[0].attrBindings?.y).toEqual({ kind: 'literal', value: 35 });
+
+        fireEvent(rectEl, new MouseEvent('pointermove', { clientX: 140, clientY: 130, bubbles: true }));
+        expect(store.getState().param.svgs[0].attrBindings?.x).toEqual({ kind: 'literal', value: 50 });
+        expect(store.getState().param.svgs[0].attrBindings?.y).toEqual({ kind: 'literal', value: 50 });
+
+        fireEvent(rectEl, new MouseEvent('pointerup', { clientX: 140, clientY: 130, bubbles: true }));
     });
 });

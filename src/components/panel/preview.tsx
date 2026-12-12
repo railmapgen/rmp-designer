@@ -15,10 +15,9 @@ import { useTranslation } from 'react-i18next';
 import { CreateSvgs } from '../svgs/createSvgs';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
-import { MetadataDetail } from '../../constants/marketplace';
 import { setLabel, setTransform } from '../../redux/param/param-slice';
+import { setActivePage } from '../../redux/runtime/runtime-slice';
 import { Export, getMasterRequestIdFromLocation, postMasterParamToRmp } from './export';
-import { stringifyParam } from '../../util/save';
 
 export const Preview = (props: { isOpen: boolean; onClose: () => void; exportMode?: boolean }) => {
     const { isOpen, onClose, exportMode } = props;
@@ -77,31 +76,10 @@ export const Preview = (props: { isOpen: boolean; onClose: () => void; exportMod
     };
     */
 
-    const saveSvgAsString = () => {
-        if (svgRef.current) {
-            const svgElement = svgRef.current;
-            const serializer = new XMLSerializer();
-            return serializer.serializeToString(svgElement);
-        }
-    };
-
     const handleUploadMarketplace = () => {
-        const svgStr = saveSvgAsString();
-        if (svgStr) {
-            navigate('/new', {
-                state: {
-                    metadata: {
-                        name: { en: '' },
-                        desc: { en: '' },
-                        param: stringifyParam(param),
-                        type: param.type,
-                        svgString: svgStr,
-                        id: -1,
-                        from: 'designer',
-                    } as MetadataDetail,
-                },
-            });
-        }
+        dispatch(setActivePage('publish'));
+        onClose();
+        navigate('/');
     };
 
     const linePaths = [
