@@ -22,6 +22,7 @@ interface UseShapeManipulatorOptions {
     mode: RuntimeMode;
     svgViewBoxZoom: number;
     svgViewBoxMin: { x: number; y: number };
+    getViewport?: () => { x: number; y: number; zoom: number };
     snapEnabled: boolean;
     measureDomBox?: (id: Id) => { x: number; y: number; width: number; height: number } | undefined;
     onSnapGuidesChange?: (guides: SnapGuide[]) => void;
@@ -49,6 +50,7 @@ export const useShapeManipulator = (options: UseShapeManipulatorOptions) => {
         mode,
         svgViewBoxZoom,
         svgViewBoxMin,
+        getViewport,
         snapEnabled,
         measureDomBox,
         onSnapGuidesChange,
@@ -68,7 +70,11 @@ export const useShapeManipulator = (options: UseShapeManipulatorOptions) => {
     const getSvgPointer = useEvent((event: React.PointerEvent<SVGElement>) => {
         const svg = event.currentTarget.ownerSVGElement ?? (event.currentTarget as unknown as SVGSVGElement);
         const bbox = svg.getBoundingClientRect();
-        return pointerPosToSVGCoord(event.clientX - bbox.left, event.clientY - bbox.top, svgViewBoxZoom, svgViewBoxMin);
+        const vp = getViewport?.() ?? { x: svgViewBoxMin.x, y: svgViewBoxMin.y, zoom: svgViewBoxZoom };
+        return pointerPosToSVGCoord(event.clientX - bbox.left, event.clientY - bbox.top, vp.zoom, {
+            x: vp.x,
+            y: vp.y,
+        });
     });
 
     const handleHandlePointerDown = useEvent((handle: ManipulatorHandleKind, event: React.PointerEvent<SVGElement>) => {
@@ -104,7 +110,7 @@ export const useShapeManipulator = (options: UseShapeManipulatorOptions) => {
             startTarget: drag.startTarget,
             targets: drag.snapTargets,
             components,
-            svgViewBoxZoom,
+            svgViewBoxZoom: getViewport?.().zoom ?? svgViewBoxZoom,
             snapEnabled,
             shiftKey: event.shiftKey,
             altKey: event.altKey,
@@ -125,15 +131,20 @@ export const useShapeManipulator = (options: UseShapeManipulatorOptions) => {
         dispatch(setActive(undefined));
     });
 
+    const handlers = React.useMemo<ShapeManipulatorHandlers>(
+        () => ({
+            onHandlePointerDown: handleHandlePointerDown,
+            onOverlayPointerMove: handleOverlayPointerMove,
+            onOverlayPointerUp: handleOverlayPointerUp,
+        }),
+        [handleHandlePointerDown, handleOverlayPointerMove, handleOverlayPointerUp]
+    );
+
     return {
         target,
         metrics,
         activeHandle,
         activeCallout,
-        handlers: {
-            onHandlePointerDown: handleHandlePointerDown,
-            onOverlayPointerMove: handleOverlayPointerMove,
-            onOverlayPointerUp: handleOverlayPointerUp,
-        } satisfies ShapeManipulatorHandlers,
+        handlers,
     };
 };

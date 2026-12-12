@@ -63,7 +63,7 @@ const IconCell = (props: { children: React.ReactNode; isExpanded: boolean }) => 
 export const ToolsPanel = () => {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
-    const { mode } = useRootSelector(state => state.runtime);
+    const mode = useRootSelector(state => state.runtime.mode);
     const bgColor = useColorModeValue('white', 'gray.800');
     const borderColor = useColorModeValue('gray.200', 'gray.700');
 

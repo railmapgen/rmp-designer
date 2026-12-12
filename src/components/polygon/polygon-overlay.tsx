@@ -10,7 +10,7 @@ interface PolygonOverlayProps {
     handlers: PolygonOverlayHandlers;
 }
 
-export const PolygonOverlay = (props: PolygonOverlayProps) => {
+export const PolygonOverlay = React.memo(function PolygonOverlay(props: PolygonOverlayProps) {
     const { selectedPolygon, handleSize, handleSelection, handlers } = props;
     if (!selectedPolygon) return null;
 
@@ -62,4 +62,4 @@ export const PolygonOverlay = (props: PolygonOverlayProps) => {
             })}
         </g>
     );
-};
+});

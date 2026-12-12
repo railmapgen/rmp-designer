@@ -145,6 +145,10 @@ const runtimeSlice = createSlice({
         setSvgViewBoxMin: (state, action: PayloadAction<{ x: number; y: number }>) => {
             state.svgViewBoxMin = action.payload;
         },
+        setSvgViewport: (state, action: PayloadAction<{ zoom: number; min: { x: number; y: number } }>) => {
+            state.svgViewBoxZoom = action.payload.zoom;
+            state.svgViewBoxMin = action.payload.min;
+        },
         setSvgCursorPosition: (state, action: PayloadAction<{ x: number; y: number } | undefined>) => {
             state.svgCursorPosition = action.payload;
         },
@@ -187,6 +191,7 @@ export const {
     clearGlobalAlerts,
     setSvgViewBoxZoom,
     setSvgViewBoxMin,
+    setSvgViewport,
     setSvgCursorPosition,
     backupParam,
     backupUndo,
