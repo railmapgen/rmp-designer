@@ -7,7 +7,7 @@ import { InteractWorkspace } from './workspace/interact-workspace';
 import { PublishWorkspace } from './workspace/publish-workspace';
 
 const DesignerRoot = () => {
-    const { activePage } = useRootSelector(state => state.runtime);
+    const activePage = useRootSelector(state => state.runtime.activePage);
     const size = useWindowSize();
     const availableHeight = Math.max(360, (size.height ?? 720) - 44);
 

@@ -43,7 +43,8 @@ import { MoveChildrenModal } from './details-svgs-move-children';
 export function DetailsSvgs() {
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const { globalAlerts, selected } = useRootSelector(store => store.runtime);
+    const globalAlerts = useRootSelector(store => store.runtime.globalAlerts);
+    const selected = useRootSelector(store => store.runtime.selected);
     const { t } = useTranslation();
     const components = React.useMemo(() => param.components, [param.components]);
     const variableOptions = React.useMemo(() => createVariableOptions(components, t), [components, t]);

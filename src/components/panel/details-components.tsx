@@ -91,9 +91,7 @@ const OptionValuesEditor = (props: OptionValuesEditorProps) => {
 export function DetailsComponents() {
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const {
-        paletteAppClip: { output },
-    } = useRootSelector(state => state.runtime);
+    const output = useRootSelector(state => state.runtime.paletteAppClip.output);
     const { t } = useTranslation();
     const requestedColorIndexRef = React.useRef<number>();
     const paramRef = React.useRef(param);

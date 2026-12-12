@@ -1,5 +1,5 @@
 import { combineReducers, configureStore, createListenerMiddleware, TypedStartListening } from '@reduxjs/toolkit';
-import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
+import { TypedUseSelectorHook, useDispatch, useSelector, useStore } from 'react-redux';
 import { enableMapSet } from 'immer';
 import appReducer from './app/app-slice';
 import runtimeReducer from './runtime/runtime-slice';
@@ -103,6 +103,7 @@ if (typeof document !== 'undefined') {
 export type RootDispatch = typeof store.dispatch;
 export const useRootDispatch = () => useDispatch<RootDispatch>();
 export const useRootSelector: TypedUseSelectorHook<RootState> = useSelector;
+export const useRootStore = () => useStore<RootState>();
 
 type RootStartListening = TypedStartListening<RootState, RootDispatch>;
 export const startRootListening = listenerMiddleware.startListening as RootStartListening;

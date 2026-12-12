@@ -1,9 +1,10 @@
-import { fireEvent, waitFor } from '@testing-library/react';
+import { act, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { render, createTestStore } from '../test-utils';
 import { defaultParam, type SvgsElem } from '../constants/constants';
 import { setParam } from '../redux/param/param-slice';
-import { setSelected, setSvgViewBoxMin, setSvgViewBoxZoom } from '../redux/runtime/runtime-slice';
+import { setSelected, setSnapEnabled, setSvgViewBoxMin, setSvgViewBoxZoom } from '../redux/runtime/runtime-slice';
+import { formatViewportTransform } from '../util/use-viewport-controller';
 import SvgWrapper from './svg-wrapper';
 
 const firstElem: SvgsElem = {
@@ -69,6 +70,7 @@ describe('SvgWrapper clipboard shortcuts', () => {
         store.dispatch(setParam({ ...defaultParam, svgs: [firstElem, secondElem] }));
         store.dispatch(setSelected(new Set([firstElem.id, secondElem.id])));
 
+        const dispatchSpy = vi.spyOn(store, 'dispatch');
         const { container } = render(<SvgWrapper height={300} />, { store });
         const svg = container.querySelector('svg')!;
         vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
@@ -103,7 +105,11 @@ describe('SvgWrapper clipboard shortcuts', () => {
             ],
         });
 
+        dispatchSpy.mockClear();
         fireEvent(svg, new MouseEvent('pointermove', { clientX: 100, clientY: 120, bubbles: true }));
+        // Hovering must not dispatch setSvgCursorPosition to Redux
+        expect(dispatchSpy).not.toHaveBeenCalled();
+
         fireEvent.keyDown(svg, { key: 'v', code: 'KeyV', ctrlKey: true });
 
         await waitFor(() => expect(store.getState().param.svgs).toHaveLength(4));
@@ -141,44 +147,206 @@ describe('SvgWrapper clipboard shortcuts', () => {
         expect(store.getState().runtime.selected).toEqual(new Set(pasted.map(elem => elem.id)));
     });
 
-    it('drags a selected element smoothly without jitter even as its own bounding rect moves', () => {
-        const store = createTestStore();
-        store.dispatch(setSvgViewBoxZoom(100));
-        store.dispatch(setSvgViewBoxMin({ x: -500, y: -250 }));
-        store.dispatch(setParam({ ...defaultParam, svgs: [firstElem] }));
-        store.dispatch(setSelected(new Set([firstElem.id])));
+    it('drags a selected element imperatively without Redux churn and commits once on pointerup', () => {
+        vi.useFakeTimers();
+        try {
+            const store = createTestStore();
+            store.dispatch(setSvgViewBoxZoom(100));
+            store.dispatch(setSvgViewBoxMin({ x: -500, y: -250 }));
+            store.dispatch(setSnapEnabled(false));
+            store.dispatch(setParam({ ...defaultParam, svgs: [firstElem] }));
+            store.dispatch(setSelected(new Set([firstElem.id])));
 
-        const { container } = render(<SvgWrapper height={300} />, { store });
-        const rectEl = container.querySelector(`#${firstElem.id}`) as SVGRectElement;
+            const dispatchSpy = vi.spyOn(store, 'dispatch');
+            const { container, getByTestId } = render(<SvgWrapper height={300} />, { store });
+            const rectEl = container.querySelector(`#${firstElem.id}`) as SVGRectElement;
+            const groupEl = container.querySelector(`#g_${firstElem.id}`) as SVGGElement;
+            const overlayGroup = getByTestId('drag-overlay-group') as unknown as SVGGElement;
 
-        // Simulate the element's bounding rect moving on every render (the exact trigger of the old jitter bug)
-        vi.spyOn(rectEl, 'getBoundingClientRect').mockImplementation(() => {
-            const xBinding = store.getState().param.svgs[0].attrBindings?.x;
-            const yBinding = store.getState().param.svgs[0].attrBindings?.y;
-            const currentX = Number(xBinding?.kind === 'literal' ? xBinding.value : 10);
-            const currentY = Number(yBinding?.kind === 'literal' ? yBinding.value : 20);
-            return {
-                x: currentX,
-                y: currentY,
-                left: currentX,
-                top: currentY,
-                right: currentX + 30,
-                bottom: currentY + 40,
-                width: 30,
-                height: 40,
-                toJSON: () => ({}),
+            // Simulate the element's bounding rect moving on every render (the exact trigger of the old jitter bug)
+            vi.spyOn(rectEl, 'getBoundingClientRect').mockImplementation(() => {
+                const xBinding = store.getState().param.svgs[0].attrBindings?.x;
+                const yBinding = store.getState().param.svgs[0].attrBindings?.y;
+                const currentX = Number(xBinding?.kind === 'literal' ? xBinding.value : 10);
+                const currentY = Number(yBinding?.kind === 'literal' ? yBinding.value : 20);
+                return {
+                    x: currentX,
+                    y: currentY,
+                    left: currentX,
+                    top: currentY,
+                    right: currentX + 30,
+                    bottom: currentY + 40,
+                    width: 30,
+                    height: 40,
+                    toJSON: () => ({}),
+                };
+            });
+
+            fireEvent(rectEl, new MouseEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+            dispatchSpy.mockClear();
+
+            fireEvent(rectEl, new MouseEvent('pointermove', { clientX: 120, clientY: 115, bubbles: true }));
+            act(() => {
+                vi.advanceTimersByTime(20);
+            });
+            // DOM moved imperatively; Redux param untouched during drag
+            expect(groupEl.getAttribute('transform')).toBe('translate(30, 35)');
+            expect(overlayGroup.getAttribute('transform')).toBe('translate(20, 15)');
+            expect(store.getState().param.svgs[0].attrBindings?.x).toEqual({ kind: 'literal', value: 10 });
+            expect(dispatchSpy).not.toHaveBeenCalled();
+
+            fireEvent(rectEl, new MouseEvent('pointermove', { clientX: 140, clientY: 130, bubbles: true }));
+            act(() => {
+                vi.advanceTimersByTime(20);
+            });
+            expect(groupEl.getAttribute('transform')).toBe('translate(50, 50)');
+            expect(overlayGroup.getAttribute('transform')).toBe('translate(40, 30)');
+            expect(dispatchSpy).not.toHaveBeenCalled();
+
+            // Commit once on pointerup
+            fireEvent(rectEl, new MouseEvent('pointerup', { clientX: 140, clientY: 130, bubbles: true }));
+            expect(store.getState().param.svgs[0].attrBindings?.x).toEqual({ kind: 'literal', value: 50 });
+            expect(store.getState().param.svgs[0].attrBindings?.y).toEqual({ kind: 'literal', value: 50 });
+            expect(groupEl.getAttribute('transform')).toBe('translate(50, 50)');
+            expect(overlayGroup.hasAttribute('transform')).toBe(false);
+            expect(store.getState().runtime.history).toHaveLength(1);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('restores wrapper transform on pointerup for transform-only elements without double-offset', () => {
+        vi.useFakeTimers();
+        try {
+            const transformOnlyElem: SvgsElem = {
+                id: 'id_path_only',
+                type: 'path',
+                label: 'Transform path',
+                attrs: {
+                    d: '1"M0 0 L10 10"',
+                    transform: '1"translate(5, 8)"',
+                },
+                attrBindings: {
+                    d: { kind: 'literal', value: 'M0 0 L10 10' },
+                    transform: { kind: 'literal', value: 'translate(5, 8)' },
+                },
             };
-        });
+            const store = createTestStore();
+            store.dispatch(setSvgViewBoxZoom(100));
+            store.dispatch(setSvgViewBoxMin({ x: 0, y: 0 }));
+            store.dispatch(setSnapEnabled(false));
+            store.dispatch(setParam({ ...defaultParam, svgs: [transformOnlyElem] }));
+            store.dispatch(setSelected(new Set([transformOnlyElem.id])));
 
-        fireEvent(rectEl, new MouseEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
-        fireEvent(rectEl, new MouseEvent('pointermove', { clientX: 120, clientY: 115, bubbles: true }));
-        expect(store.getState().param.svgs[0].attrBindings?.x).toEqual({ kind: 'literal', value: 30 });
-        expect(store.getState().param.svgs[0].attrBindings?.y).toEqual({ kind: 'literal', value: 35 });
+            const { container } = render(<SvgWrapper height={300} />, { store });
+            const pathEl = container.querySelector(`#${transformOnlyElem.id}`) as SVGPathElement;
+            const groupEl = container.querySelector(`#g_${transformOnlyElem.id}`) as SVGGElement;
 
-        fireEvent(rectEl, new MouseEvent('pointermove', { clientX: 140, clientY: 130, bubbles: true }));
-        expect(store.getState().param.svgs[0].attrBindings?.x).toEqual({ kind: 'literal', value: 50 });
-        expect(store.getState().param.svgs[0].attrBindings?.y).toEqual({ kind: 'literal', value: 50 });
+            fireEvent(pathEl, new MouseEvent('pointerdown', { clientX: 50, clientY: 50, bubbles: true }));
+            fireEvent(pathEl, new MouseEvent('pointermove', { clientX: 70, clientY: 80, bubbles: true }));
+            act(() => {
+                vi.advanceTimersByTime(20);
+            });
+            expect(groupEl.getAttribute('transform')).toBe('translate(20, 30)');
 
-        fireEvent(rectEl, new MouseEvent('pointerup', { clientX: 140, clientY: 130, bubbles: true }));
+            fireEvent(pathEl, new MouseEvent('pointerup', { clientX: 70, clientY: 80, bubbles: true }));
+            // Outer wrapper <g> restored to translate(0, 0); inner path carries the committed translate
+            expect(groupEl.getAttribute('transform')).toBe('translate(0, 0)');
+            expect(pathEl.getAttribute('transform')).toContain('translate(25, 38)');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('cancels an active drag on Escape without mutating Redux or history', () => {
+        vi.useFakeTimers();
+        try {
+            const store = createTestStore();
+            store.dispatch(setSvgViewBoxZoom(100));
+            store.dispatch(setSvgViewBoxMin({ x: 0, y: 0 }));
+            store.dispatch(setSnapEnabled(false));
+            store.dispatch(setParam({ ...defaultParam, svgs: [firstElem] }));
+            store.dispatch(setSelected(new Set([firstElem.id])));
+
+            const { container, getByTestId } = render(<SvgWrapper height={300} />, { store });
+            const svg = container.querySelector('svg')!;
+            const rectEl = container.querySelector(`#${firstElem.id}`) as SVGRectElement;
+            const groupEl = container.querySelector(`#g_${firstElem.id}`) as SVGGElement;
+            const overlayGroup = getByTestId('drag-overlay-group') as unknown as SVGGElement;
+
+            fireEvent(rectEl, new MouseEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+            fireEvent(rectEl, new MouseEvent('pointermove', { clientX: 140, clientY: 130, bubbles: true }));
+            act(() => {
+                vi.advanceTimersByTime(20);
+            });
+            expect(groupEl.getAttribute('transform')).toBe('translate(50, 50)');
+
+            fireEvent.keyDown(svg, { key: 'Escape' });
+            expect(groupEl.getAttribute('transform')).toBe('translate(10, 20)');
+            expect(overlayGroup.hasAttribute('transform')).toBe(false);
+            expect(store.getState().param.svgs[0].attrBindings?.x).toEqual({ kind: 'literal', value: 10 });
+            expect(store.getState().runtime.history).toHaveLength(0);
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('pans and wheel-zooms the canvas imperatively and commits to Redux on settle', () => {
+        vi.useFakeTimers();
+        try {
+            const store = createTestStore();
+            store.dispatch(setSvgViewBoxZoom(100));
+            store.dispatch(setSvgViewBoxMin({ x: -100, y: -50 }));
+
+            const dispatchSpy = vi.spyOn(store, 'dispatch');
+            const { container, getByTestId } = render(<SvgWrapper height={300} />, { store });
+            const svg = container.querySelector('svg')!;
+            const viewportGroup = getByTestId('svg-viewport-group');
+            vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+                x: 0,
+                y: 0,
+                left: 0,
+                top: 0,
+                right: 600,
+                bottom: 300,
+                width: 600,
+                height: 300,
+                toJSON: () => ({}),
+            });
+
+            // Background pan
+            fireEvent(svg, new MouseEvent('pointerdown', { clientX: 100, clientY: 100, bubbles: true }));
+            dispatchSpy.mockClear();
+            fireEvent(svg, new MouseEvent('pointermove', { clientX: 140, clientY: 120, bubbles: true }));
+            act(() => {
+                vi.advanceTimersByTime(20);
+            });
+            expect(viewportGroup.getAttribute('transform')).toBe(
+                formatViewportTransform({ x: -140, y: -70, zoom: 100 })
+            );
+            expect(dispatchSpy).not.toHaveBeenCalled();
+
+            fireEvent(svg, new MouseEvent('pointerup', { clientX: 140, clientY: 120, bubbles: true }));
+            expect(store.getState().runtime.svgViewBoxMin).toEqual({ x: -140, y: -70 });
+
+            // Wheel zoom
+            dispatchSpy.mockClear();
+            fireEvent.wheel(svg, { clientX: 200, clientY: 100, deltaY: -100 });
+            act(() => {
+                vi.advanceTimersByTime(20);
+            });
+            expect(dispatchSpy).not.toHaveBeenCalled();
+            expect(viewportGroup.getAttribute('transform')).toBe(
+                formatViewportTransform({ x: -120, y: -60, zoom: 90 })
+            );
+
+            act(() => {
+                vi.advanceTimersByTime(160);
+            });
+            expect(store.getState().runtime.svgViewBoxZoom).toBe(90);
+            expect(store.getState().runtime.svgViewBoxMin).toEqual({ x: -120, y: -60 });
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

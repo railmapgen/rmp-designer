@@ -70,9 +70,7 @@ const LegacyNewRouteBridge = () => {
 export default function AppRoot() {
     const navigate = useNavigate();
     const dispatch = useRootDispatch();
-    const {
-        paletteAppClip: { input },
-    } = useRootSelector(state => state.runtime);
+    const input = useRootSelector(state => state.runtime.paletteAppClip.input);
 
     React.useEffect(() => {
         const syncLogin = () => {

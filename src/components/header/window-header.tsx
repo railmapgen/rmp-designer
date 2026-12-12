@@ -20,7 +20,11 @@ import { ZoomPopover } from './zoom-popover';
 export default function WindowHeader() {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
-    const { history, undo_history, activePage, globalAlerts, galleryDraft } = useRootSelector(store => store.runtime);
+    const history = useRootSelector(store => store.runtime.history);
+    const undo_history = useRootSelector(store => store.runtime.undo_history);
+    const activePage = useRootSelector(store => store.runtime.activePage);
+    const globalAlerts = useRootSelector(store => store.runtime.globalAlerts);
+    const galleryDraft = useRootSelector(store => store.runtime.galleryDraft);
     const param = useRootSelector(store => store.param);
     const isUpdatingGalleryWork = galleryDraft.id > 0;
 

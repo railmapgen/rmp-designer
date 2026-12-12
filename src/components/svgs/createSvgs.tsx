@@ -17,6 +17,7 @@ export interface CreateSvgsProps {
     handlePointerDown: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
     handlePointerMove: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
     handlePointerUp: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
+    handlePointerCancel?: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
 }
 
 const svgAttrNameOverrides: Record<string, string> = {
@@ -52,6 +53,7 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
         isEditable = true,
         insidePattern = false,
         handlePointerUp,
+        handlePointerCancel,
         handlePointerMove,
         handlePointerDown,
     } = props;
@@ -73,6 +75,10 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
     const onPointerUp = React.useCallback(
         (e: React.PointerEvent<SVGElement>) => handlePointerUp(id, currentPath, e),
         [currentPath, id, handlePointerUp]
+    );
+    const onPointerCancel = React.useCallback(
+        (e: React.PointerEvent<SVGElement>) => (handlePointerCancel ?? handlePointerUp)(id, currentPath, e),
+        [currentPath, id, handlePointerCancel, handlePointerUp]
     );
 
     const evaluatedAttrs = React.useMemo(() => {
@@ -103,6 +109,7 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
                       handlePointerDown={handlePointerDown}
                       handlePointerMove={handlePointerMove}
                       handlePointerUp={handlePointerUp}
+                      handlePointerCancel={handlePointerCancel}
                   />
               ))
             : '_rmp_children_text' in newAttrs
@@ -136,7 +143,7 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
                     onPointerDown: interactiveSelf ? onPointerDown : undefined,
                     onPointerMove: interactiveSelf ? onPointerMove : undefined,
                     onPointerUp: interactiveSelf ? onPointerUp : undefined,
-                    onPointerCancel: interactiveSelf ? onPointerUp : undefined,
+                    onPointerCancel: interactiveSelf ? onPointerCancel : undefined,
                     style: newStyle,
                 },
                 ...Children

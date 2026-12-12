@@ -655,7 +655,7 @@ export const ElementBindingPanel = (props: {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const { selected } = useRootSelector(state => state.runtime);
+    const selected = useRootSelector(state => state.runtime.selected);
     const [focusedAttrKey, setFocusedAttrKey] = React.useState<string>();
 
     const components = param.components;

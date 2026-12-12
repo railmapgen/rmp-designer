@@ -91,7 +91,8 @@ export const PublishWorkspace = () => {
     const toast = useToast();
     const param = useRootSelector(store => store.param);
     const { login } = useRootSelector(store => store.app);
-    const { globalAlerts, galleryDraft } = useRootSelector(state => state.runtime);
+    const globalAlerts = useRootSelector(state => state.runtime.globalAlerts);
+    const galleryDraft = useRootSelector(state => state.runtime.galleryDraft);
     const size = useWindowSize();
     const isMobile = (size.width ?? 1024) < 768;
 
