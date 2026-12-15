@@ -6,7 +6,7 @@ import { defaultParam, type SvgsElem } from '../constants/constants';
 import { setCanvas } from '../redux/app/app-slice';
 import { setParam } from '../redux/param/param-slice';
 import { setSelected, setSnapEnabled, setSvgViewBoxMin, setSvgViewBoxZoom } from '../redux/runtime/runtime-slice';
-import { formatViewportTransform } from '../util/use-viewport-controller';
+import { computeNextWheelZoom, formatViewportTransform } from '../util/use-viewport-controller';
 import SvgWrapper from './svg-wrapper';
 
 const firstElem: SvgsElem = {
@@ -333,20 +333,23 @@ describe('SvgWrapper clipboard shortcuts', () => {
 
             // Wheel zoom
             dispatchSpy.mockClear();
+            const expectedZoom = computeNextWheelZoom(100, -100, 0, false);
+            const expectedX = -140 + (200 * 100) / 100 - (200 * expectedZoom) / 100;
+            const expectedY = -70 + (100 * 100) / 100 - (100 * expectedZoom) / 100;
             fireEvent.wheel(svg, { clientX: 200, clientY: 100, deltaY: -100 });
             act(() => {
                 vi.advanceTimersByTime(20);
             });
             expect(dispatchSpy).not.toHaveBeenCalled();
             expect(viewportGroup.getAttribute('transform')).toBe(
-                formatViewportTransform({ x: -120, y: -60, zoom: 90 })
+                formatViewportTransform({ x: expectedX, y: expectedY, zoom: expectedZoom })
             );
 
             act(() => {
                 vi.advanceTimersByTime(160);
             });
-            expect(store.getState().runtime.svgViewBoxZoom).toBe(90);
-            expect(store.getState().runtime.svgViewBoxMin).toEqual({ x: -120, y: -60 });
+            expect(store.getState().runtime.svgViewBoxZoom).toBe(expectedZoom);
+            expect(store.getState().runtime.svgViewBoxMin).toEqual({ x: expectedX, y: expectedY });
         } finally {
             vi.useRealTimers();
         }

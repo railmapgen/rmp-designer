@@ -67,7 +67,7 @@ import {
     ungroupSelectedSvgs,
 } from '../util/group-ops';
 import { CanvasContextMenu } from './editor/canvas-context-menu';
-import { useViewportController } from '../util/use-viewport-controller';
+import { computeNextWheelZoom, useViewportController } from '../util/use-viewport-controller';
 import {
     applyDragDomOffset,
     areSnapGuidesEqual,
@@ -1046,10 +1046,12 @@ export default function SvgWrapper(props: {
     const handleBackgroundWheel = useEvent((e: React.WheelEvent<SVGSVGElement>) => {
         e.stopPropagation();
         const currentViewport = viewportGetLatest();
-        const step = currentViewport.zoom <= 25 ? 2 : currentViewport.zoom <= 80 ? 5 : 10;
-        let newSvgViewBoxZoom = currentViewport.zoom;
-        if (e.deltaY > 0) newSvgViewBoxZoom = Math.min(400, currentViewport.zoom + step);
-        else if (e.deltaY < 0) newSvgViewBoxZoom = Math.max(5, currentViewport.zoom - step);
+        const newSvgViewBoxZoom = computeNextWheelZoom(
+            currentViewport.zoom,
+            e.deltaY,
+            e.deltaMode,
+            e.ctrlKey || e.metaKey
+        );
         if (newSvgViewBoxZoom === currentViewport.zoom) return;
 
         const { x, y } = getMousePosition(e);
