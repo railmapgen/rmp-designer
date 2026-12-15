@@ -134,7 +134,9 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const { selected, hoveredId, globalAlerts } = useRootSelector(state => state.runtime);
+    const selected = useRootSelector(state => state.runtime.selected);
+    const hoveredId = useRootSelector(state => state.runtime.hoveredId);
+    const globalAlerts = useRootSelector(state => state.runtime.globalAlerts);
 
     const size = useWindowSize();
     const isMobile = (size.width ?? 1024) < 768;

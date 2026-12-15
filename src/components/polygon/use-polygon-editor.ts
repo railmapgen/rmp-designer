@@ -25,10 +25,11 @@ interface UsePolygonEditorOptions {
     mode: RuntimeMode;
     svgViewBoxZoom: number;
     svgViewBoxMin: { x: number; y: number };
+    getViewport?: () => { x: number; y: number; zoom: number };
 }
 
 export const usePolygonEditor = (options: UsePolygonEditorOptions) => {
-    const { param, components, selected, mode, svgViewBoxZoom, svgViewBoxMin } = options;
+    const { param, components, selected, mode, svgViewBoxZoom, svgViewBoxMin, getViewport } = options;
     const dispatch = useRootDispatch();
     const [polygonDrag, setPolygonDrag] = React.useState<PolygonDrag>();
     const [polygonHandleSelection, setPolygonHandleSelection] = React.useState<PolygonHandleSelection>();
@@ -59,7 +60,11 @@ export const usePolygonEditor = (options: UsePolygonEditorOptions) => {
     const getSvgPointerPosition = useEvent((event: React.MouseEvent<SVGElement | SVGSVGElement>) => {
         const svg = event.currentTarget.ownerSVGElement ?? (event.currentTarget as SVGSVGElement);
         const bbox = svg.getBoundingClientRect();
-        return pointerPosToSVGCoord(event.clientX - bbox.left, event.clientY - bbox.top, svgViewBoxZoom, svgViewBoxMin);
+        const vp = getViewport?.() ?? { x: svgViewBoxMin.x, y: svgViewBoxMin.y, zoom: svgViewBoxZoom };
+        return pointerPosToSVGCoord(event.clientX - bbox.left, event.clientY - bbox.top, vp.zoom, {
+            x: vp.x,
+            y: vp.y,
+        });
     });
 
     const getPolygonLocalPointerPosition = useEvent(
@@ -150,18 +155,34 @@ export const usePolygonEditor = (options: UsePolygonEditorOptions) => {
         return true;
     });
 
+    const stopPolygonPointerDown = React.useCallback((event: React.PointerEvent<SVGElement>) => {
+        event.stopPropagation();
+    }, []);
+
+    const overlayHandlers = React.useMemo<PolygonOverlayHandlers>(
+        () => ({
+            onOverlayPointerMove: handleOverlayPointerMove,
+            onOverlayPointerUp: handleOverlayPointerUp,
+            onPolygonPointerDown: stopPolygonPointerDown,
+            onPolygonDoubleClick: handlePolygonDoubleClick,
+            onPointPointerDown: handlePointPointerDown,
+            onPointContextMenu: handlePointContextMenu,
+        }),
+        [
+            handleOverlayPointerMove,
+            handleOverlayPointerUp,
+            stopPolygonPointerDown,
+            handlePolygonDoubleClick,
+            handlePointPointerDown,
+            handlePointContextMenu,
+        ]
+    );
+
     return {
         selectedPolygon,
         handleSize,
         handleSelection: polygonHandleSelection,
         handleKeyDelete,
-        overlayHandlers: {
-            onOverlayPointerMove: handleOverlayPointerMove,
-            onOverlayPointerUp: handleOverlayPointerUp,
-            onPolygonPointerDown: event => event.stopPropagation(),
-            onPolygonDoubleClick: handlePolygonDoubleClick,
-            onPointPointerDown: handlePointPointerDown,
-            onPointContextMenu: handlePointContextMenu,
-        } satisfies PolygonOverlayHandlers,
+        overlayHandlers,
     };
 };
