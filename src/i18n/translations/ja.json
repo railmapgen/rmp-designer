@@ -702,7 +702,10 @@
         "emptyCanvasHint": "キャンバスが空です。先に「編集」タブで図形を作成してください。",
         "needEnNameHint": "英数字を含む英語名（English）を入力してください。",
         "needEnDescHint": "多言語の説明を入力する場合、英語（English）の説明も必要です。",
-        "needWorkIdHint": "更新する作品 ID を入力するか、ギャラリーから選択してください。"
+        "needWorkIdHint": "更新する作品 ID を入力するか、ギャラリーから選択してください。",
+        "importToRmp": "RMP にインポート",
+        "rmpImportReadyTitle": "RMP へインポートできます",
+        "rmpImportReadyDesc": "名前や変形パラメータを調整した後、下のボタンをクリックして RMP に直接送信します。"
     },
     "contextMenu": {
         "group": "グループ化",

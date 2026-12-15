@@ -30,6 +30,7 @@ describe('smooth path geometry', () => {
         );
 
         expect(result).toBeDefined();
+        expect(result!.model.widthStops.every(stop => stop.width === 2)).toBe(true);
         const d = generateSmoothPathD(result!.model);
 
         expect(d).toContain('M');

@@ -695,7 +695,10 @@
         "emptyCanvasHint": "Canvas is empty — draw or upload shapes in the Edit tab first.",
         "needEnNameHint": "Please enter an English name with letters or numbers.",
         "needEnDescHint": "An English description is required when multilingual descriptions are provided.",
-        "needWorkIdHint": "Pick a Gallery work or enter a valid work ID to update."
+        "needWorkIdHint": "Pick a Gallery work or enter a valid work ID to update.",
+        "importToRmp": "Import to RMP",
+        "rmpImportReadyTitle": "Ready to Import to RMP",
+        "rmpImportReadyDesc": "Adjust the name or transform below, then click the button to send it directly to RMP."
     },
     "contextMenu": {
         "group": "Group",

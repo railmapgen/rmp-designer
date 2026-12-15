@@ -1,7 +1,7 @@
 import { RmgErrorBoundary, RmgPage, RmgThemeProvider, RmgWindow } from '@railmapgen/rmg-components';
 import React from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { Param } from '../constants/constants';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { type DesignerPage, Param } from '../constants/constants';
 import { MetadataDetail } from '../constants/marketplace';
 import { useRootDispatch, useRootSelector } from '../redux';
 import { setLogin } from '../redux/app/app-slice';
@@ -25,6 +25,20 @@ import RmgPaletteAppClip from './panel/rmg-palette-app-clip';
 const RMP_GALLERY_CHANNEL_NAME = 'RMP_GALLERY_CHANNEL';
 const RMP_GALLERY_CHANNEL_OPEN_EVENT = 'OPEN_DESIGNER';
 const RMP_GALLERY_CHANNEL_NEW_EVENT = 'NEW_DESIGNER';
+
+export const DESIGNER_PAGE_TO_PATH: Record<DesignerPage, string> = {
+    edit: '/edit',
+    interact: '/interact',
+    publish: '/publish',
+};
+
+export const getDesignerPageFromPathname = (pathname: string): DesignerPage | undefined => {
+    const normalized = pathname.replace(/\/+$/, '') || '/';
+    if (normalized === '/edit') return 'edit';
+    if (normalized === '/interact') return 'interact';
+    if (normalized === '/publish') return 'publish';
+    return undefined;
+};
 
 const LegacyNewRouteBridge = () => {
     const location = useLocation();
@@ -54,7 +68,7 @@ const LegacyNewRouteBridge = () => {
                 );
             }
             dispatch(setActivePage('publish'));
-            navigate('/', { replace: true });
+            navigate(DESIGNER_PAGE_TO_PATH.publish, { replace: true });
         };
         void hydrate();
     }, [dispatch, location.state, navigate]);
@@ -62,17 +76,46 @@ const LegacyNewRouteBridge = () => {
     return (
         <>
             <WindowHeader />
-            <DesignerRoot />
+            <DesignerRoot page="publish" />
         </>
     );
 };
 
 export default function AppRoot() {
+    const location = useLocation();
     const navigate = useNavigate();
     const dispatch = useRootDispatch();
-    const {
-        paletteAppClip: { input },
-    } = useRootSelector(state => state.runtime);
+    const input = useRootSelector(state => state.runtime.paletteAppClip.input);
+    const activePage = useRootSelector(state => state.runtime.activePage);
+
+    const routePage = getDesignerPageFromPathname(location.pathname);
+    const prevPathnameRef = React.useRef(location.pathname);
+    const prevActivePageRef = React.useRef(activePage);
+
+    React.useEffect(() => {
+        const pathChanged = prevPathnameRef.current !== location.pathname;
+        const pageChanged = prevActivePageRef.current !== activePage;
+        prevPathnameRef.current = location.pathname;
+        prevActivePageRef.current = activePage;
+
+        if (!routePage) return;
+
+        if (pathChanged || (!pageChanged && routePage !== activePage)) {
+            if (routePage !== activePage) {
+                prevActivePageRef.current = routePage;
+                dispatch(setActivePage(routePage));
+            }
+            return;
+        }
+
+        if (pageChanged) {
+            const targetPath = DESIGNER_PAGE_TO_PATH[activePage];
+            if (location.pathname !== targetPath) {
+                prevPathnameRef.current = targetPath;
+                navigate(targetPath);
+            }
+        }
+    }, [activePage, dispatch, location.pathname, navigate, routePage]);
 
     React.useEffect(() => {
         const syncLogin = () => {
@@ -98,7 +141,7 @@ export default function AppRoot() {
             dispatch(setParam(param));
             dispatch(resetGalleryDraft());
             dispatch(setActivePage('edit'));
-            navigate('/');
+            navigate(DESIGNER_PAGE_TO_PATH.edit);
         },
         [dispatch, navigate]
     );
@@ -129,7 +172,7 @@ export default function AppRoot() {
                 })
             );
             dispatch(setActivePage('publish'));
-            navigate('/');
+            navigate(DESIGNER_PAGE_TO_PATH.publish);
         },
         [dispatch, navigate]
     );
@@ -161,20 +204,22 @@ export default function AppRoot() {
         };
     }, [handleEditGalleryWork, handleOpenTemplate]);
 
+    const renderWorkspacePage = (page: DesignerPage) => (
+        <RmgErrorBoundary allowReset>
+            <WindowHeader />
+            <DesignerRoot page={page} />
+        </RmgErrorBoundary>
+    );
+
     return (
         <RmgThemeProvider>
             <RmgWindow>
                 <RmgPage>
                     <Routes>
-                        <Route
-                            path="/"
-                            element={
-                                <RmgErrorBoundary allowReset>
-                                    <WindowHeader />
-                                    <DesignerRoot />
-                                </RmgErrorBoundary>
-                            }
-                        />
+                        <Route path="/" element={<Navigate to={DESIGNER_PAGE_TO_PATH.edit} replace />} />
+                        <Route path={DESIGNER_PAGE_TO_PATH.edit} element={renderWorkspacePage('edit')} />
+                        <Route path={DESIGNER_PAGE_TO_PATH.interact} element={renderWorkspacePage('interact')} />
+                        <Route path={DESIGNER_PAGE_TO_PATH.publish} element={renderWorkspacePage('publish')} />
                         <Route
                             path="/new"
                             element={
@@ -191,6 +236,7 @@ export default function AppRoot() {
                                 </RmgErrorBoundary>
                             }
                         />
+                        <Route path="*" element={<Navigate to={DESIGNER_PAGE_TO_PATH.edit} replace />} />
                     </Routes>
 
                     <RmgPaletteAppClip

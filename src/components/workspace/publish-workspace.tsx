@@ -42,6 +42,7 @@ import {
     MdCollections,
     MdContentCopy,
     MdDownload,
+    MdOutput,
     MdRestartAlt,
     MdUpdate,
 } from 'react-icons/md';
@@ -67,6 +68,7 @@ import { stringifyParam, upgrade } from '../../util/save';
 import { getElemWorldBox, unionSnapBoxes } from '../../util/smart-snap';
 import { RmpGalleryReplacingAppClip } from '../header/rmp-gallery-app-clip';
 import MultiLangEntryCard from '../marketplace/multi-lang-entry-card';
+import { getMasterRequestIdFromLocation, postMasterParamToRmp } from '../panel/export';
 import { CreateSvgs } from '../svgs/createSvgs';
 
 const LINE_PATHS = [
@@ -85,7 +87,8 @@ const createGalleryRequestId = () =>
         ? crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
-export const PublishWorkspace = () => {
+export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => {
+    const isRmpImportMode = props.mode === 'rmp-import';
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const toast = useToast();
@@ -318,6 +321,11 @@ export const PublishWorkspace = () => {
         downloadAs(`RMP-Designer_${new Date().valueOf()}.json`, 'application/json', exportedCode);
     };
 
+    const handleImportToRmp = () => {
+        if (errorList.length > 0) return;
+        postMasterParamToRmp(param, getMasterRequestIdFromLocation());
+    };
+
     const handleJumpToError = (elemId: string) => {
         dispatch(setSelected(new Set([elemId as Id])));
         dispatch(setActivePage('edit'));
@@ -447,16 +455,18 @@ export const PublishWorkspace = () => {
                     gap={2}
                 >
                     <HStack spacing={3} flexWrap="wrap">
-                        <Button
-                            size="xs"
-                            variant="outline"
-                            colorScheme="blue"
-                            leftIcon={<MdBrush />}
-                            onClick={() => dispatch(setActivePage('edit'))}
-                            data-testid="publish-back-to-edit-btn"
-                        >
-                            {t('publishWorkspace.backToEdit', { defaultValue: '返回编辑图形' })}
-                        </Button>
+                        {!isRmpImportMode && (
+                            <Button
+                                size="xs"
+                                variant="outline"
+                                colorScheme="blue"
+                                leftIcon={<MdBrush />}
+                                onClick={() => dispatch(setActivePage('edit'))}
+                                data-testid="publish-back-to-edit-btn"
+                            >
+                                {t('publishWorkspace.backToEdit', { defaultValue: '返回编辑图形' })}
+                            </Button>
+                        )}
                         <HStack spacing={1.5}>
                             <Switch size="sm" isChecked={showLines} onChange={e => setShowLines(e.target.checked)} />
                             <Text fontSize="xs">{t('header.export.showLines')}</Text>
@@ -618,12 +628,23 @@ export const PublishWorkspace = () => {
                             <AlertIcon as={MdCheckCircle} />
                             <Box>
                                 <AlertTitle fontSize="sm">
-                                    {t('publishWorkspace.readyTitle', { defaultValue: '检查通过，可以导出或发布' })}
+                                    {isRmpImportMode
+                                        ? t('publishWorkspace.rmpImportReadyTitle', {
+                                              defaultValue: '检查通过，可以导入到 RMP',
+                                          })
+                                        : t('publishWorkspace.readyTitle', {
+                                              defaultValue: '检查通过，可以导出或发布',
+                                          })}
                                 </AlertTitle>
                                 <AlertDescription fontSize="xs">
-                                    {t('publishWorkspace.readyDesc', {
-                                        defaultValue: '所有图形与变量均可正常渲染，可直接发布到画廊或导出到 RMP。',
-                                    })}
+                                    {isRmpImportMode
+                                        ? t('publishWorkspace.rmpImportReadyDesc', {
+                                              defaultValue: '调整名称或变换参数后，点击下方按钮即可直接导入到 RMP。',
+                                          })
+                                        : t('publishWorkspace.readyDesc', {
+                                              defaultValue:
+                                                  '所有图形与变量均可正常渲染，可直接发布到画廊或导出到 RMP。',
+                                          })}
                                 </AlertDescription>
                             </Box>
                         </Alert>
@@ -640,14 +661,16 @@ export const PublishWorkspace = () => {
                                 {errorList.map(([id, msg]) => (
                                     <HStack key={id} justify="space-between" fontSize="xs">
                                         <Text noOfLines={1}>{msg}</Text>
-                                        <Button
-                                            size="xs"
-                                            variant="link"
-                                            colorScheme="red"
-                                            onClick={() => handleJumpToError(id)}
-                                        >
-                                            {t('publishWorkspace.fixNow', { defaultValue: '去修复' })}
-                                        </Button>
+                                        {!isRmpImportMode && (
+                                            <Button
+                                                size="xs"
+                                                variant="link"
+                                                colorScheme="red"
+                                                onClick={() => handleJumpToError(id)}
+                                            >
+                                                {t('publishWorkspace.fixNow', { defaultValue: '去修复' })}
+                                            </Button>
+                                        )}
                                     </HStack>
                                 ))}
                             </VStack>
@@ -655,203 +678,209 @@ export const PublishWorkspace = () => {
                     )}
 
                     {/* Integrated Publish / Update to Gallery Card */}
-                    <Box
-                        p={3.5}
-                        borderWidth="1.5px"
-                        borderColor={isUpdateMode ? 'teal.400' : borderColor}
-                        borderRadius="lg"
-                        bg={panelBg}
-                        data-testid="gallery-publish-card"
-                    >
-                        <HStack justify="space-between" mb={2.5} flexWrap="wrap" gap={1.5}>
-                            <HStack spacing={1.5}>
-                                <Heading size="xs">
-                                    {t('publishWorkspace.gallerySectionTitle', { defaultValue: '发布与更新画廊作品' })}
-                                </Heading>
-                                {isUpdateMode && galleryDraft.id > 0 && (
-                                    <Badge colorScheme="teal" fontSize="2xs" borderRadius="full">
-                                        #{galleryDraft.id}
-                                    </Badge>
-                                )}
-                                {lastPublishedId && lastPublishedId === galleryDraft.id && (
-                                    <Badge colorScheme="green" fontSize="2xs" borderRadius="full">
-                                        {t('publishWorkspace.syncedBadge', { defaultValue: '已同步' })}
-                                    </Badge>
-                                )}
+                    {!isRmpImportMode && (
+                        <Box
+                            p={3.5}
+                            borderWidth="1.5px"
+                            borderColor={isUpdateMode ? 'teal.400' : borderColor}
+                            borderRadius="lg"
+                            bg={panelBg}
+                            data-testid="gallery-publish-card"
+                        >
+                            <HStack justify="space-between" mb={2.5} flexWrap="wrap" gap={1.5}>
+                                <HStack spacing={1.5}>
+                                    <Heading size="xs">
+                                        {t('publishWorkspace.gallerySectionTitle', {
+                                            defaultValue: '发布与更新画廊作品',
+                                        })}
+                                    </Heading>
+                                    {isUpdateMode && galleryDraft.id > 0 && (
+                                        <Badge colorScheme="teal" fontSize="2xs" borderRadius="full">
+                                            #{galleryDraft.id}
+                                        </Badge>
+                                    )}
+                                    {lastPublishedId && lastPublishedId === galleryDraft.id && (
+                                        <Badge colorScheme="green" fontSize="2xs" borderRadius="full">
+                                            {t('publishWorkspace.syncedBadge', { defaultValue: '已同步' })}
+                                        </Badge>
+                                    )}
+                                </HStack>
+
+                                {/* Seamless Mode Switcher: Publish New vs Update Existing */}
+                                <ButtonGroup size="xs" isAttached variant="outline">
+                                    <Button
+                                        variant={!isUpdateMode ? 'solid' : 'outline'}
+                                        colorScheme={!isUpdateMode ? 'teal' : undefined}
+                                        onClick={() => dispatch(setGalleryDraft({ id: -1 }))}
+                                        data-testid="gallery-mode-new"
+                                    >
+                                        {t('publishWorkspace.modeNew', { defaultValue: '发布新作品' })}
+                                    </Button>
+                                    <Button
+                                        variant={isUpdateMode ? 'solid' : 'outline'}
+                                        colorScheme={isUpdateMode ? 'teal' : undefined}
+                                        onClick={() => {
+                                            if (!isUpdateMode) {
+                                                dispatch(setGalleryDraft({ id: lastPublishedId ?? 0 }));
+                                            }
+                                        }}
+                                        data-testid="gallery-mode-update"
+                                    >
+                                        {t('publishWorkspace.modeUpdate', { defaultValue: '更新已有作品' })}
+                                    </Button>
+                                </ButtonGroup>
                             </HStack>
 
-                            {/* Seamless Mode Switcher: Publish New vs Update Existing */}
-                            <ButtonGroup size="xs" isAttached variant="outline">
-                                <Button
-                                    variant={!isUpdateMode ? 'solid' : 'outline'}
-                                    colorScheme={!isUpdateMode ? 'teal' : undefined}
-                                    onClick={() => dispatch(setGalleryDraft({ id: -1 }))}
-                                    data-testid="gallery-mode-new"
-                                >
-                                    {t('publishWorkspace.modeNew', { defaultValue: '发布新作品' })}
-                                </Button>
-                                <Button
-                                    variant={isUpdateMode ? 'solid' : 'outline'}
-                                    colorScheme={isUpdateMode ? 'teal' : undefined}
-                                    onClick={() => {
-                                        if (!isUpdateMode) {
-                                            dispatch(setGalleryDraft({ id: lastPublishedId ?? 0 }));
-                                        }
-                                    }}
-                                    data-testid="gallery-mode-update"
-                                >
-                                    {t('publishWorkspace.modeUpdate', { defaultValue: '更新已有作品' })}
-                                </Button>
-                            </ButtonGroup>
-                        </HStack>
-
-                        <VStack align="stretch" spacing={3}>
-                            {/* Target Gallery Work Picker & Loader (Update Mode) */}
-                            {isUpdateMode && (
-                                <Box
-                                    p={2.5}
-                                    borderWidth="1px"
-                                    borderColor={borderColor}
-                                    borderRadius="md"
-                                    bg={bg}
-                                    data-testid="gallery-update-controls"
-                                >
-                                    <Text fontSize="2xs" fontWeight="bold" color={mutedColor} mb={1.5}>
-                                        {t('ticket.replacingWorkId')}
-                                    </Text>
-                                    <HStack spacing={1.5} mb={2}>
-                                        <Input
-                                            size="xs"
-                                            type="number"
-                                            min={1}
-                                            w="92px"
-                                            value={galleryDraft.id > 0 ? String(galleryDraft.id) : ''}
-                                            onChange={e => {
-                                                const nextId = Number(e.target.value);
-                                                dispatch(
-                                                    setGalleryDraft({
-                                                        id: Number.isFinite(nextId) && nextId > 0 ? nextId : 0,
-                                                    })
-                                                );
-                                            }}
-                                            data-testid="gallery-target-id-input"
-                                        />
-                                        <Button
-                                            size="xs"
-                                            flex="1"
-                                            variant="outline"
-                                            colorScheme="teal"
-                                            leftIcon={<MdCollections />}
-                                            onClick={() => {
-                                                setGalleryRequestId(createGalleryRequestId());
-                                                setOpenGalleryPicker(true);
-                                            }}
-                                            data-testid="gallery-pick-existing-btn"
-                                        >
-                                            {t('publishWorkspace.pickFromGallery', { defaultValue: '从画廊选择' })}
-                                        </Button>
-                                    </HStack>
-                                    <Button
-                                        size="xs"
-                                        w="100%"
-                                        variant="ghost"
-                                        colorScheme="blue"
-                                        leftIcon={<MdCloudDownload />}
-                                        isLoading={isFetchingExisting}
-                                        isDisabled={!login?.token || galleryDraft.id <= 0}
-                                        onClick={() => void handleLoadExistingIntoDesigner()}
-                                        data-testid="gallery-load-existing-btn"
+                            <VStack align="stretch" spacing={3}>
+                                {/* Target Gallery Work Picker & Loader (Update Mode) */}
+                                {isUpdateMode && (
+                                    <Box
+                                        p={2.5}
+                                        borderWidth="1px"
+                                        borderColor={borderColor}
+                                        borderRadius="md"
+                                        bg={bg}
+                                        data-testid="gallery-update-controls"
                                     >
-                                        {t('publishWorkspace.loadExistingBtn', {
-                                            defaultValue: '拉取该作品到画布编辑（保留关联以便提交更新）',
-                                        })}
-                                    </Button>
-                                </Box>
-                            )}
-
-                            {/* Multilingual Gallery Title */}
-                            <Box>
-                                <HStack justify="space-between" mb={1}>
-                                    <Text fontSize="xs" fontWeight="medium">
-                                        {t('ticket.cityName')}
-                                    </Text>
-                                    {!(galleryDraft.name.en ?? '').trim() &&
-                                        param.label.trim() !== '' &&
-                                        param.label !== 'New SVG' && (
+                                        <Text fontSize="2xs" fontWeight="bold" color={mutedColor} mb={1.5}>
+                                            {t('ticket.replacingWorkId')}
+                                        </Text>
+                                        <HStack spacing={1.5} mb={2}>
+                                            <Input
+                                                size="xs"
+                                                type="number"
+                                                min={1}
+                                                w="92px"
+                                                value={galleryDraft.id > 0 ? String(galleryDraft.id) : ''}
+                                                onChange={e => {
+                                                    const nextId = Number(e.target.value);
+                                                    dispatch(
+                                                        setGalleryDraft({
+                                                            id: Number.isFinite(nextId) && nextId > 0 ? nextId : 0,
+                                                        })
+                                                    );
+                                                }}
+                                                data-testid="gallery-target-id-input"
+                                            />
                                             <Button
                                                 size="xs"
-                                                h="18px"
-                                                px={1.5}
-                                                fontSize="2xs"
-                                                variant="link"
-                                                colorScheme="blue"
-                                                onClick={() => updateNameLang('en', param.label)}
+                                                flex="1"
+                                                variant="outline"
+                                                colorScheme="teal"
+                                                leftIcon={<MdCollections />}
+                                                onClick={() => {
+                                                    setGalleryRequestId(createGalleryRequestId());
+                                                    setOpenGalleryPicker(true);
+                                                }}
+                                                data-testid="gallery-pick-existing-btn"
                                             >
-                                                {t('publishWorkspace.useProjectName', { defaultValue: '填入作品名' })}
+                                                {t('publishWorkspace.pickFromGallery', { defaultValue: '从画廊选择' })}
                                             </Button>
-                                        )}
-                                </HStack>
-                                <MultiLangEntryCard
-                                    inputType="input"
-                                    testIdPrefix="gallery-name"
-                                    placeholder={t('publishWorkspace.namePlaceholder', {
-                                        defaultValue: '作品名称（英文必填）',
-                                    })}
-                                    translations={Object.entries(galleryDraft.name) as Array<[string, string]>}
-                                    onUpdate={updateNameLang}
-                                    onLangSwitch={switchNameLang}
-                                    onRemove={removeNameLang}
-                                />
-                            </Box>
+                                        </HStack>
+                                        <Button
+                                            size="xs"
+                                            w="100%"
+                                            variant="ghost"
+                                            colorScheme="blue"
+                                            leftIcon={<MdCloudDownload />}
+                                            isLoading={isFetchingExisting}
+                                            isDisabled={!login?.token || galleryDraft.id <= 0}
+                                            onClick={() => void handleLoadExistingIntoDesigner()}
+                                            data-testid="gallery-load-existing-btn"
+                                        >
+                                            {t('publishWorkspace.loadExistingBtn', {
+                                                defaultValue: '拉取该作品到画布编辑（保留关联以便提交更新）',
+                                            })}
+                                        </Button>
+                                    </Box>
+                                )}
 
-                            {/* Multilingual Gallery Description */}
-                            <Box>
-                                <Text fontSize="xs" fontWeight="medium" mb={1}>
-                                    {t('ticket.description')}
-                                </Text>
-                                <MultiLangEntryCard
-                                    inputType="textarea"
-                                    testIdPrefix="gallery-desc"
-                                    placeholder={t('publishWorkspace.descPlaceholder', {
-                                        defaultValue: '简要介绍用途、适用线路或可调变量（可选）',
-                                    })}
-                                    translations={Object.entries(galleryDraft.desc) as Array<[string, string]>}
-                                    onUpdate={updateDescLang}
-                                    onLangSwitch={switchDescLang}
-                                    onRemove={removeDescLang}
-                                />
-                            </Box>
+                                {/* Multilingual Gallery Title */}
+                                <Box>
+                                    <HStack justify="space-between" mb={1}>
+                                        <Text fontSize="xs" fontWeight="medium">
+                                            {t('ticket.cityName')}
+                                        </Text>
+                                        {!(galleryDraft.name.en ?? '').trim() &&
+                                            param.label.trim() !== '' &&
+                                            param.label !== 'New SVG' && (
+                                                <Button
+                                                    size="xs"
+                                                    h="18px"
+                                                    px={1.5}
+                                                    fontSize="2xs"
+                                                    variant="link"
+                                                    colorScheme="blue"
+                                                    onClick={() => updateNameLang('en', param.label)}
+                                                >
+                                                    {t('publishWorkspace.useProjectName', {
+                                                        defaultValue: '填入作品名',
+                                                    })}
+                                                </Button>
+                                            )}
+                                    </HStack>
+                                    <MultiLangEntryCard
+                                        inputType="input"
+                                        testIdPrefix="gallery-name"
+                                        placeholder={t('publishWorkspace.namePlaceholder', {
+                                            defaultValue: '作品名称（英文必填）',
+                                        })}
+                                        translations={Object.entries(galleryDraft.name) as Array<[string, string]>}
+                                        onUpdate={updateNameLang}
+                                        onLangSwitch={switchNameLang}
+                                        onRemove={removeNameLang}
+                                    />
+                                </Box>
 
-                            {/* Inline clear readiness guidance */}
-                            {validationHintText && (
-                                <Text fontSize="2xs" color="orange.500" data-testid="gallery-validation-hint">
-                                    {validationHintText}
-                                </Text>
-                            )}
+                                {/* Multilingual Gallery Description */}
+                                <Box>
+                                    <Text fontSize="xs" fontWeight="medium" mb={1}>
+                                        {t('ticket.description')}
+                                    </Text>
+                                    <MultiLangEntryCard
+                                        inputType="textarea"
+                                        testIdPrefix="gallery-desc"
+                                        placeholder={t('publishWorkspace.descPlaceholder', {
+                                            defaultValue: '简要介绍用途、适用线路或可调变量（可选）',
+                                        })}
+                                        translations={Object.entries(galleryDraft.desc) as Array<[string, string]>}
+                                        onUpdate={updateDescLang}
+                                        onLangSwitch={switchDescLang}
+                                        onRemove={removeDescLang}
+                                    />
+                                </Box>
 
-                            {/* Primary Publish / Update Button */}
-                            <Button
-                                colorScheme="teal"
-                                size="sm"
-                                leftIcon={isUpdateMode ? <MdUpdate /> : <MdCloudUpload />}
-                                isLoading={isSubmittingGallery}
-                                isDisabled={!publishValidation.canSubmit}
-                                onClick={() => void handleSubmitToGallery()}
-                                data-testid="gallery-submit-btn"
-                            >
-                                {isUpdateMode
-                                    ? galleryDraft.id > 0
-                                        ? t('publishWorkspace.submitUpdateBtn', {
-                                              id: galleryDraft.id,
-                                              defaultValue: `提交修改（更新画廊作品 #${galleryDraft.id}）`,
-                                          })
-                                        : t('publishWorkspace.modeUpdate', { defaultValue: '更新已有作品' })
-                                    : t('publishWorkspace.submitNewBtn', {
-                                          defaultValue: '发布新作品到画廊',
-                                      })}
-                            </Button>
-                        </VStack>
-                    </Box>
+                                {/* Inline clear readiness guidance */}
+                                {validationHintText && (
+                                    <Text fontSize="2xs" color="orange.500" data-testid="gallery-validation-hint">
+                                        {validationHintText}
+                                    </Text>
+                                )}
+
+                                {/* Primary Publish / Update Button */}
+                                <Button
+                                    colorScheme="teal"
+                                    size="sm"
+                                    leftIcon={isUpdateMode ? <MdUpdate /> : <MdCloudUpload />}
+                                    isLoading={isSubmittingGallery}
+                                    isDisabled={!publishValidation.canSubmit}
+                                    onClick={() => void handleSubmitToGallery()}
+                                    data-testid="gallery-submit-btn"
+                                >
+                                    {isUpdateMode
+                                        ? galleryDraft.id > 0
+                                            ? t('publishWorkspace.submitUpdateBtn', {
+                                                  id: galleryDraft.id,
+                                                  defaultValue: `提交修改（更新画廊作品 #${galleryDraft.id}）`,
+                                              })
+                                            : t('publishWorkspace.modeUpdate', { defaultValue: '更新已有作品' })
+                                        : t('publishWorkspace.submitNewBtn', {
+                                              defaultValue: '发布新作品到画廊',
+                                          })}
+                                </Button>
+                            </VStack>
+                        </Box>
+                    )}
 
                     {/* Basic info & Global transform tuning */}
                     <Box p={3} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={panelBg}>
@@ -1016,53 +1045,77 @@ export const PublishWorkspace = () => {
 
                     <Divider />
 
-                    {/* Export to RMP & Local Backup */}
-                    <VStack align="stretch" spacing={2}>
+                    {isRmpImportMode ? (
                         <Button
                             colorScheme="blue"
-                            size="sm"
-                            leftIcon={<MdContentCopy />}
+                            size="md"
+                            leftIcon={<MdOutput />}
                             isDisabled={errorList.length > 0}
-                            onClick={() => void handleCopyCode()}
+                            onClick={handleImportToRmp}
+                            data-testid="rmp-app-clip-import-btn"
                         >
-                            {t('publishWorkspace.copyExportCode', { defaultValue: '复制成品代码（导出到 RMP）' })}
+                            {t('publishWorkspace.importToRmp', { defaultValue: '导入到 RMP' })}
                         </Button>
-                        <Button size="sm" variant="outline" leftIcon={<MdDownload />} onClick={handleDownloadJson}>
-                            {t('publishWorkspace.downloadBackup', { defaultValue: '保存本地项目文件' })}
-                        </Button>
-                    </VStack>
+                    ) : (
+                        <>
+                            {/* Export to RMP & Local Backup */}
+                            <VStack align="stretch" spacing={2}>
+                                <Button
+                                    colorScheme="blue"
+                                    size="sm"
+                                    leftIcon={<MdContentCopy />}
+                                    isDisabled={errorList.length > 0}
+                                    onClick={() => void handleCopyCode()}
+                                >
+                                    {t('publishWorkspace.copyExportCode', {
+                                        defaultValue: '复制成品代码（导出到 RMP）',
+                                    })}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant="outline"
+                                    leftIcon={<MdDownload />}
+                                    onClick={handleDownloadJson}
+                                >
+                                    {t('publishWorkspace.downloadBackup', { defaultValue: '保存本地项目文件' })}
+                                </Button>
+                            </VStack>
 
-                    {/* Optional collapsible raw export code */}
-                    <Accordion allowToggle>
-                        <AccordionItem borderWidth="1px" borderColor={borderColor} borderRadius="md">
-                            <AccordionButton py={2} px={3}>
-                                <Text flex="1" textAlign="left" fontSize="xs" color={mutedColor}>
-                                    {t('publishWorkspace.viewRawCode', { defaultValue: '查看导出的成品代码' })}
-                                </Text>
-                                <AccordionIcon />
-                            </AccordionButton>
-                            <AccordionPanel px={3} pb={3}>
-                                <Textarea
-                                    value={exportedCode}
-                                    readOnly
-                                    fontFamily="monospace"
-                                    fontSize="2xs"
-                                    rows={6}
-                                />
-                            </AccordionPanel>
-                        </AccordionItem>
-                    </Accordion>
+                            {/* Optional collapsible raw export code */}
+                            <Accordion allowToggle>
+                                <AccordionItem borderWidth="1px" borderColor={borderColor} borderRadius="md">
+                                    <AccordionButton py={2} px={3}>
+                                        <Text flex="1" textAlign="left" fontSize="xs" color={mutedColor}>
+                                            {t('publishWorkspace.viewRawCode', { defaultValue: '查看导出的成品代码' })}
+                                        </Text>
+                                        <AccordionIcon />
+                                    </AccordionButton>
+                                    <AccordionPanel px={3} pb={3}>
+                                        <Textarea
+                                            value={exportedCode}
+                                            readOnly
+                                            fontFamily="monospace"
+                                            fontSize="2xs"
+                                            rows={6}
+                                        />
+                                    </AccordionPanel>
+                                </AccordionItem>
+                            </Accordion>
+                        </>
+                    )}
                 </VStack>
             </Flex>
 
-            <RmpGalleryReplacingAppClip
-                isOpen={openGalleryPicker}
-                onClose={() => {
-                    setOpenGalleryPicker(false);
-                    setGalleryRequestId(null);
-                }}
-                requestId={galleryRequestId}
-            />
+            {!isRmpImportMode && (
+                <RmpGalleryReplacingAppClip
+                    isOpen={openGalleryPicker}
+                    onClose={() => {
+                        setOpenGalleryPicker(false);
+                        setGalleryRequestId(null);
+                    }}
+                    requestId={galleryRequestId}
+                />
+            )}
         </Flex>
     );
 };

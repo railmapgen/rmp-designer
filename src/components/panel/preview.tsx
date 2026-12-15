@@ -79,7 +79,7 @@ export const Preview = (props: { isOpen: boolean; onClose: () => void; exportMod
     const handleUploadMarketplace = () => {
         dispatch(setActivePage('publish'));
         onClose();
-        navigate('/');
+        navigate('/publish');
     };
 
     const linePaths = [

@@ -140,4 +140,54 @@ describe('PublishWorkspace integrated Gallery publish & update flow', () => {
             desc: { en: 'Imported from gallery' },
         });
     });
+
+    it('renders simplified RMP app-clip import view without gallery upload controls and posts directly via BroadcastChannel', async () => {
+        const posted: Array<{ channel: string; message: unknown }> = [];
+        class MockBroadcastChannel {
+            name: string;
+            constructor(name: string) {
+                this.name = name;
+            }
+            postMessage(message: unknown) {
+                posted.push({ channel: this.name, message });
+            }
+            close() {}
+        }
+        vi.stubGlobal('BroadcastChannel', MockBroadcastChannel);
+
+        const originalHref = window.location.href;
+        window.history.replaceState({}, '', '/rmp-designer/?requestId=req_clip_42#/export');
+
+        try {
+            const store = createTestStore();
+            store.dispatch(setParam({ ...defaultParam, label: 'Clip Master', svgs: [sampleCircle] }));
+
+            render(
+                <ChakraProvider>
+                    <PublishWorkspace mode="rmp-import" />
+                </ChakraProvider>,
+                { store }
+            );
+
+            expect(screen.queryByTestId('gallery-publish-card')).not.toBeInTheDocument();
+            expect(screen.queryByTestId('publish-back-to-edit-btn')).not.toBeInTheDocument();
+            expect(screen.queryByTestId('gallery-submit-btn')).not.toBeInTheDocument();
+
+            const importBtn = screen.getByTestId('rmp-app-clip-import-btn');
+            expect(importBtn).toBeEnabled();
+            await userEvent.click(importBtn);
+
+            expect(posted).toHaveLength(1);
+            expect(posted[0].channel).toBe('RMP_MASTER_CHANNEL');
+            expect(posted[0].message).toMatchObject({
+                event: 'MASTER_POST',
+                requestId: 'req_clip_42',
+            });
+            const payload = JSON.parse((posted[0].message as { data: string }).data);
+            expect(payload.label).toBe('Clip Master');
+            expect(payload.svgs).toHaveLength(1);
+        } finally {
+            window.history.replaceState({}, '', originalHref);
+        }
+    });
 });

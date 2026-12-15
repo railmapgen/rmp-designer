@@ -702,7 +702,10 @@
         "emptyCanvasHint": "画布为空，请先返回「编辑」页面绘制或上传图形",
         "needEnNameHint": "请至少填写包含英文字母或数字的英文名称（English）",
         "needEnDescHint": "填写多语言描述时，需要同时提供英文描述（English）",
-        "needWorkIdHint": "请从画廊选择或输入有效的待更新作品 ID"
+        "needWorkIdHint": "请从画廊选择或输入有效的待更新作品 ID",
+        "importToRmp": "导入到 RMP",
+        "rmpImportReadyTitle": "检查通过，可以导入到 RMP",
+        "rmpImportReadyDesc": "调整名称或变换参数后，点击下方按钮即可直接导入到 RMP。"
     },
     "contextMenu": {
         "group": "组合",
