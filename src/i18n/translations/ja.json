@@ -77,7 +77,8 @@
             "pattern": "パターン",
             "group": "グループ",
             "any": "カスタム",
-            "multiSelect": "範囲選択"
+            "multiSelect": "範囲選択",
+            "stationName": "駅名セット"
         },
         "details": {
             "header": "地下鉄路線図画家詳細欄"
@@ -819,6 +820,22 @@
     "canvas": {
         "callout": {
             "strokeWidth": "線幅 {{value}}"
+        }
+    },
+    "compositePresets": {
+        "stationName": {
+            "zhSection": "中国語駅名 (TextCh)",
+            "zhFontSize": "中国語フォントサイズ",
+            "zhFontFamily": "中国語フォント",
+            "enSection": "英語駅名 (TextEn)",
+            "enFontSize": "英語フォントサイズ",
+            "enFontFamily": "英語フォント",
+            "dragHint": "キャンバス上でドラッグすると原点 (0, 0) に対して左右・上下対称にオフセットを調整できます。「インタラクト」画面で 9 位置と駅名テキストを確認できます。",
+            "interactHint": "駅名セットは以下の 4 つの変数に自動バインドされています。左側の変数リストでライブ値を変更して 9 位置と駅名を確認してください。",
+            "varOffsetX": "水平位置",
+            "varOffsetY": "垂直位置",
+            "varTextCh": "中国語駅名",
+            "varTextEn": "英語駅名"
         }
     }
 }

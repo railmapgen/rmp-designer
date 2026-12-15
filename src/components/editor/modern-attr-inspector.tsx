@@ -44,6 +44,7 @@ import {
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
 import type { Components } from '../../constants/components';
 import type { SvgsElem } from '../../constants/constants';
+import { FONT_CLASS_OPTIONS } from '../../constants/svg-attr-presets';
 import type { SvgPanelVariableOption } from '../../constants/svg-panel-options';
 import { getPatternSlotBindings, updatePatternSlotBinding } from '../../constants/pattern-presets';
 import { evaluateAttrBinding } from '../../util/attr-binding';
@@ -60,19 +61,6 @@ import { VisualAttrPanel } from '../panel/details-svgs/visual-attr-panel';
 import { applySmoothPathModelToSvgElem, SMOOTH_PATH_DATA_ATTR } from '../../util/smooth-path';
 
 const QUICK_METRO_COLORS = ['#FFFFFF', '#000000', '#393332', '#E4002B', '#0072BC', '#009645', '#F39800', '#9B59B6'];
-
-const FONT_CLASS_OPTIONS: Array<{ value: string; labelKey: string }> = [
-    { value: 'rmp-name__zh', labelKey: 'inspector.fontStyles.zh' },
-    { value: 'rmp-name__en', labelKey: 'inspector.fontStyles.en' },
-    { value: 'rmp-name__mtr__zh', labelKey: 'inspector.fontStyles.mtrZh' },
-    { value: 'rmp-name__mtr__en', labelKey: 'inspector.fontStyles.mtrEn' },
-    { value: 'rmp-name__tokyo_en', labelKey: 'inspector.fontStyles.tokyoEn' },
-    { value: 'rmp-name__jreast_ja', labelKey: 'inspector.fontStyles.jreastJa' },
-    { value: 'rmp-name__jreast_en', labelKey: 'inspector.fontStyles.jreastEn' },
-    { value: 'rmp-name__mrt', labelKey: 'inspector.fontStyles.mrt' },
-    { value: 'rmp-name__tube', labelKey: 'inspector.fontStyles.tube' },
-    { value: 'rmp-name__berlin', labelKey: 'inspector.fontStyles.berlin' },
-];
 
 const DASH_STYLES: Array<{ id: string; value: string; labelKey: string; dash: string }> = [
     { id: 'solid', value: '', labelKey: 'inspector.lineStyles.solid', dash: '' },

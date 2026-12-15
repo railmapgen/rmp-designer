@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Id, SvgsElem } from '../../constants/constants';
 import { Components } from '../../constants/components';
+import { isLockedContainerElem } from '../../constants/composite-presets';
 import { supportsChildren } from '../../util/svgTagWithChildren';
 import { addGlobalAlert } from '../../redux/runtime/runtime-slice';
 import { useRootDispatch, useRootSelector } from '../../redux';
@@ -57,7 +58,7 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
         handlePointerMove,
         handlePointerDown,
     } = props;
-    const { id, type, attrs, isPattern } = svgsElem;
+    const { id, type, attrs } = svgsElem;
     const dispatch = useRootDispatch();
     const hasGlobalAlert = useRootSelector(state => state.runtime.globalAlerts.has(id));
     const isSelected = useRootSelector(state => state.runtime.selected.has(id));
@@ -95,7 +96,7 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
         }
     }, [dispatch, error, hasGlobalAlert, id]);
 
-    const childInsidePattern = insidePattern || Boolean(isPattern);
+    const childInsidePattern = insidePattern || isLockedContainerElem(svgsElem);
     const Children =
         supportsChildren(type) && svgsElem.children
             ? svgsElem.children.map((s, i) => (

@@ -39,6 +39,7 @@ import {
     MdShortText,
     MdToggleOn,
 } from 'react-icons/md';
+import type { AttrBinding } from '../../constants/attr-binding';
 import {
     Components,
     ComponentsType,
@@ -47,6 +48,7 @@ import {
     normalizeComponentOptionValue,
     normalizeComponentOptions,
 } from '../../constants/components';
+import { isLockedContainerElem } from '../../constants/composite-presets';
 import { defaultColorTheme, type Id, normalizeTheme, SvgsElem } from '../../constants/constants';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { addComponent, deleteComponent, setComponents, setComponentValue } from '../../redux/param/param-slice';
@@ -72,22 +74,33 @@ const createComponentLabel = (id: string) => `param_${id}`;
 const optionValuesToSelectOptions = (options: string[]): Record<string, string> =>
     Object.fromEntries(options.map(option => [option, option]));
 
+const bindingReferencesTokens = (binding: AttrBinding, tokens: Set<string>): boolean => {
+    if (binding.kind === 'variable') return tokens.has(binding.componentId);
+    if (binding.kind === 'formula' || binding.kind === 'legacy') {
+        return Array.from(tokens).some(tok => binding.expression.includes(tok));
+    }
+    if (binding.kind === 'conditional') {
+        const leftMatch = binding.if.left.source === 'variable' && tokens.has(binding.if.left.componentId);
+        const rightMatch = binding.if.right?.source === 'variable' && tokens.has(binding.if.right.componentId);
+        return (
+            leftMatch ||
+            Boolean(rightMatch) ||
+            bindingReferencesTokens(binding.then, tokens) ||
+            bindingReferencesTokens(binding.else, tokens)
+        );
+    }
+    return false;
+};
+
 const findVariableReferences = (svgs: SvgsElem[], comp: Components): Array<{ id: Id; label: string }> => {
     const refs: Array<{ id: Id; label: string }> = [];
     const tokens = new Set([comp.id, comp.label].filter(Boolean));
-    const walk = (list: SvgsElem[], ownerPattern?: SvgsElem) => {
+    const walk = (list: SvgsElem[], ownerLocked?: SvgsElem) => {
         for (const elem of list) {
             let matched = false;
             if (elem.attrBindings) {
                 for (const binding of Object.values(elem.attrBindings)) {
-                    if (binding.kind === 'variable' && tokens.has(binding.componentId)) {
-                        matched = true;
-                        break;
-                    }
-                    if (
-                        (binding.kind === 'formula' || binding.kind === 'legacy') &&
-                        Array.from(tokens).some(tok => binding.expression.includes(tok))
-                    ) {
+                    if (bindingReferencesTokens(binding, tokens)) {
                         matched = true;
                         break;
                     }
@@ -102,12 +115,12 @@ const findVariableReferences = (svgs: SvgsElem[], comp: Components): Array<{ id:
                 }
             }
             if (matched) {
-                const target = ownerPattern ?? elem;
+                const target = ownerLocked ?? elem;
                 if (!refs.some(r => r.id === target.id)) {
                     refs.push({ id: target.id, label: target.label || target.type });
                 }
             }
-            if (elem.children) walk(elem.children, elem.isPattern ? elem : ownerPattern);
+            if (elem.children) walk(elem.children, isLockedContainerElem(elem) ? elem : ownerLocked);
         }
     };
     walk(svgs);

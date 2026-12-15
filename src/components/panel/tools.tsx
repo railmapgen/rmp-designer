@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { MdChevronLeft, MdChevronRight, MdGesture, MdNearMe } from 'react-icons/md';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { setMode } from '../../redux/runtime/runtime-slice';
+import { COMPOSITE_PRESETS } from '../../constants/composite-presets';
 import { SvgsType } from '../../constants/svgs';
 import svgs from '../svgs/module/svgs';
 
@@ -27,6 +28,7 @@ const TOOL_ORDER: SvgsType[] = [
     SvgsType.Polygon,
     SvgsType.Path,
     SvgsType.Text,
+    ...COMPOSITE_PRESETS.map(preset => preset.toolType),
     SvgsType.Pattern,
 ];
 
@@ -49,6 +51,10 @@ const TOOL_LABELS: Record<SvgsType, string> = {
     [SvgsType.Polygon]: 'panel.tools.polygon',
     [SvgsType.Path]: 'panel.tools.path',
     [SvgsType.Text]: 'panel.tools.text',
+    ...(Object.fromEntries(COMPOSITE_PRESETS.map(preset => [preset.toolType, preset.labelKey])) as Record<
+        SvgsType.StationName,
+        string
+    >),
     [SvgsType.Pattern]: 'panel.tools.pattern',
     [SvgsType.G]: 'panel.tools.group',
     [SvgsType.Any]: 'panel.tools.any',

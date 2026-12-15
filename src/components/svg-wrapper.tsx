@@ -16,9 +16,14 @@ import {
     setSelected,
     setSvgCursorPosition,
 } from '../redux/runtime/runtime-slice';
-import { addSvg, setParam, setSvgs } from '../redux/param/param-slice';
+import { addSvg, setComponents, setParam, setSvgs } from '../redux/param/param-slice';
 import { createLiteralAttrBinding, type AttrBinding } from '../constants/attr-binding';
 import type { Components } from '../constants/components';
+import {
+    getCompositePresetById,
+    getCompositePresetByToolType,
+    isLockedContainerElem,
+} from '../constants/composite-presets';
 import { Id, Param, SvgsElem } from '../constants/constants';
 import { SvgsType } from '../constants/svgs';
 import { createPatternElemFromPreset, DEFAULT_PATTERN_PRESET_ID } from '../constants/pattern-presets';
@@ -213,6 +218,10 @@ const buildMovedSvgs = (
             return { ...s, attrs: {}, attrBindings: {}, children: ch && ch.length !== 0 ? ch : undefined };
         }
         if (moveIds.has(s.id)) {
+            const compositePreset = getCompositePresetById(s.compositePresetId);
+            if (compositePreset?.applyDragDelta) {
+                return compositePreset.applyDragDelta(s, dx, dy, components);
+            }
             const hasPositionAttr = hasSvgAttr(s, 'x') || hasSvgAttr(s, 'y');
             const hasTransformAttr = hasSvgAttr(s, 'transform');
             if (hasPositionAttr || (!hasPositionAttr && !hasTransformAttr)) {
@@ -222,7 +231,7 @@ const buildMovedSvgs = (
             }
             return s;
         }
-        if (s.children && s.children.length > 0 && !s.isPattern) {
+        if (s.children && s.children.length > 0 && !isLockedContainerElem(s)) {
             const ch = buildMovedSvgs(s.children, moveIds, dx, dy, components);
             return { ...s, children: ch.length !== 0 ? ch : undefined };
         }
@@ -245,24 +254,33 @@ const collectDragDomTargets = (
                 continue;
             }
             if (moveIds.has(s.id)) {
-                const hasPositionAttr = hasSvgAttr(s, 'x') || hasSvgAttr(s, 'y');
-                const hasTransformAttr = hasSvgAttr(s, 'transform');
+                const compositePreset = getCompositePresetById(s.compositePresetId);
                 let canMoveX = false;
                 let canMoveY = false;
-                if (hasPositionAttr || (!hasPositionAttr && !hasTransformAttr)) {
-                    canMoveX = getMovableNumericAttrValue(s, 'x', components) !== undefined;
-                    canMoveY = getMovableNumericAttrValue(s, 'y', components) !== undefined;
-                } else if (hasTransformAttr) {
-                    const binding = s.attrBindings?.transform;
-                    const currentAttr =
-                        !binding || binding.kind === 'literal'
-                            ? binding
-                                ? compileAttrBindingToLegacyAttr(binding, components)
-                                : s.attrs.transform
-                            : undefined;
-                    const movable = Boolean(currentAttr);
-                    canMoveX = movable;
-                    canMoveY = movable;
+                let clampDelta: DragDomTarget['clampDelta'];
+                if (compositePreset?.getDragCapability) {
+                    const cap = compositePreset.getDragCapability(s, components);
+                    canMoveX = cap.canMoveX;
+                    canMoveY = cap.canMoveY;
+                    clampDelta = cap.clampDelta;
+                } else {
+                    const hasPositionAttr = hasSvgAttr(s, 'x') || hasSvgAttr(s, 'y');
+                    const hasTransformAttr = hasSvgAttr(s, 'transform');
+                    if (hasPositionAttr || (!hasPositionAttr && !hasTransformAttr)) {
+                        canMoveX = getMovableNumericAttrValue(s, 'x', components) !== undefined;
+                        canMoveY = getMovableNumericAttrValue(s, 'y', components) !== undefined;
+                    } else if (hasTransformAttr) {
+                        const binding = s.attrBindings?.transform;
+                        const currentAttr =
+                            !binding || binding.kind === 'literal'
+                                ? binding
+                                    ? compileAttrBindingToLegacyAttr(binding, components)
+                                    : s.attrs.transform
+                                : undefined;
+                        const movable = Boolean(currentAttr);
+                        canMoveX = movable;
+                        canMoveY = movable;
+                    }
                 }
                 if (canMoveX || canMoveY) {
                     const gId = `g_${s.id}`;
@@ -270,12 +288,12 @@ const collectDragDomTargets = (
                     if (el) {
                         const baseTransform = el.getAttribute('transform');
                         const { x: baseX, y: baseY } = parseTranslateTransform(baseTransform);
-                        targets.push({ el, baseTransform, baseX, baseY, canMoveX, canMoveY });
+                        targets.push({ el, baseTransform, baseX, baseY, canMoveX, canMoveY, clampDelta });
                     }
                 }
                 continue;
             }
-            if (s.children && s.children.length > 0 && !s.isPattern) {
+            if (s.children && s.children.length > 0 && !isLockedContainerElem(s)) {
                 walk(s.children);
             }
         }
@@ -608,6 +626,21 @@ export default function SvgWrapper(props: {
         const isDrag = geom.dist >= 2;
         const type = draft.type;
         const id: Id = `id_${nanoid(10)}`;
+
+        const compositePreset = getCompositePresetByToolType(type);
+        if (compositePreset) {
+            const ax = roundToNearestN(geom.start.x, 1);
+            const ay = roundToNearestN(geom.start.y, 1);
+            const created = compositePreset.create(ax, ay, components, { id });
+            dispatch(backupParam(param));
+            if (created.addedComponents.length > 0) {
+                dispatch(setComponents(created.nextComponents));
+            }
+            dispatch(addSvg(created.elem));
+            dispatch(setMode('free'));
+            dispatch(setSelected(new Set<Id>([created.elem.id])));
+            return;
+        }
 
         let newElem: SvgsElem;
         if (type === SvgsType.Pattern) {
@@ -960,6 +993,11 @@ export default function SvgWrapper(props: {
             finalDy = rawDy + snapped.dy;
             guides = snapped.guides;
         }
+        if (drag.domTargets.length === 1 && drag.domTargets[0].clampDelta) {
+            const clamped = drag.domTargets[0].clampDelta(finalDx, finalDy);
+            finalDx = clamped.dx;
+            finalDy = clamped.dy;
+        }
         return { finalDx, finalDy, guides };
     });
 
@@ -1174,6 +1212,11 @@ export default function SvgWrapper(props: {
         const geom = computeDraftGeometry(drawingDraft);
         const strokeW = 1.2 * zoomScale;
         const pixelFontSize = 11;
+
+        const compositePreset = getCompositePresetByToolType(drawingDraft.type);
+        if (compositePreset?.renderPlacementPreview) {
+            return <g pointerEvents="none">{compositePreset.renderPlacementPreview(geom, zoomScale)}</g>;
+        }
 
         let shapeNode: React.ReactNode = null;
         let labelText = '';

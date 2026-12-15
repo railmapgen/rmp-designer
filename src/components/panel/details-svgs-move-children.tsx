@@ -15,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useRootDispatch } from '../../redux';
 import { setSvgs } from '../../redux/param/param-slice';
+import { isLockedContainerElem } from '../../constants/composite-presets';
 import { Param, SvgsElem } from '../../constants/constants';
 import { isUserGroup } from '../../util/group-ops';
 import { supportsChildren } from '../../util/svgTagWithChildren';
@@ -40,7 +41,7 @@ export const MoveChildrenModal = (props: {
                 {svgs.map((s, i) => {
                     if (
                         !supportsChildren(s.type) ||
-                        s.isPattern ||
+                        isLockedContainerElem(s) ||
                         (movingIsGroup && isUserGroup(s)) ||
                         [...path, i].toString() === selectedPath.toString()
                     ) {
