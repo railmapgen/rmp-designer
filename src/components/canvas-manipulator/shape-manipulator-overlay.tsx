@@ -38,7 +38,9 @@ const toNum = (v: unknown, fallback = 0): number => {
     return Number.isFinite(n) ? n : fallback;
 };
 
-export const ShapeManipulatorOverlay = (props: ShapeManipulatorOverlayProps) => {
+export const ShapeManipulatorOverlay = React.memo(function ShapeManipulatorOverlay(
+    props: ShapeManipulatorOverlayProps
+) {
     const { target, hoveredBox, metrics, activeHandle, activeCallout, handlers } = props;
     const { scale, handleRadius, squareSize, strokeWidth, guideStrokeWidth, dashArray, rotateStemLength, fontSize } =
         metrics;
@@ -526,4 +528,4 @@ export const ShapeManipulatorOverlay = (props: ShapeManipulatorOverlayProps) => 
                 })()}
         </g>
     );
-};
+});
