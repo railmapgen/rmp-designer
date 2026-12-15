@@ -2,7 +2,7 @@ import React from 'react';
 import { act } from '@testing-library/react';
 import { render, createTestStore } from '../test-utils';
 import { setSvgViewBoxMin, setSvgViewBoxZoom } from '../redux/runtime/runtime-slice';
-import { formatViewportTransform, useViewportController } from './use-viewport-controller';
+import { computeNextWheelZoom, formatViewportTransform, useViewportController } from './use-viewport-controller';
 
 describe('useViewportController', () => {
     beforeEach(() => {
@@ -126,5 +126,21 @@ describe('useViewportController', () => {
         });
         expect(store.getState().runtime.svgViewBoxZoom).toBe(100);
         expect(store.getState().runtime.svgViewBoxMin).toEqual({ x: -10, y: -10 });
+    });
+
+    it('scales wheel zoom gently and proportionally for both trackpad and mouse wheel deltas', () => {
+        // Fine trackpad tick moves smoothly by a small fraction rather than jumping by a fixed integer step
+        const fineTrackpadZoom = computeNextWheelZoom(20, -4, 0, false);
+        expect(fineTrackpadZoom).toBeLessThan(20);
+        expect(fineTrackpadZoom).toBeGreaterThan(19.9);
+
+        // Standard mouse notch zooms more gently than the previous 10%-20% fixed step
+        const notchZoomIn = computeNextWheelZoom(100, -100, 0, false);
+        expect(notchZoomIn).toBeLessThan(96);
+        expect(notchZoomIn).toBeGreaterThan(92);
+
+        // Bounds are respected
+        expect(computeNextWheelZoom(5, -500, 0, false)).toBe(5);
+        expect(computeNextWheelZoom(400, 500, 0, false)).toBe(400);
     });
 });

@@ -31,6 +31,25 @@ interface ViewportFrameState {
     timeoutId: number | null;
 }
 
+export const MIN_VIEWBOX_ZOOM = 5;
+export const MAX_VIEWBOX_ZOOM = 400;
+
+/**
+ * Computes the next SVG viewBox zoom value from a wheel or trackpad pinch event
+ * using a gentle proportional exponential curve so both high-frequency trackpads
+ * and notched mouse wheels stay smooth and controllable.
+ */
+export const computeNextWheelZoom = (currentZoom: number, deltaY: number, deltaMode = 0, isPinch = false): number => {
+    if (!Number.isFinite(deltaY) || deltaY === 0) return currentZoom;
+
+    const pixelDelta = deltaMode === 1 ? deltaY * 16 : deltaMode === 2 ? deltaY * 100 : deltaY;
+    const clampedDelta = Math.max(-120, Math.min(120, pixelDelta));
+    const zoomIntensity = isPinch ? 0.0008 : 0.0006;
+    const rawNext = currentZoom * Math.exp(clampedDelta * zoomIntensity);
+    const clampedZoom = Math.max(MIN_VIEWBOX_ZOOM, Math.min(MAX_VIEWBOX_ZOOM, rawNext));
+    return Math.round(clampedZoom * 1000) / 1000;
+};
+
 /**
  * Formats the world-space `<g>` transform equivalent to an SVG viewBox at `(x, y)` with `zoom`.
  */
