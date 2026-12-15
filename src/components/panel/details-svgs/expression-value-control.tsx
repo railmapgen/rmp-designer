@@ -5,7 +5,7 @@ import type { AttrBinding, AttrLiteralValue } from '../../../constants/attr-bind
 import type { Components } from '../../../constants/components';
 import type { SvgPanelVariableOption } from '../../../constants/svg-panel-options';
 import {
-    compileAttrBindingToLegacyAttr,
+    conditionalBindingToFormulaText,
     isSvgPointsTemplateExpression,
     resolveVariableToken,
 } from '../../../util/attr-binding';
@@ -39,7 +39,7 @@ const bindingToEditorText = (binding: AttrBinding, components: Components[]): st
     if (binding.kind === 'literal') return stringifyValue(binding.value);
     if (binding.kind === 'variable') return `{${getBindingToken(binding, components)}}`;
     if (binding.kind === 'formula' || binding.kind === 'legacy') return binding.expression;
-    return compileAttrBindingToLegacyAttr(binding, components).replace(/^3/, '');
+    return conditionalBindingToFormulaText(binding, components);
 };
 
 const isFormulaText = (value: string) =>

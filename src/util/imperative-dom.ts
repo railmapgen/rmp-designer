@@ -7,6 +7,7 @@ export interface DragDomTarget {
     baseY: number;
     canMoveX: boolean;
     canMoveY: boolean;
+    clampDelta?: (dx: number, dy: number) => { dx: number; dy: number };
 }
 
 const TRANSLATE_REGEX = /translate\(\s*([+-]?\d*\.?\d+(?:e[+-]?\d+)?)(?:[\s,]+([+-]?\d*\.?\d+(?:e[+-]?\d+)?))?\s*\)/i;
@@ -38,13 +39,15 @@ export const applyDragDomOffset = (
     overlayAxes: { x: boolean; y: boolean }
 ) => {
     for (const target of targets) {
-        const tx = target.baseX + (target.canMoveX ? dx : 0);
-        const ty = target.baseY + (target.canMoveY ? dy : 0);
+        const clamped = target.clampDelta ? target.clampDelta(dx, dy) : { dx, dy };
+        const tx = target.baseX + (target.canMoveX ? clamped.dx : 0);
+        const ty = target.baseY + (target.canMoveY ? clamped.dy : 0);
         target.el.setAttribute('transform', `translate(${tx}, ${ty})`);
     }
     if (overlayGroup && (overlayAxes.x || overlayAxes.y)) {
-        const ox = overlayAxes.x ? dx : 0;
-        const oy = overlayAxes.y ? dy : 0;
+        const overlayDelta = targets.length === 1 && targets[0].clampDelta ? targets[0].clampDelta(dx, dy) : { dx, dy };
+        const ox = overlayAxes.x ? overlayDelta.dx : 0;
+        const oy = overlayAxes.y ? overlayDelta.dy : 0;
         overlayGroup.setAttribute('transform', `translate(${ox}, ${oy})`);
     }
 };

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { MdChevronLeft, MdChevronRight, MdGesture, MdNearMe } from 'react-icons/md';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { setMode } from '../../redux/runtime/runtime-slice';
+import { COMPOSITE_PRESETS } from '../../constants/composite-presets';
 import { SvgsType } from '../../constants/svgs';
 import svgs from '../svgs/module/svgs';
 
@@ -27,6 +28,7 @@ const TOOL_ORDER: SvgsType[] = [
     SvgsType.Polygon,
     SvgsType.Path,
     SvgsType.Text,
+    ...COMPOSITE_PRESETS.map(preset => preset.toolType),
     SvgsType.Pattern,
 ];
 
@@ -49,6 +51,9 @@ const TOOL_LABELS: Record<SvgsType, { key: string; fallback: string }> = {
     [SvgsType.Polygon]: { key: 'panel.tools.polygon', fallback: '多边形' },
     [SvgsType.Path]: { key: 'panel.tools.path', fallback: '线条' },
     [SvgsType.Text]: { key: 'panel.tools.text', fallback: '文字' },
+    ...(Object.fromEntries(
+        COMPOSITE_PRESETS.map(preset => [preset.toolType, { key: preset.labelKey, fallback: preset.defaultLabel }])
+    ) as Record<SvgsType.StationName, { key: string; fallback: string }>),
     [SvgsType.Pattern]: { key: 'panel.tools.pattern', fallback: '图案' },
     [SvgsType.G]: { key: 'panel.tools.group', fallback: '组合' },
     [SvgsType.Any]: { key: 'panel.tools.any', fallback: '自定义' },

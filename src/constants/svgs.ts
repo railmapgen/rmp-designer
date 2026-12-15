@@ -7,6 +7,7 @@ export enum SvgsType {
     Polygon = 'polygon',
     Path = 'path',
     Text = 'text',
+    StationName = 'station-name',
     Pattern = 'pattern',
     G = 'g',
     Any = 'any',

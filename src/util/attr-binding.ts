@@ -557,3 +557,61 @@ export const normalizeAttrBindingForExport = (binding: AttrBinding, components: 
     }
     return binding;
 };
+
+const formatTokenForFormula = (componentId: string, path: string | undefined, components: Components[]): string => {
+    const component = findComponentForCompile(componentId, components);
+    if (!component) return `{${componentId}}`;
+    if (component.type === 'color') {
+        return `{${component.label}.${path === 'text' ? 'text' : 'hex'}}`;
+    }
+    return `{${component.label}}`;
+};
+
+const formatLiteralForFormula = (value: AttrLiteralValue): string => {
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+    return JSON.stringify(value);
+};
+
+const formatOperandForFormula = (operand: AttrConditionOperand, components: Components[]): string =>
+    operand.source === 'literal'
+        ? formatLiteralForFormula(operand.value)
+        : formatTokenForFormula(operand.componentId, operand.path, components);
+
+const formatConditionForFormula = (condition: AttrCondition, components: Components[]): string => {
+    const left = formatOperandForFormula(condition.left, components);
+    const right = condition.right ? formatOperandForFormula(condition.right, components) : '""';
+    switch (condition.operator) {
+        case 'eq':
+            return `${left} == ${right}`;
+        case 'ne':
+            return `${left} != ${right}`;
+        case 'gt':
+            return `${left} > ${right}`;
+        case 'gte':
+            return `${left} >= ${right}`;
+        case 'lt':
+            return `${left} < ${right}`;
+        case 'lte':
+            return `${left} <= ${right}`;
+        case 'empty':
+            return `${left} == ""`;
+        case 'notEmpty':
+            return `${left} != ""`;
+        default:
+            return `${left} == ${right}`;
+    }
+};
+
+/**
+ * Formats a structured `conditional` AttrBinding as an `expr-eval`-compatible formula string
+ * using `{variable}` tokens and `==` operators so it displays nicely and remains editable.
+ */
+export const conditionalBindingToFormulaText = (binding: AttrBinding, components: Components[]): string => {
+    if (binding.kind === 'literal') return formatLiteralForFormula(binding.value);
+    if (binding.kind === 'variable') return formatTokenForFormula(binding.componentId, binding.path, components);
+    if (binding.kind === 'formula' || binding.kind === 'legacy') return binding.expression;
+    return `(${formatConditionForFormula(binding.if, components)} ? ${conditionalBindingToFormulaText(
+        binding.then,
+        components
+    )} : ${conditionalBindingToFormulaText(binding.else, components)})`;
+};

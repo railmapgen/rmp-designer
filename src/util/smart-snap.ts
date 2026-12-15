@@ -205,8 +205,10 @@ export const getElemWorldBox = (
         const content = String(attrs._rmp_children_text ?? 'text');
         const estWidth = Math.max(fontSize, content.length * fontSize * 0.65);
         const anchor = String(attrs['text-anchor'] ?? 'start');
+        const baseline = String(attrs['dominant-baseline'] ?? 'auto');
         const left = anchor === 'middle' ? ox - estWidth / 2 : anchor === 'end' ? ox - estWidth : ox;
-        return makeSnapBox(left, oy - fontSize * 0.85, estWidth, fontSize * 1.1, elem.id);
+        const top = baseline === 'central' || baseline === 'middle' ? oy - fontSize * 0.55 : oy - fontSize * 0.85;
+        return makeSnapBox(left, top, estWidth, fontSize * 1.1, elem.id);
     }
 
     // Fallback for patterns or generic paths without DOM measurement

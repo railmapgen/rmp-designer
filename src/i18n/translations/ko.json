@@ -53,6 +53,7 @@
             "polygon": "다각형",
             "path": "선",
             "text": "텍스트",
+            "stationName": "역명 조합",
             "pattern": "패턴",
             "group": "그룹",
             "any": "사용자 지정",
@@ -707,5 +708,21 @@
     "contextMenu": {
         "group": "그룹화",
         "ungroup": "그룹 해제"
+    },
+    "compositePresets": {
+        "stationName": {
+            "zhSection": "중문 역명 (TextCh)",
+            "zhFontSize": "중문 글꼴 크기",
+            "zhFontFamily": "중문 글꼴",
+            "enSection": "영문 역명 (TextEn)",
+            "enFontSize": "영문 글꼴 크기",
+            "enFontFamily": "영문 글꼴",
+            "dragHint": "캔버스에서 드래그하면 원점 (0, 0) 기준으로 좌우·상하 대칭 오프셋이 조정됩니다. 인터랙트 작업공간에서 9개 위치와 역명을 테스트할 수 있습니다.",
+            "interactHint": "역명 조합은 아래 4개 변수에 자동 바인딩되어 있습니다. 왼쪽 변수 목록에서 실시간 값을 변경해 9개 위치와 역명을 확인하세요.",
+            "varOffsetX": "가로 위치",
+            "varOffsetY": "세로 위치",
+            "varTextCh": "중문 역명",
+            "varTextEn": "영문 역명"
+        }
     }
 }

@@ -53,6 +53,7 @@
             "polygon": "Polygon",
             "path": "Line",
             "text": "Text",
+            "stationName": "Station Name",
             "pattern": "Pattern",
             "group": "Group",
             "any": "Custom",
@@ -700,5 +701,21 @@
     "contextMenu": {
         "group": "Group",
         "ungroup": "Ungroup"
+    },
+    "compositePresets": {
+        "stationName": {
+            "zhSection": "Chinese Name (TextCh)",
+            "zhFontSize": "Chinese Font Size",
+            "zhFontFamily": "Chinese Font",
+            "enSection": "English Name (TextEn)",
+            "enFontSize": "English Font Size",
+            "enFontFamily": "English Font",
+            "dragHint": "Drag on canvas to adjust offset symmetrically about the origin (0, 0) for both left/right and top/bottom. Test all 9 positions and text values in the Interact workspace.",
+            "interactHint": "This station name preset is automatically bound to the 4 variables below. Change live values on the left to test all 9 positions and bilingual text.",
+            "varOffsetX": "Horizontal Offset",
+            "varOffsetY": "Vertical Offset",
+            "varTextCh": "Chinese Name",
+            "varTextEn": "English Name"
+        }
     }
 }
