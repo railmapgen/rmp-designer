@@ -44,7 +44,7 @@ import {
     updateSvgAtPath,
 } from '../../util/svg-panel';
 import { locateSvgElemById } from '../canvas-manipulator/shape-manipulator-controller';
-import { ElemTypeIcon, getFriendlyElemTypeName } from '../editor/layer-tray';
+import { countBoundAttrsOnElem, ElemTypeIcon, getFriendlyElemTypeName } from '../editor/layer-tray';
 import {
     ExpressionBlockInput,
     ExpressionBlockInputHandle,
@@ -299,21 +299,7 @@ const isRecommendedVariableForKind = (
     return comp.type === 'text' || comp.type === 'textarea' || comp.type === 'option' || comp.type === 'number';
 };
 
-export const countBoundAttrsOnElem = (elem: SvgsElem, components: Components[]): number => {
-    let count = 0;
-    if (elem.attrBindings) {
-        for (const binding of Object.values(elem.attrBindings)) {
-            if (binding.kind !== 'literal') count += 1;
-        }
-    }
-    if (elem.isPattern && elem.patternPresetId) {
-        const slots = getPatternSlotBindings(elem, components);
-        for (const s of slots) {
-            if (s.binding.kind !== 'literal') count += 1;
-        }
-    }
-    return count;
-};
+export { countBoundAttrsOnElem };
 
 const BindingAttrCard = (props: {
     elemType: string;
@@ -804,7 +790,7 @@ export const ElementBindingPanel = (props: {
             <Box p={3} pb={2} borderBottomWidth="1px" borderBottomColor={borderColor}>
                 <HStack justify="space-between" mb={2}>
                     <Heading size="xs">
-                        {t('interactWorkspace.bindingPanelTitle', { defaultValue: '图形属性 · 绑定变量' })}
+                        {t('interactWorkspace.bindingPanelTitle', { defaultValue: '属性绑定' })}
                     </Heading>
                     <Badge colorScheme={boundCount > 0 ? 'purple' : 'gray'} fontSize="2xs" borderRadius="full" px={2}>
                         {t('interactWorkspace.boundCountBadge', {

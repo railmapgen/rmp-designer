@@ -96,26 +96,7 @@ describe('PublishWorkspace integrated Gallery publish & update flow', () => {
         );
     });
 
-    it('loads an existing Gallery work into Designer canvas for seamless editing and updating', async () => {
-        const remoteParam = {
-            ...defaultParam,
-            label: 'Remote Station',
-            type: 'Station' as const,
-            svgs: [sampleCircle],
-        };
-        const fetchMock = vi.fn().mockResolvedValueOnce({
-            status: 200,
-            statusText: 'OK',
-            json: async () => ({
-                id: 42,
-                name: JSON.stringify({ en: 'Remote Station', 'zh-Hans': '远程车站' }),
-                desc: JSON.stringify({ en: 'Imported from gallery' }),
-                type: 'Station',
-                data: JSON.stringify(remoteParam),
-            }),
-        });
-        vi.stubGlobal('fetch', fetchMock);
-
+    it('omits the confusing Load Existing Work button in update mode while keeping target ID and gallery picker', async () => {
         const store = createTestStore();
         store.dispatch(setLogin({ name: 'Tester', email: 't@example.com', token: 'tok-abc', refreshToken: 'ref' }));
 
@@ -131,14 +112,9 @@ describe('PublishWorkspace integrated Gallery publish & update flow', () => {
         await userEvent.clear(idInput);
         await userEvent.type(idInput, '42');
 
-        await userEvent.click(screen.getByTestId('gallery-load-existing-btn'));
-        await waitFor(() => expect(store.getState().param.label).toBe('Remote Station'));
-        expect(store.getState().param.svgs).toHaveLength(1);
-        expect(store.getState().runtime.galleryDraft).toEqual({
-            id: 42,
-            name: { en: 'Remote Station', 'zh-Hans': '远程车站' },
-            desc: { en: 'Imported from gallery' },
-        });
+        expect(store.getState().runtime.galleryDraft.id).toBe(42);
+        expect(screen.getByTestId('gallery-pick-existing-btn')).toBeInTheDocument();
+        expect(screen.queryByTestId('gallery-load-existing-btn')).not.toBeInTheDocument();
     });
 
     it('renders simplified RMP app-clip import view without gallery upload controls and posts directly via BroadcastChannel', async () => {

@@ -37,7 +37,6 @@ import {
     MdBrush,
     MdCenterFocusStrong,
     MdCheckCircle,
-    MdCloudDownload,
     MdCloudUpload,
     MdCollections,
     MdContentCopy,
@@ -46,16 +45,10 @@ import {
     MdRestartAlt,
     MdUpdate,
 } from 'react-icons/md';
-import { defaultTransform, type Id, type Param } from '../../constants/constants';
+import { defaultTransform, type Id } from '../../constants/constants';
 import { useRootDispatch, useRootSelector } from '../../redux';
-import { setLabel, setParam, setTransform, setType } from '../../redux/param/param-slice';
-import {
-    backupParam,
-    clearSelected,
-    setActivePage,
-    setGalleryDraft,
-    setSelected,
-} from '../../redux/runtime/runtime-slice';
+import { setLabel, setTransform, setType } from '../../redux/param/param-slice';
+import { setActivePage, setGalleryDraft, setSelected } from '../../redux/runtime/runtime-slice';
 import {
     fetchGalleryWorkDetail,
     serializeCleanPreviewSvg,
@@ -64,7 +57,7 @@ import {
 } from '../../util/gallery-publish';
 import { downloadAs, getErrorList } from '../../util/helper';
 import { useWindowSize } from '../../util/hook';
-import { stringifyParam, upgrade } from '../../util/save';
+import { stringifyParam } from '../../util/save';
 import { getElemWorldBox, unionSnapBoxes } from '../../util/smart-snap';
 import { RmpGalleryReplacingAppClip } from '../header/rmp-gallery-app-clip';
 import MultiLangEntryCard from '../marketplace/multi-lang-entry-card';
@@ -104,7 +97,6 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
     const [stageBgMode, setStageBgMode] = React.useState<'white' | 'grid' | 'dark'>('white');
 
     const [isSubmittingGallery, setIsSubmittingGallery] = React.useState(false);
-    const [isFetchingExisting, setIsFetchingExisting] = React.useState(false);
     const [openGalleryPicker, setOpenGalleryPicker] = React.useState(false);
     const [galleryRequestId, setGalleryRequestId] = React.useState<string | null>(null);
     const [lastPublishedId, setLastPublishedId] = React.useState<number>();
@@ -181,7 +173,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
             toast({
                 title: t('publishWorkspace.pickedWorkToast', {
                     id: pickedId,
-                    defaultValue: `已关联画廊作品 #${pickedId}，可直接提交更新或拉取原图形到画布修改`,
+                    defaultValue: `已关联画廊作品 #${pickedId}，可直接提交更新`,
                 }),
                 status: 'info',
                 duration: 4000,
@@ -194,56 +186,6 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
             channel.close();
         };
     }, [dispatch, galleryRequestId, login?.token, openGalleryPicker, t, toast]);
-
-    const handleLoadExistingIntoDesigner = async () => {
-        if (!login?.token || galleryDraft.id <= 0) return;
-        setIsFetchingExisting(true);
-        try {
-            const detail = await fetchGalleryWorkDetail(galleryDraft.id, login.token);
-            if (!detail) {
-                toast({
-                    title: t('publishWorkspace.loadExistingFailed', {
-                        defaultValue: '未能加载该画廊作品，请检查作品 ID 是否正确',
-                    }),
-                    status: 'error',
-                    duration: 5000,
-                    isClosable: true,
-                });
-                return;
-            }
-            const upgraded = JSON.parse(await upgrade(detail.data)) as Param;
-            dispatch(backupParam(param));
-            dispatch(clearSelected());
-            dispatch(setParam({ ...upgraded, type: detail.type }));
-            dispatch(
-                setGalleryDraft({
-                    id: detail.id,
-                    name: detail.name,
-                    desc: detail.desc,
-                })
-            );
-            toast({
-                title: t('publishWorkspace.loadExistingSuccess', {
-                    id: detail.id,
-                    defaultValue: `已拉取作品 #${detail.id} 到画布，可前往「编辑」或「交互」修改后再回来提交更新`,
-                }),
-                status: 'success',
-                duration: 4500,
-                isClosable: true,
-            });
-        } catch {
-            toast({
-                title: t('publishWorkspace.loadExistingFailed', {
-                    defaultValue: '未能加载该画廊作品，请检查网络或登录状态',
-                }),
-                status: 'error',
-                duration: 5000,
-                isClosable: true,
-            });
-        } finally {
-            setIsFetchingExisting(false);
-        }
-    };
 
     const handleSubmitToGallery = async () => {
         if (!login?.token || !publishValidation.canSubmit) return;
@@ -745,7 +687,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                         <Text fontSize="2xs" fontWeight="bold" color={mutedColor} mb={1.5}>
                                             {t('ticket.replacingWorkId')}
                                         </Text>
-                                        <HStack spacing={1.5} mb={2}>
+                                        <HStack spacing={1.5}>
                                             <Input
                                                 size="xs"
                                                 type="number"
@@ -777,21 +719,6 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                                 {t('publishWorkspace.pickFromGallery', { defaultValue: '从画廊选择' })}
                                             </Button>
                                         </HStack>
-                                        <Button
-                                            size="xs"
-                                            w="100%"
-                                            variant="ghost"
-                                            colorScheme="blue"
-                                            leftIcon={<MdCloudDownload />}
-                                            isLoading={isFetchingExisting}
-                                            isDisabled={!login?.token || galleryDraft.id <= 0}
-                                            onClick={() => void handleLoadExistingIntoDesigner()}
-                                            data-testid="gallery-load-existing-btn"
-                                        >
-                                            {t('publishWorkspace.loadExistingBtn', {
-                                                defaultValue: '拉取该作品到画布编辑（保留关联以便提交更新）',
-                                            })}
-                                        </Button>
                                     </Box>
                                 )}
 

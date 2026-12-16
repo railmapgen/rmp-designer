@@ -27,12 +27,15 @@ import {
     MdGesture,
     MdHexagon,
     MdLayers,
+    MdLink,
     MdLock,
     MdRadioButtonUnchecked,
     MdTextFields,
     MdTimeline,
 } from 'react-icons/md';
+import type { Components } from '../../constants/components';
 import type { Id, SvgsElem } from '../../constants/constants';
+import { getPatternSlotBindings } from '../../constants/pattern-presets';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { setSvgs } from '../../redux/param/param-slice';
 import {
@@ -109,7 +112,25 @@ export const ElemTypeIcon = (props: { elem: SvgsElem }) => {
     }
 };
 
-export const LayerTray = () => {
+export const countBoundAttrsOnElem = (elem: SvgsElem, components: Components[]): number => {
+    let count = 0;
+    if (elem.attrBindings) {
+        for (const binding of Object.values(elem.attrBindings)) {
+            if (binding.kind !== 'literal') count += 1;
+        }
+    }
+    if (elem.isPattern && elem.patternPresetId) {
+        const slots = getPatternSlotBindings(elem, components);
+        for (const s of slots) {
+            if (s.binding.kind !== 'literal') count += 1;
+        }
+    }
+    return count;
+};
+
+export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
+    const { mode = 'edit' } = props;
+    const isInteractMode = mode === 'interact';
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
@@ -205,7 +226,7 @@ export const LayerTray = () => {
     };
 
     const handleRowClick = (elem: SvgsElem, e: React.MouseEvent) => {
-        if (e.shiftKey || e.metaKey || e.ctrlKey) {
+        if (!isInteractMode && (e.shiftKey || e.metaKey || e.ctrlKey)) {
             if (selected.has(elem.id)) dispatch(removeSelected(elem.id));
             else dispatch(addSelected(elem.id));
         } else {
@@ -223,6 +244,7 @@ export const LayerTray = () => {
             const hasExpandableChildren = !elem.isPattern && Boolean(elem.children && elem.children.length > 0);
             const isExpanded = expandedGroups.has(elem.id);
             const typeName = getFriendlyElemTypeName(elem, t);
+            const boundNum = isInteractMode ? countBoundAttrsOnElem(elem, param.components) : 0;
 
             return (
                 <React.Fragment key={elem.id}>
@@ -267,6 +289,22 @@ export const LayerTray = () => {
                             {elem.label || typeName}
                         </Text>
 
+                        {isInteractMode && boundNum > 0 && (
+                            <Badge
+                                fontSize="2xs"
+                                colorScheme="purple"
+                                borderRadius="full"
+                                px={1.5}
+                                display="inline-flex"
+                                alignItems="center"
+                                gap={0.5}
+                                flexShrink={0}
+                            >
+                                <MdLink size={10} />
+                                {boundNum}
+                            </Badge>
+                        )}
+
                         <Badge
                             fontSize="2xs"
                             colorScheme={elem.isPattern ? 'purple' : 'gray'}
@@ -284,7 +322,7 @@ export const LayerTray = () => {
                             </Tooltip>
                         )}
 
-                        {(isSelected || isHovered) && (
+                        {!isInteractMode && (isSelected || isHovered) && (
                             <HStack spacing={0.5} onClick={e => e.stopPropagation()} flexShrink={0}>
                                 <IconButton
                                     aria-label={t('layerTray.moveUp', { defaultValue: '上移一层' })}
@@ -354,7 +392,7 @@ export const LayerTray = () => {
                 right={isMobile ? 2 : 3}
                 zIndex={10}
                 w={isOpen ? (isMobile ? '220px' : '248px') : 'auto'}
-                maxH="calc(100% - 64px)"
+                maxH="calc(100% - 24px)"
                 bg={trayBg}
                 backdropFilter="blur(8px)"
                 borderWidth="1px"
@@ -406,7 +444,7 @@ export const LayerTray = () => {
                 </Flex>
 
                 {isOpen && (
-                    <Box overflowY="auto" p={1.5} maxH="340px">
+                    <Box flex="1" minH={0} overflowY="auto" p={1.5} maxH="340px">
                         {isComplexSvg ? (
                             <VStack spacing={2} align="stretch">
                                 <ComplexSvgNotice count={svgNodeCount} limit={MAX_EDITABLE_SVG_NODE_COUNT} />

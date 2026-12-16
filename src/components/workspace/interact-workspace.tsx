@@ -10,6 +10,7 @@ import {
     IconButton,
     Input,
     Select,
+    SimpleGrid,
     Switch,
     Text,
     Textarea,
@@ -21,15 +22,22 @@ import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+    Md123,
     MdAdd,
     MdArrowDownward,
     MdArrowUpward,
+    MdClose,
     MdDeleteOutline,
     MdExpandLess,
     MdExpandMore,
+    MdFormatListBulleted,
     MdLink,
+    MdNotes,
+    MdPalette,
     MdRestartAlt,
     MdSettings,
+    MdShortText,
+    MdToggleOn,
 } from 'react-icons/md';
 import {
     Components,
@@ -46,10 +54,10 @@ import { backupParam, openPaletteAppClip, setHoveredId, setSelected } from '../.
 import { getComponentDisplayName } from '../../util/attr-binding';
 import { nanoid } from '../../util/helper';
 import { useWindowSize } from '../../util/hook';
-import { ElemTypeIcon, getFriendlyElemTypeName } from '../editor/layer-tray';
+import { LayerTray } from '../editor/layer-tray';
 import ThemeButton from '../panel/theme-button';
 import SvgWrapper from '../svg-wrapper';
-import { countBoundAttrsOnElem, ElementBindingPanel } from './element-binding-panel';
+import { ElementBindingPanel } from './element-binding-panel';
 
 const normalizeDefaultValue = (type: ComponentsType, value: unknown, options?: string[]) => {
     if (type === 'switch') return Boolean(value);
@@ -60,16 +68,6 @@ const normalizeDefaultValue = (type: ComponentsType, value: unknown, options?: s
 };
 
 const createComponentLabel = (id: string) => `param_${id}`;
-
-const parseOptionText = (text: string): string[] =>
-    Array.from(
-        new Set(
-            text
-                .split(/\r?\n/)
-                .map(option => option.trim())
-                .filter(option => option.length > 0)
-        )
-    );
 
 const optionValuesToSelectOptions = (options: string[]): Record<string, string> =>
     Object.fromEntries(options.map(option => [option, option]));
@@ -116,6 +114,52 @@ const findVariableReferences = (svgs: SvgsElem[], comp: Components): Array<{ id:
     return refs;
 };
 
+const VARIABLE_TYPE_ORDER: ComponentsType[] = ['text', 'textarea', 'number', 'option', 'switch', 'color'];
+
+const VARIABLE_TYPE_ICONS: Record<ComponentsType, React.ReactElement> = {
+    text: <MdShortText size={14} />,
+    textarea: <MdNotes size={14} />,
+    number: <Md123 size={15} />,
+    option: <MdFormatListBulleted size={14} />,
+    switch: <MdToggleOn size={15} />,
+    color: <MdPalette size={14} />,
+};
+
+const COMPACT_RMG_FIELDS_SX = {
+    '& > div': {
+        rowGap: '6px',
+        columnGap: '6px',
+    },
+    '& .chakra-form-control': {
+        m: 0,
+    },
+    '& .chakra-form__label': {
+        fontSize: '11px',
+        lineHeight: '1.2',
+        mb: '2px',
+        fontWeight: 'medium',
+        opacity: 0.75,
+    },
+    '& .chakra-input, & .chakra-select': {
+        fontSize: '12px',
+        h: '22px',
+        minH: '22px',
+        py: 0,
+    },
+    '& .chakra-select__icon-wrapper': {
+        w: '16px',
+        fontSize: '14px',
+    },
+    '& .chakra-switch': {
+        transform: 'scale(0.8)',
+        transformOrigin: 'left center',
+    },
+    '& .chakra-form__helper-text': {
+        fontSize: '10px',
+        mt: '2px',
+    },
+};
+
 const TYPE_BADGE_COLORS: Record<ComponentsType, string> = {
     text: 'blue',
     textarea: 'cyan',
@@ -131,27 +175,115 @@ const OptionValuesEditor = (props: {
     onChange: (options: string[]) => void;
 }) => {
     const { defaultValue, options, onChange } = props;
-    const optionText = options.join('\n');
-    const [text, setText] = React.useState(optionText);
+    const { t } = useTranslation();
+    const containerRef = React.useRef<HTMLDivElement | null>(null);
+    const inputRefs = React.useRef<Array<HTMLInputElement | null>>([]);
+    const pendingFocusIndexRef = React.useRef<number | null>(null);
+    const optionsKey = JSON.stringify(options);
+    const lastCommittedRef = React.useRef(optionsKey);
+    const [draftOptions, setDraftOptions] = React.useState<string[]>(options);
 
     React.useEffect(() => {
-        setText(optionText);
-    }, [optionText]);
+        if (optionsKey !== lastCommittedRef.current) {
+            setDraftOptions(options);
+            lastCommittedRef.current = optionsKey;
+        }
+    }, [options, optionsKey]);
+
+    React.useEffect(() => {
+        if (pendingFocusIndexRef.current !== null) {
+            const idx = pendingFocusIndexRef.current;
+            pendingFocusIndexRef.current = null;
+            inputRefs.current[idx]?.focus();
+        }
+    }, [draftOptions.length]);
+
+    const commitDraft = (nextDraft: string[]) => {
+        const nextNormalized = normalizeComponentOptions(nextDraft, defaultValue);
+        lastCommittedRef.current = JSON.stringify(nextNormalized);
+        onChange(nextNormalized);
+    };
+
+    const handleChangeItem = (idx: number, val: string) => {
+        const nextDraft = draftOptions.map((item, i) => (i === idx ? val : item));
+        setDraftOptions(nextDraft);
+        commitDraft(nextDraft);
+    };
+
+    const handleRemoveItem = (idx: number) => {
+        if (draftOptions.length <= 1) return;
+        const nextDraft = draftOptions.filter((_, i) => i !== idx);
+        setDraftOptions(nextDraft);
+        commitDraft(nextDraft);
+    };
+
+    const handleAddItem = () => {
+        const nextIdx = draftOptions.length;
+        pendingFocusIndexRef.current = nextIdx;
+        setDraftOptions(prev => [...prev, '']);
+    };
+
+    const handleContainerBlur = (e: React.FocusEvent<HTMLDivElement>) => {
+        if (!containerRef.current?.contains(e.relatedTarget as Node | null)) {
+            const cleaned = normalizeComponentOptions(draftOptions, defaultValue);
+            setDraftOptions(cleaned);
+            lastCommittedRef.current = JSON.stringify(cleaned);
+            onChange(cleaned);
+        }
+    };
 
     return (
-        <Textarea
-            size="sm"
-            value={text}
-            resize="vertical"
-            onChange={event => {
-                const nextText = event.target.value;
-                setText(nextText);
-                onChange(parseOptionText(nextText));
-            }}
-            onBlur={() => {
-                setText(normalizeComponentOptions(parseOptionText(text), defaultValue).join('\n'));
-            }}
-        />
+        <VStack
+            ref={containerRef}
+            align="stretch"
+            spacing={1}
+            mt={1}
+            onBlur={handleContainerBlur}
+            data-testid="option-values-editor"
+        >
+            {draftOptions.map((opt, idx) => (
+                <HStack key={idx} spacing={1}>
+                    <Input
+                        ref={el => {
+                            inputRefs.current[idx] = el;
+                        }}
+                        size="xs"
+                        h="22px"
+                        fontSize="xs"
+                        value={opt}
+                        placeholder={t('panel.components.optionPlaceholder', {
+                            index: idx + 1,
+                            defaultValue: `选项 ${idx + 1}`,
+                        })}
+                        onChange={e => handleChangeItem(idx, e.target.value)}
+                        data-testid={`option-value-input-${idx}`}
+                    />
+                    <IconButton
+                        aria-label={t('layerTray.delete', { defaultValue: '删除' })}
+                        icon={<MdClose size={13} />}
+                        size="xs"
+                        minW="22px"
+                        h="22px"
+                        variant="ghost"
+                        colorScheme="red"
+                        isDisabled={draftOptions.length <= 1}
+                        onClick={() => handleRemoveItem(idx)}
+                        data-testid={`option-value-delete-${idx}`}
+                    />
+                </HStack>
+            ))}
+            <Button
+                size="xs"
+                w="100%"
+                h="22px"
+                variant="outline"
+                aria-label={t('panel.components.addOption', { defaultValue: '添加选项' })}
+                onClick={handleAddItem}
+                data-testid="option-value-add-btn"
+            >
+                <MdAdd size={14} />
+            </Button>
+        </VStack>
     );
 };
 
@@ -160,7 +292,6 @@ export const InteractWorkspace = () => {
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
     const {
-        selected,
         paletteAppClip: { output },
     } = useRootSelector(state => state.runtime);
 
@@ -199,7 +330,6 @@ export const InteractWorkspace = () => {
     const panelBg = useColorModeValue('gray.50', 'gray.900');
     const borderColor = useColorModeValue('gray.200', 'gray.700');
     const mutedColor = useColorModeValue('gray.500', 'gray.400');
-    const pillBg = useColorModeValue('rgba(255,255,255,0.94)', 'rgba(26,32,44,0.94)');
 
     const componentTypeOptions = React.useMemo(
         () =>
@@ -307,24 +437,32 @@ export const InteractWorkspace = () => {
                     })}
                 </Text>
 
-                <Flex wrap="wrap" gap={1}>
-                    {(['text', 'color', 'number', 'switch', 'option', 'textarea'] as ComponentsType[]).map(type => (
-                        <Button
-                            key={type}
-                            size="xs"
-                            h="24px"
-                            px={2}
-                            fontSize="2xs"
-                            leftIcon={<MdAdd />}
-                            colorScheme={TYPE_BADGE_COLORS[type]}
-                            variant="outline"
-                            onClick={() => handleAddByType(type)}
-                            data-testid={`add-var-${type}`}
-                        >
-                            {t(`panel.components.types.${type}`)}
-                        </Button>
-                    ))}
-                </Flex>
+                <SimpleGrid columns={3} spacing={1.5}>
+                    {VARIABLE_TYPE_ORDER.map(type => {
+                        const label = t(`panel.components.types.${type}`);
+                        return (
+                            <Tooltip key={type} label={label} openDelay={400}>
+                                <Button
+                                    size="xs"
+                                    h="26px"
+                                    px={1.5}
+                                    fontSize="2xs"
+                                    leftIcon={VARIABLE_TYPE_ICONS[type]}
+                                    iconSpacing={1}
+                                    justifyContent="flex-start"
+                                    colorScheme={TYPE_BADGE_COLORS[type]}
+                                    variant="outline"
+                                    onClick={() => handleAddByType(type)}
+                                    data-testid={`add-var-${type}`}
+                                >
+                                    <Text as="span" noOfLines={1}>
+                                        {label}
+                                    </Text>
+                                </Button>
+                            </Tooltip>
+                        );
+                    })}
+                </SimpleGrid>
             </Box>
 
             <Box flex="1" overflowY="auto" p={2.5} bg={panelBg}>
@@ -356,6 +494,7 @@ export const InteractWorkspace = () => {
                                     label: t('panel.components.name'),
                                     type: 'input',
                                     value: name ?? label,
+                                    minW: '115px',
                                     onChange: v => {
                                         dispatch(backupParam(param));
                                         dispatch(setComponentValue({ index, value: { ...c, name: v } }));
@@ -366,6 +505,7 @@ export const InteractWorkspace = () => {
                                     type: 'select',
                                     options: componentTypeOptions,
                                     value: type,
+                                    minW: '95px',
                                     onChange: v => {
                                         const nextType = v as ComponentsType;
                                         const nextOptionValues =
@@ -407,6 +547,7 @@ export const InteractWorkspace = () => {
                                     label: t('panel.components.defaultValue'),
                                     type: 'input',
                                     value: defaultValue,
+                                    minW: '115px',
                                     onChange: v => {
                                         dispatch(backupParam(param));
                                         dispatch(
@@ -423,6 +564,7 @@ export const InteractWorkspace = () => {
                                     type: 'select',
                                     options: optionSelectOptions,
                                     value: normalizeComponentOptionValue(defaultValue, optionValues),
+                                    minW: '115px',
                                     onChange: v => {
                                         dispatch(backupParam(param));
                                         dispatch(
@@ -441,6 +583,8 @@ export const InteractWorkspace = () => {
                                     label: t('panel.components.defaultValue'),
                                     type: 'switch',
                                     isChecked: Boolean(defaultValue),
+                                    minW: '100px',
+                                    oneLine: true,
                                     onChange: v => {
                                         dispatch(backupParam(param));
                                         dispatch(setComponentValue({ index, value: { ...c, defaultValue: v } }));
@@ -450,8 +594,11 @@ export const InteractWorkspace = () => {
                                 {
                                     label: t('panel.components.defaultValue'),
                                     type: 'custom',
+                                    minW: '100px',
+                                    oneLine: true,
                                     component: (
                                         <ThemeButton
+                                            size="xs"
                                             theme={normalizeTheme(defaultValue, defaultColorTheme)}
                                             onClick={() => {
                                                 paletteRequestRef.current = { index, target: 'default' };
@@ -466,6 +613,7 @@ export const InteractWorkspace = () => {
                                 {
                                     label: t('panel.components.options'),
                                     type: 'custom',
+                                    minW: 'full',
                                     component: (
                                         <OptionValuesEditor
                                             defaultValue={defaultValue}
@@ -499,13 +647,13 @@ export const InteractWorkspace = () => {
                                             }}
                                         />
                                     ),
-                                    helper: t('panel.components.optionsHelper'),
                                     hidden: type !== 'option',
                                 },
                                 {
                                     label: t('panel.components.minimum', { defaultValue: '最小值' }),
                                     type: 'input',
                                     value: constraints?.min?.toString() ?? '',
+                                    minW: '70px',
                                     onChange: v => {
                                         dispatch(backupParam(param));
                                         dispatch(
@@ -527,6 +675,7 @@ export const InteractWorkspace = () => {
                                     label: t('panel.components.maximum', { defaultValue: '最大值' }),
                                     type: 'input',
                                     value: constraints?.max?.toString() ?? '',
+                                    minW: '70px',
                                     onChange: v => {
                                         dispatch(backupParam(param));
                                         dispatch(
@@ -548,6 +697,7 @@ export const InteractWorkspace = () => {
                                     label: t('panel.components.step', { defaultValue: '步长' }),
                                     type: 'input',
                                     value: constraints?.step?.toString() ?? '1',
+                                    minW: '70px',
                                     onChange: v => {
                                         dispatch(backupParam(param));
                                         dispatch(
@@ -724,6 +874,7 @@ export const InteractWorkspace = () => {
                                             )}
                                             {type === 'color' && (
                                                 <ThemeButton
+                                                    size="xs"
                                                     theme={normalizeTheme(currentVal, defaultColorTheme)}
                                                     onClick={() => {
                                                         paletteRequestRef.current = { index, target: 'live' };
@@ -740,9 +891,15 @@ export const InteractWorkspace = () => {
 
                                     {/* Collapsible Variable Definition Settings */}
                                     <Collapse in={isConfigOpen} animateOpacity>
-                                        <Box mt={2.5} pt={2.5} borderTopWidth="1px" borderTopColor={borderColor}>
-                                            <RmgFields fields={configFields} />
-                                            <Divider my={2} />
+                                        <Box
+                                            mt={2}
+                                            pt={2}
+                                            borderTopWidth="1px"
+                                            borderTopColor={borderColor}
+                                            sx={COMPACT_RMG_FIELDS_SX}
+                                        >
+                                            <RmgFields fields={configFields} minW="110px" />
+                                            <Divider my={1.5} />
                                             <HStack justify="flex-end" spacing={1}>
                                                 <IconButton
                                                     aria-label="move-up"
@@ -807,12 +964,10 @@ export const InteractWorkspace = () => {
                     justify="space-between"
                 >
                     <Box>
-                        <Heading size="xs">
-                            {t('interactWorkspace.previewTitle', { defaultValue: '实时画布 · 点击图形绑定变量' })}
-                        </Heading>
+                        <Heading size="xs">{t('interactWorkspace.previewTitle', { defaultValue: '实时画布' })}</Heading>
                         <Text fontSize="2xs" color={mutedColor}>
                             {t('interactWorkspace.previewSubtitle', {
-                                defaultValue: '点击画布上的图形或下方列表选中，在右侧将具体值换成变量或简单计算',
+                                defaultValue: '点击画布或右上角图层选中图形，在右侧绑定变量',
                             })}
                         </Text>
                     </Box>
@@ -822,58 +977,8 @@ export const InteractWorkspace = () => {
             <Box flex="1" position="relative" overflow="hidden">
                 <SvgWrapper selectOnly highlightAttr={hoveredAttrKey} />
 
-                {/* Floating quick-select element strip at bottom of canvas */}
-                {param.svgs.length > 0 && (
-                    <Box
-                        position="absolute"
-                        bottom={isMobile ? 2 : 3}
-                        left="50%"
-                        transform="translateX(-50%)"
-                        maxW="calc(100% - 16px)"
-                        bg={pillBg}
-                        backdropFilter="blur(8px)"
-                        borderWidth="1px"
-                        borderColor={borderColor}
-                        borderRadius="full"
-                        boxShadow="md"
-                        px={2}
-                        py={1}
-                        overflowX="auto"
-                        zIndex={10}
-                    >
-                        <HStack spacing={1.5} width="max-content">
-                            {param.svgs.map(elem => {
-                                const isSel = selected.has(elem.id);
-                                const boundNum = countBoundAttrsOnElem(elem, param.components);
-                                return (
-                                    <Button
-                                        key={elem.id}
-                                        size="xs"
-                                        borderRadius="full"
-                                        variant={isSel ? 'solid' : 'ghost'}
-                                        colorScheme={isSel ? 'purple' : undefined}
-                                        leftIcon={<ElemTypeIcon elem={elem} />}
-                                        onMouseEnter={() => dispatch(setHoveredId(elem.id))}
-                                        onMouseLeave={() => dispatch(setHoveredId(undefined))}
-                                        onClick={() => dispatch(setSelected(new Set([elem.id])))}
-                                    >
-                                        {elem.label || getFriendlyElemTypeName(elem, t)}
-                                        {boundNum > 0 && (
-                                            <Badge
-                                                ml={1.5}
-                                                fontSize="2xs"
-                                                borderRadius="full"
-                                                colorScheme={isSel ? 'whiteAlpha' : 'purple'}
-                                            >
-                                                {boundNum}
-                                            </Badge>
-                                        )}
-                                    </Button>
-                                );
-                            })}
-                        </HStack>
-                    </Box>
-                )}
+                {/* Floating Layer Tray at top-right (matches Edit workspace) */}
+                <LayerTray mode="interact" />
             </Box>
         </Flex>
     );
