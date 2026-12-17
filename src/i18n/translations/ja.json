@@ -681,7 +681,6 @@
         "copiedToast": "コードをコピーしました。RMP にそのまま貼り付けられます",
         "copyFailedToast": "コピーに失敗しました。下のコード欄から手動でコピーしてください",
         "autoCenter": "中央揃え",
-        "backToEdit": "編集に戻る",
         "gallerySectionTitle": "ギャラリー",
         "syncedBadge": "同期済み",
         "modeNew": "新規",

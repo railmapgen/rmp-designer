@@ -34,7 +34,6 @@ import type { LanguageCode } from '@railmapgen/rmg-translate';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-    MdBrush,
     MdCenterFocusStrong,
     MdCheckCircle,
     MdCloudUpload,
@@ -397,18 +396,6 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                     gap={2}
                 >
                     <HStack spacing={3} flexWrap="wrap">
-                        {!isRmpImportMode && (
-                            <Button
-                                size="xs"
-                                variant="outline"
-                                colorScheme="blue"
-                                leftIcon={<MdBrush />}
-                                onClick={() => dispatch(setActivePage('edit'))}
-                                data-testid="publish-back-to-edit-btn"
-                            >
-                                {t('publishWorkspace.backToEdit', { defaultValue: '返回编辑图形' })}
-                            </Button>
-                        )}
                         <HStack spacing={1.5}>
                             <Switch size="sm" isChecked={showLines} onChange={e => setShowLines(e.target.checked)} />
                             <Text fontSize="xs">{t('header.export.showLines')}</Text>

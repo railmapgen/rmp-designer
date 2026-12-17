@@ -681,7 +681,6 @@
         "copiedToast": "내보내기 코드를 복사했습니다. RMP에 바로 붙여넣으세요",
         "copyFailedToast": "복사에 실패했습니다. 아래 코드 상자에서 직접 복사하세요",
         "autoCenter": "자동 중앙",
-        "backToEdit": "편집으로 돌아가기",
         "gallerySectionTitle": "갤러리",
         "syncedBadge": "동기화됨",
         "modeNew": "새 작품",

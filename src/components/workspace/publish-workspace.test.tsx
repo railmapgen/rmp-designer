@@ -74,8 +74,11 @@ describe('PublishWorkspace integrated Gallery publish & update flow', () => {
         // Automatically syncs returned id (#99) into galleryDraft so follow-up tweaks update cleanly
         await waitFor(() => expect(store.getState().runtime.galleryDraft.id).toBe(99));
 
-        // Clicking back to Edit switches activePage while preserving galleryDraft (#99 + name)
-        await userEvent.click(screen.getByTestId('publish-back-to-edit-btn'));
+        // Top-left Back to Edit button is removed (navigation is handled by the header switcher)
+        expect(screen.queryByTestId('publish-back-to-edit-btn')).not.toBeInTheDocument();
+
+        // Switching to Edit preserves galleryDraft (#99 + name)
+        store.dispatch(setActivePage('edit'));
         expect(store.getState().runtime.activePage).toBe('edit');
         expect(store.getState().runtime.galleryDraft).toMatchObject({
             id: 99,
