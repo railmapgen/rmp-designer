@@ -1,5 +1,6 @@
 import pako from 'pako';
 import { customAlphabet } from 'nanoid';
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import { Param } from '../constants/constants';
 
 export const getMousePosition = (e: React.MouseEvent) => {
@@ -31,21 +32,7 @@ export const getErrorList = (globalAlerts: Map<string, string>, param: Param): A
 };
 
 export const downloadAs = (filename: string, type: string, data: any) => {
-    const blob = new Blob([data], { type });
-    downloadBlobAs(filename, blob);
-};
-
-const downloadBlobAs = (filename: string, blob: Blob) => {
-    const url = window.URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-
-    document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
+    return rmgRuntime.downloadAs(filename, type, data);
 };
 
 export const compressToBase64 = (input: string): string => {
