@@ -2,9 +2,10 @@ import { ChakraProvider, ColorModeProvider } from '@chakra-ui/react';
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { render, createTestStore } from '../test-utils';
+import { applyStationNameState, stationNameCompositePreset } from '../constants/composite-presets';
 import { defaultParam, type SvgsElem } from '../constants/constants';
 import { setCanvas } from '../redux/app/app-slice';
-import { setParam } from '../redux/param/param-slice';
+import { setParam, setSvgs } from '../redux/param/param-slice';
 import { setSelected, setSnapEnabled, setSvgViewBoxMin, setSvgViewBoxZoom } from '../redux/runtime/runtime-slice';
 import { computeNextWheelZoom, formatViewportTransform } from '../util/use-viewport-controller';
 import SvgWrapper from './svg-wrapper';
@@ -448,5 +449,69 @@ describe('SvgWrapper clipboard shortcuts', () => {
         );
         expect(svg.style.backgroundColor).toBe('rgb(255, 255, 255)');
         expect(svg.style.filter).toBe('brightness(0.78) contrast(0.95)');
+    });
+
+    it('updates the station-name dashed bounding box immediately after font-size DOM commit', () => {
+        const proto = SVGElement.prototype as unknown as {
+            getBBox?: (this: SVGElement) => { x: number; y: number; width: number; height: number };
+        };
+        const originalGetBBox = proto.getBBox;
+        proto.getBBox = function () {
+            if (this.tagName.toLowerCase() === 'text') {
+                const fontSize = Number(this.getAttribute('font-size') ?? '12');
+                const content = this.textContent ?? '';
+                const width = Math.max(fontSize, content.length * fontSize);
+                const height = fontSize * 1.2;
+                return { x: 0, y: -height / 2, width, height };
+            }
+            return { x: 0, y: 0, width: 0, height: 0 };
+        };
+
+        try {
+            const store = createTestStore();
+            const created = stationNameCompositePreset.create(0, 0, []);
+            store.dispatch(
+                setParam({
+                    ...defaultParam,
+                    components: created.nextComponents,
+                    svgs: [created.elem],
+                })
+            );
+            store.dispatch(setSelected(new Set([created.elem.id])));
+
+            const { getByTestId } = render(<SvgWrapper height={300} />, { store });
+
+            const bboxRect = getByTestId('selection-bounding-box');
+            // Initial render measures post-commit DOM getBBox: "Station" (7 * 6.5 = 45.5) vs "车站" (2 * 12 = 24)
+            expect(Number(bboxRect.getAttribute('width'))).toBeCloseTo(45.5, 2);
+
+            // Increase Chinese font size from 12 -> 36; dashed box must follow committed DOM font-size immediately
+            const largerElem = applyStationNameState(created.elem, { zhFontSize: 36 }, created.nextComponents);
+            act(() => {
+                store.dispatch(setSvgs([largerElem]));
+            });
+
+            const afterLargeRect = getByTestId('selection-bounding-box');
+            // "车站" at font-size 36 => width = 72, height covers both lines
+            expect(Number(afterLargeRect.getAttribute('width'))).toBeCloseTo(72, 2);
+            expect(Number(afterLargeRect.getAttribute('height'))).toBeGreaterThan(45);
+
+            // Shrink Chinese font size from 36 -> 6; dashed box must shrink immediately rather than stay at 36
+            const smallerElem = applyStationNameState(largerElem, { zhFontSize: 6 }, created.nextComponents);
+            act(() => {
+                store.dispatch(setSvgs([smallerElem]));
+            });
+
+            const afterSmallRect = getByTestId('selection-bounding-box');
+            // "Station" at 6.5 (45.5) is wider than "车站" at 6 (12)
+            expect(Number(afterSmallRect.getAttribute('width'))).toBeCloseTo(45.5, 2);
+            expect(Number(afterSmallRect.getAttribute('height'))).toBeLessThan(20);
+        } finally {
+            if (originalGetBBox) {
+                proto.getBBox = originalGetBBox;
+            } else {
+                delete proto.getBBox;
+            }
+        }
     });
 });

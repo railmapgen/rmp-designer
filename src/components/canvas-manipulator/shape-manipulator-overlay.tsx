@@ -201,6 +201,7 @@ export const ShapeManipulatorOverlay = React.memo(function ShapeManipulatorOverl
                                 strokeWidth={guideStrokeWidth}
                                 strokeDasharray={dashArray}
                                 pointerEvents="none"
+                                data-testid="selection-bounding-box"
                             />
 
                             {/* Rotation stem + knob */}
