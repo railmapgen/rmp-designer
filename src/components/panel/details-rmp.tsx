@@ -22,9 +22,7 @@ export function RmpDetails(props: { isOpen: boolean; onClose: () => void }) {
     const { isOpen, onClose } = props;
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const {
-        paletteAppClip: { output },
-    } = useRootSelector(state => state.runtime);
+    const output = useRootSelector(state => state.runtime.paletteAppClip.output);
     const { t } = useTranslation();
     const requestedColorIndexRef = React.useRef<number>();
     const paramRef = React.useRef(param);

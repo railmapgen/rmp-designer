@@ -33,7 +33,9 @@ export const EditWorkspace = () => {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const { snapEnabled, mode, selected } = useRootSelector(state => state.runtime);
+    const snapEnabled = useRootSelector(state => state.runtime.snapEnabled);
+    const mode = useRootSelector(state => state.runtime.mode);
+    const selected = useRootSelector(state => state.runtime.selected);
     const size = useWindowSize();
     const isMobile = (size.width ?? 1024) < 768;
 

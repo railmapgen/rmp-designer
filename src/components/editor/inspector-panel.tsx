@@ -98,7 +98,8 @@ export const InspectorPanel = (props: {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const { selected, previewLines } = useRootSelector(state => state.runtime);
+    const selected = useRootSelector(state => state.runtime.selected);
+    const previewLines = useRootSelector(state => state.runtime.previewLines);
     const { copySelectedSvg } = useSvgClipboardActions();
     const [focusedAttrKey, setFocusedAttrKey] = React.useState<string>();
 

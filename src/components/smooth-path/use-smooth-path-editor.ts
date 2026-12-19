@@ -30,10 +30,11 @@ interface UseSmoothPathEditorOptions {
     active: RuntimeActive;
     svgViewBoxZoom: number;
     svgViewBoxMin: { x: number; y: number };
+    getViewport?: () => { x: number; y: number; zoom: number };
 }
 
 export const useSmoothPathEditor = (options: UseSmoothPathEditorOptions) => {
-    const { param, components, selected, mode, active, svgViewBoxZoom, svgViewBoxMin } = options;
+    const { param, components, selected, mode, active, svgViewBoxZoom, svgViewBoxMin, getViewport } = options;
     const dispatch = useRootDispatch();
     const [drawingPoints, setDrawingPoints] = React.useState<SmoothPathPointInput[]>([]);
     const [smoothPathDrag, setSmoothPathDrag] = React.useState<SmoothPathDrag>();
@@ -67,7 +68,11 @@ export const useSmoothPathEditor = (options: UseSmoothPathEditorOptions) => {
     const getSvgPointerPosition = useEvent((event: React.MouseEvent<SVGElement | SVGSVGElement>) => {
         const svg = event.currentTarget.ownerSVGElement ?? (event.currentTarget as SVGSVGElement);
         const bbox = svg.getBoundingClientRect();
-        return pointerPosToSVGCoord(event.clientX - bbox.left, event.clientY - bbox.top, svgViewBoxZoom, svgViewBoxMin);
+        const vp = getViewport?.() ?? { x: svgViewBoxMin.x, y: svgViewBoxMin.y, zoom: svgViewBoxZoom };
+        return pointerPosToSVGCoord(event.clientX - bbox.left, event.clientY - bbox.top, vp.zoom, {
+            x: vp.x,
+            y: vp.y,
+        });
     });
 
     const getSmoothLocalPointerPosition = useEvent(
@@ -270,6 +275,37 @@ export const useSmoothPathEditor = (options: UseSmoothPathEditorOptions) => {
         return true;
     });
 
+    const stopPathPointerDown = React.useCallback((event: React.PointerEvent<SVGElement>) => {
+        event.stopPropagation();
+    }, []);
+
+    const overlayHandlers = React.useMemo<SmoothPathOverlayHandlers>(
+        () => ({
+            onOverlayPointerMove: handleOverlayPointerMove,
+            onOverlayPointerUp: handleOverlayPointerUp,
+            onPathPointerDown: stopPathPointerDown,
+            onPathDoubleClick: handlePathDoubleClick,
+            onPointPointerDown: handlePointPointerDown,
+            onPointContextMenu: handlePointContextMenu,
+            onPointDoubleClick: handlePointDoubleClick,
+            onWidthPositionPointerDown: handleWidthPositionPointerDown,
+            onWidthSizePointerDown: handleWidthSizePointerDown,
+            onWidthContextMenu: handleWidthContextMenu,
+        }),
+        [
+            handleOverlayPointerMove,
+            handleOverlayPointerUp,
+            stopPathPointerDown,
+            handlePathDoubleClick,
+            handlePointPointerDown,
+            handlePointContextMenu,
+            handlePointDoubleClick,
+            handleWidthPositionPointerDown,
+            handleWidthSizePointerDown,
+            handleWidthContextMenu,
+        ]
+    );
+
     return {
         drawingPreviewPath,
         selectedSmoothPath,
@@ -279,17 +315,6 @@ export const useSmoothPathEditor = (options: UseSmoothPathEditorOptions) => {
         handleBackgroundMove,
         handleBackgroundUp,
         handleKeyDelete,
-        overlayHandlers: {
-            onOverlayPointerMove: handleOverlayPointerMove,
-            onOverlayPointerUp: handleOverlayPointerUp,
-            onPathPointerDown: event => event.stopPropagation(),
-            onPathDoubleClick: handlePathDoubleClick,
-            onPointPointerDown: handlePointPointerDown,
-            onPointContextMenu: handlePointContextMenu,
-            onPointDoubleClick: handlePointDoubleClick,
-            onWidthPositionPointerDown: handleWidthPositionPointerDown,
-            onWidthSizePointerDown: handleWidthSizePointerDown,
-            onWidthContextMenu: handleWidthContextMenu,
-        } satisfies SmoothPathOverlayHandlers,
+        overlayHandlers,
     };
 };
