@@ -515,7 +515,7 @@ describe('SvgWrapper clipboard shortcuts', () => {
         }
     });
 
-    it('renders multiline TextCh and TextEn station names as tspan lines', () => {
+    it('renders multiline TextCh (grow up) and TextEn (grow down) using RMP-aligned sibling text elements', () => {
         const store = createTestStore();
         const created = stationNameCompositePreset.create(0, 0, []);
         const multilineComponents = created.nextComponents.map(c =>
@@ -536,10 +536,17 @@ describe('SvgWrapper clipboard shortcuts', () => {
 
         const { container } = render(<SvgWrapper height={300} />, { store });
         const [textChElem, textEnElem] = created.elem.children!;
-        const chTspans = container.querySelectorAll(`#${textChElem.id} tspan`);
-        const enTspans = container.querySelectorAll(`#${textEnElem.id} tspan`);
+        const chTexts = Array.from(container.querySelectorAll(`#${textChElem.id} text`));
+        const enTexts = Array.from(container.querySelectorAll(`#${textEnElem.id} text`));
 
-        expect(Array.from(chTspans).map(el => el.textContent)).toEqual(['上海', '虹桥']);
-        expect(Array.from(enTspans).map(el => el.textContent)).toEqual(['Shanghai', 'Hongqiao']);
+        // TextCh grows upward (reversed line order with negative dy, matching RMP MultilineText grow="up")
+        expect(chTexts.map(el => el.textContent)).toEqual(['虹桥', '上海']);
+        expect(Number(chTexts[0].getAttribute('dy'))).toBe(0);
+        expect(Number(chTexts[1].getAttribute('dy'))).toBeLessThan(0);
+
+        // TextEn grows downward (normal line order with positive dy, matching RMP MultilineText grow="down")
+        expect(enTexts.map(el => el.textContent)).toEqual(['Shanghai', 'Hongqiao']);
+        expect(Number(enTexts[0].getAttribute('dy'))).toBe(0);
+        expect(Number(enTexts[1].getAttribute('dy'))).toBeGreaterThan(0);
     });
 });

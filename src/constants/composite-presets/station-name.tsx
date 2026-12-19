@@ -367,13 +367,23 @@ const getRuntimeOffsetValues = (
     return { curX, curY };
 };
 
-export const getStationNameMultilineOffsets = (
-    elem: SvgsElem,
-    components: Components[]
-): { chDy: number; enDy: number } => {
+export interface StationNameMultilineLayout {
+    groupDy: number;
+    zhLineHeight: number;
+    enLineHeight: number;
+    chGrow: 'up';
+    enGrow: 'down';
+}
+
+export const getStationNameMultilineLayout = (elem: SvgsElem, components: Components[]): StationNameMultilineLayout => {
     const textCh = elem.children?.[0];
     const textEn = elem.children?.[1];
-    if (!textCh || !textEn) return { chDy: 0, enDy: 0 };
+    const state = readStationNameState(elem, components);
+    const zhLineHeight = round2(state.zhFontSize * STATION_NAME_LINE_HEIGHT_RATIO);
+    const enLineHeight = round2(state.enFontSize * STATION_NAME_LINE_HEIGHT_RATIO);
+    if (!textCh || !textEn) {
+        return { groupDy: 0, zhLineHeight, enLineHeight, chGrow: 'up', enGrow: 'down' };
+    }
 
     const readText = (child: SvgsElem, fallback: string): string => {
         const binding = child.attrBindings?._rmp_children_text;
@@ -386,22 +396,18 @@ export const getStationNameMultilineOffsets = (
 
     const chLines = Math.max(1, readText(textCh, '车站').split(/\r?\n/).length);
     const enLines = Math.max(1, readText(textEn, 'Station').split(/\r?\n/).length);
-    if (chLines === 1 && enLines === 1) return { chDy: 0, enDy: 0 };
+    if (chLines === 1 && enLines === 1) {
+        return { groupDy: 0, zhLineHeight, enLineHeight, chGrow: 'up', enGrow: 'down' };
+    }
 
-    const state = readStationNameState(elem, components);
     const { curY } = getRuntimeOffsetValues(state, components);
-    const zhLineHeight = round2(state.zhFontSize * STATION_NAME_LINE_HEIGHT_RATIO);
-    const enLineHeight = round2(state.enFontSize * STATION_NAME_LINE_HEIGHT_RATIO);
     const extraCh = (chLines - 1) * zhLineHeight;
     const extraEn = (enLines - 1) * enLineHeight;
 
-    if (curY === 'top') {
-        return { chDy: round2(-(extraCh + extraEn)), enDy: round2(-extraEn) };
-    }
-    if (curY === 'bottom') {
-        return { chDy: 0, enDy: round2(extraCh) };
-    }
-    return { chDy: round2(-(extraCh + extraEn) / 2), enDy: round2((extraCh - extraEn) / 2) };
+    const groupDy =
+        curY === 'top' ? round2(-extraEn) : curY === 'bottom' ? round2(extraCh) : round2((extraCh - extraEn) / 2);
+
+    return { groupDy, zhLineHeight, enLineHeight, chGrow: 'up', enGrow: 'down' };
 };
 
 export const getStationNameDragCapability = (elem: SvgsElem, components: Components[]): CompositeDragCapability => {
