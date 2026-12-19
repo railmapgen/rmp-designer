@@ -242,10 +242,32 @@ describe('DesignerRoot three-page workspace switching & responsive adaptation', 
         // Edit workspace shows ONLY the restricted station-name inspector (no generic anatomy diagram or style presets)
         expect(screen.getByTestId('station-name-inspector')).toBeInTheDocument();
         expect(screen.queryByTestId('shape-anatomy-diagram')).not.toBeInTheDocument();
+        expect(screen.getByTestId('station-name-zh-font-size-slider')).toBeInTheDocument();
         expect(screen.getByTestId('station-name-zh-font-size')).toBeInTheDocument();
         expect(screen.getByTestId('station-name-zh-font-class')).toBeInTheDocument();
+        expect(screen.getByTestId('station-name-en-font-size-slider')).toBeInTheDocument();
         expect(screen.getByTestId('station-name-en-font-size')).toBeInTheDocument();
         expect(screen.getByTestId('station-name-en-font-class')).toBeInTheDocument();
+
+        // Adjusting Chinese font size via slider thumb updates both store and paired number input
+        const zhSliderThumb = screen.getByTestId('station-name-zh-font-size-slider').querySelector('[role="slider"]');
+        expect(zhSliderThumb).toBeTruthy();
+        (zhSliderThumb as HTMLElement).focus();
+        await userEvent.keyboard('{ArrowRight}');
+        expect(store.getState().param.svgs[0].children?.[0].attrBindings?.['font-size']).toEqual(
+            createLiteralAttrBinding(12.5)
+        );
+        expect((screen.getByTestId('station-name-zh-font-size') as HTMLInputElement).value).toBe('12.5');
+
+        // Adjusting English font size via number input updates both store and paired slider
+        const enInput = screen.getByTestId('station-name-en-font-size') as HTMLInputElement;
+        await userEvent.clear(enInput);
+        await userEvent.type(enInput, '10');
+        expect(store.getState().param.svgs[0].children?.[1].attrBindings?.['font-size']).toEqual(
+            createLiteralAttrBinding(10)
+        );
+        const enSliderThumb = screen.getByTestId('station-name-en-font-size-slider').querySelector('[role="slider"]');
+        expect(enSliderThumb).toHaveAttribute('aria-valuenow', '10');
 
         // Changing Chinese font class updates TextCh child in store
         await userEvent.selectOptions(screen.getByTestId('station-name-zh-font-class'), 'rmp-name__mtr__zh');

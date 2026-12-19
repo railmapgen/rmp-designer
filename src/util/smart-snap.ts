@@ -130,6 +130,14 @@ const parseTransformScale = (transform?: string): { sx: number; sy: number } => 
     };
 };
 
+const estimateTextWidth = (content: string, fontSize: number): number => {
+    let units = 0;
+    for (const ch of content) {
+        units += /[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/.test(ch) ? 1 : 0.6;
+    }
+    return Math.max(fontSize * 0.6, units * fontSize);
+};
+
 /**
  * Estimates an element's world-space bounding box in SVG coordinates.
  * Uses DOM getBBox when provided via `measureDomBox`, falling back to analytical SVG geometry.
@@ -201,9 +209,9 @@ export const getElemWorldBox = (
     }
 
     if (elem.type === 'text') {
-        const fontSize = Math.max(4, toNum(attrs['font-size'], 12));
+        const fontSize = Math.max(1, toNum(attrs['font-size'], 12));
         const content = String(attrs._rmp_children_text ?? 'text');
-        const estWidth = Math.max(fontSize, content.length * fontSize * 0.65);
+        const estWidth = estimateTextWidth(content, fontSize);
         const anchor = String(attrs['text-anchor'] ?? 'start');
         const baseline = String(attrs['dominant-baseline'] ?? 'auto');
         const left = anchor === 'middle' ? ox - estWidth / 2 : anchor === 'end' ? ox - estWidth : ox;

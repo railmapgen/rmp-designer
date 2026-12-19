@@ -85,6 +85,61 @@ type AttrPatch = {
     attrBindings: Record<string, AttrBinding>;
 };
 
+type DomBox = { x: number; y: number; width: number; height: number };
+
+const ANALYTICAL_BOX_TYPES = new Set(['rect', 'circle', 'ellipse', 'line']);
+
+const collectElemMeasurableIds = (elem: SvgsElem, out: Set<Id>) => {
+    if (elem.isPattern) {
+        out.add(elem.id);
+        return;
+    }
+    if (elem.children && elem.children.length > 0) {
+        for (const child of elem.children) {
+            collectElemMeasurableIds(child, out);
+        }
+        return;
+    }
+    if (!ANALYTICAL_BOX_TYPES.has(elem.type)) {
+        out.add(elem.id);
+    }
+};
+
+const collectOverlayMeasurableIds = (svgs: SvgsElem[], selected: Set<Id>, hoveredId: Id | undefined): Set<Id> => {
+    const ids = new Set<Id>();
+    if (selected.size === 0 && !hoveredId) return ids;
+    const walk = (list: SvgsElem[]) => {
+        for (const elem of list) {
+            if (selected.has(elem.id) || elem.id === hoveredId) {
+                collectElemMeasurableIds(elem, ids);
+                continue;
+            }
+            if (elem.children && elem.children.length > 0 && !elem.isPattern) {
+                walk(elem.children);
+            }
+        }
+    };
+    walk(svgs);
+    return ids;
+};
+
+const areDomBoxMapsEqual = (a: Map<Id, DomBox>, b: Map<Id, DomBox>): boolean => {
+    if (a.size !== b.size) return false;
+    for (const [id, boxA] of a) {
+        const boxB = b.get(id);
+        if (!boxB) return false;
+        if (
+            Math.abs(boxA.x - boxB.x) > 0.01 ||
+            Math.abs(boxA.y - boxB.y) > 0.01 ||
+            Math.abs(boxA.width - boxB.width) > 0.01 ||
+            Math.abs(boxA.height - boxB.height) > 0.01
+        ) {
+            return false;
+        }
+    }
+    return true;
+};
+
 interface DrawingDraft {
     type: SvgsType;
     start: { x: number; y: number };
@@ -475,18 +530,30 @@ export default function SvgWrapper(props: {
     const canvasBackground =
         canvasColor === 'dark' ? 'var(--chakra-colors-gray-800)' : canvasColor === 'white' ? 'white' : '';
 
-    const domBoxCache = React.useMemo(
-        () => new Map<Id, { x: number; y: number; width: number; height: number }>(),
-        [param.svgs, components]
-    );
+    const [measuredDomBoxes, setMeasuredDomBoxes] = React.useState<Map<Id, DomBox>>(() => new Map());
+    const measuredDomBoxesRef = React.useRef<Map<Id, DomBox>>(measuredDomBoxes);
+    const [fontsVersion, setFontsVersion] = React.useState(0);
 
-    const measureDomBox = React.useCallback(
-        (id: Id) => {
-            const cached = domBoxCache.get(id);
-            if (cached) return cached;
+    React.useEffect(() => {
+        if (typeof document === 'undefined' || !document.fonts) return;
+        let mounted = true;
+        const bump = () => {
+            if (mounted) setFontsVersion(v => v + 1);
+        };
+        document.fonts.ready?.then(bump).catch(() => undefined);
+        document.fonts.addEventListener?.('loadingdone', bump);
+        return () => {
+            mounted = false;
+            document.fonts.removeEventListener?.('loadingdone', bump);
+        };
+    }, []);
+
+    const readDomBoxLive = React.useCallback(
+        (id: Id): DomBox | undefined => {
             const svgEl = svgRef.current;
             if (!svgEl) return undefined;
-            const node = svgEl.querySelector(`#${CSS.escape ? CSS.escape(id) : id}`) as SVGGraphicsElement | null;
+            const escapedId = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(id) : id;
+            const node = svgEl.querySelector(`#${escapedId}`) as SVGGraphicsElement | null;
             if (!node || typeof node.getBBox !== 'function') return undefined;
             try {
                 const bbox = node.getBBox();
@@ -495,16 +562,34 @@ export default function SvgWrapper(props: {
                     Number.isFinite(bbox.height) &&
                     (bbox.width > 0 || bbox.height > 0)
                 ) {
-                    const box = { x: bbox.x, y: bbox.y, width: bbox.width, height: bbox.height };
-                    domBoxCache.set(id, box);
-                    return box;
+                    return { x: bbox.x, y: bbox.y, width: bbox.width, height: bbox.height };
                 }
             } catch {
                 // getBBox throws if element is hidden or not rendered in jsdom
             }
             return undefined;
         },
-        [domBoxCache, svgRef]
+        [svgRef]
+    );
+
+    // Measure SVG DOM bounding boxes after React commits updated attributes (e.g. font-size, font-family, text content)
+    // so selection/hover dashed boxes always track the newly committed DOM geometry before paint.
+    React.useLayoutEffect(() => {
+        const ids = collectOverlayMeasurableIds(param.svgs, selected, hoveredId);
+        const nextMap = new Map<Id, DomBox>();
+        ids.forEach(id => {
+            const box = readDomBoxLive(id);
+            if (box) nextMap.set(id, box);
+        });
+        if (!areDomBoxMapsEqual(measuredDomBoxesRef.current, nextMap)) {
+            measuredDomBoxesRef.current = nextMap;
+            setMeasuredDomBoxes(nextMap);
+        }
+    }, [param.svgs, components, selected, hoveredId, fontsVersion, readDomBoxLive]);
+
+    const measureDomBox = React.useCallback(
+        (id: Id) => measuredDomBoxes.get(id) ?? readDomBoxLive(id),
+        [measuredDomBoxes, readDomBoxLive]
     );
 
     const smoothPathEditor = useSmoothPathEditor({

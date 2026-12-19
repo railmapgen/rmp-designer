@@ -7,6 +7,10 @@ import {
     HStack,
     Input,
     Select,
+    Slider,
+    SliderFilledTrack,
+    SliderThumb,
+    SliderTrack,
     Text,
     useColorModeValue,
     VStack,
@@ -409,8 +413,13 @@ export const applyStationNameDragDelta = (
     return applyStationNameState(elem, { offsetX: nextOffsetX, offsetY: nextOffsetY }, components);
 };
 
-const FontSizeInput = (props: { value: number; testId: string; onCommit: (next: number) => void }) => {
-    const { value, testId, onCommit } = props;
+const FontSizeInput = (props: {
+    value: number;
+    testId: string;
+    ariaLabel: string;
+    onCommit: (next: number) => void;
+}) => {
+    const { value, testId, ariaLabel, onCommit } = props;
     const [draft, setDraft] = React.useState(String(value));
     const bg = useColorModeValue('white', 'gray.800');
 
@@ -418,36 +427,62 @@ const FontSizeInput = (props: { value: number; testId: string; onCommit: (next: 
         setDraft(String(value));
     }, [value]);
 
+    const sliderValue = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, value));
+
     return (
-        <Input
-            size="xs"
-            bg={bg}
-            type="number"
-            step={0.5}
-            min={MIN_FONT_SIZE}
-            max={MAX_FONT_SIZE}
-            value={draft}
-            data-testid={testId}
-            onChange={e => {
-                const raw = e.target.value;
-                setDraft(raw);
-                if (raw.trim() === '') return;
-                const parsed = Number(raw);
-                if (Number.isFinite(parsed) && parsed >= MIN_FONT_SIZE && parsed <= MAX_FONT_SIZE) {
-                    onCommit(parsed);
-                }
-            }}
-            onBlur={() => {
-                const parsed = Number(draft);
-                if (!Number.isFinite(parsed) || draft.trim() === '') {
-                    setDraft(String(value));
-                    return;
-                }
-                const clamped = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, round2(parsed)));
-                setDraft(String(clamped));
-                if (clamped !== value) onCommit(clamped);
-            }}
-        />
+        <HStack spacing={2}>
+            <Slider
+                flex="1"
+                size="sm"
+                min={MIN_FONT_SIZE}
+                max={MAX_FONT_SIZE}
+                step={0.5}
+                value={sliderValue}
+                aria-label={ariaLabel}
+                data-testid={`${testId}-slider`}
+                onChange={next => {
+                    const clamped = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, round2(next)));
+                    setDraft(String(clamped));
+                    if (clamped !== value) onCommit(clamped);
+                }}
+            >
+                <SliderTrack>
+                    <SliderFilledTrack />
+                </SliderTrack>
+                <SliderThumb />
+            </Slider>
+            <Input
+                size="xs"
+                w="60px"
+                flexShrink={0}
+                bg={bg}
+                type="number"
+                step={0.5}
+                min={MIN_FONT_SIZE}
+                max={MAX_FONT_SIZE}
+                value={draft}
+                data-testid={testId}
+                onChange={e => {
+                    const raw = e.target.value;
+                    setDraft(raw);
+                    if (raw.trim() === '') return;
+                    const parsed = Number(raw);
+                    if (Number.isFinite(parsed) && parsed >= MIN_FONT_SIZE && parsed <= MAX_FONT_SIZE) {
+                        onCommit(parsed);
+                    }
+                }}
+                onBlur={() => {
+                    const parsed = Number(draft);
+                    if (!Number.isFinite(parsed) || draft.trim() === '') {
+                        setDraft(String(value));
+                        return;
+                    }
+                    const clamped = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, round2(parsed)));
+                    setDraft(String(clamped));
+                    if (clamped !== value) onCommit(clamped);
+                }}
+            />
+        </HStack>
     );
 };
 
@@ -480,6 +515,7 @@ const StationNameInspector: React.FC<CompositeInspectorProps> = ({ elem, compone
                         <FontSizeInput
                             value={state.zhFontSize}
                             testId="station-name-zh-font-size"
+                            ariaLabel={t('compositePresets.stationName.zhFontSize', { defaultValue: '中文字号' })}
                             onCommit={zhFontSize => update({ zhFontSize })}
                         />
                     </Box>
@@ -517,6 +553,7 @@ const StationNameInspector: React.FC<CompositeInspectorProps> = ({ elem, compone
                         <FontSizeInput
                             value={state.enFontSize}
                             testId="station-name-en-font-size"
+                            ariaLabel={t('compositePresets.stationName.enFontSize', { defaultValue: '英文字号' })}
                             onCommit={enFontSize => update({ enFontSize })}
                         />
                     </Box>
