@@ -459,6 +459,12 @@
     "presets": {
         "styleSectionTitle": "样式预设",
         "patternSectionTitle": "内置图案",
+        "patternCategories": {
+            "all": "全部",
+            "station": "特色站标",
+            "interchange": "换乘图标",
+            "marker": "标识"
+        },
         "circle": {
             "micro3": "精致微站",
             "colorRing3": "线色小圆",
@@ -466,7 +472,12 @@
             "shanghai5": "经典圆站",
             "dashed4": "在建虚线圆",
             "transfer7": "醒目换乘圆",
-            "solidDot3": "实心色点"
+            "solidDot3": "实心色点",
+            "parisHalo": "巴黎白晕色点",
+            "nyExpress": "纽约快车粗环",
+            "nyLocal": "纽约慢车黑点",
+            "seoulRing": "首尔线色厚环",
+            "nordicDot": "北欧清透大圆"
         },
         "rect": {
             "square3Round": "微圆角方标",
@@ -476,26 +487,43 @@
             "cqSquare": "线色圆角方站",
             "tokyoBadge": "竖式编号牌",
             "mrtPill": "异形椭圆牌",
-            "jrBlack": "重点黑胶囊"
+            "jrBlack": "重点黑胶囊",
+            "aztecSquircle": "墨西哥圆方徽",
+            "swissPill": "瑞士精密横标",
+            "milanBlock": "米兰现代方站",
+            "madridBar": "马德里扁胶囊",
+            "nordicTerminal": "北欧终点端帽",
+            "dashedPlanned": "规划虚线方站"
         },
         "polygon": {
             "hexOutline": "细框六边形",
             "diamond": "线色菱形站",
             "arrow": "方向三角",
-            "hexSolid": "实心六边形"
+            "hexSolid": "实心六边形",
+            "harbourOctagon": "悉尼八角框",
+            "madridLozenge": "马德里粗菱徽",
+            "expressDiamond": "实心快车菱标",
+            "shieldPentagon": "城际盾形标"
         },
         "path": {
             "thin": "细辅助线",
             "mainLine": "标准正线",
             "dashed": "在建虚线",
-            "railBold": "市域粗线"
+            "railBold": "市域粗线",
+            "transferBridge": "换乘连廊粗线",
+            "tramFine": "有轨电车细线",
+            "expressDash": "规划长虚轨"
         },
         "text": {
             "zhMain": "中文主站名",
             "enSub": "英文副站名",
             "badgeWhite": "站牌白字编号",
             "mtrZh": "港铁风格中文",
-            "jrJa": "日系轨交字体"
+            "jrJa": "日系轨交字体",
+            "euroSans": "欧陆无衬线站名",
+            "tubeClassic": "英伦经典站名",
+            "codeDark": "白底圆内站码",
+            "mrtEn": "现代清晰英文"
         },
         "pattern": {
             "bjsubwayInt": "北京双向换乘",
@@ -508,13 +536,31 @@
             "hzmetro3": "杭州三线环抱",
             "concentricRing": "同心换乘双环",
             "directionArrow": "单向运行箭头",
+            "parisHalo": "巴黎白晕双环",
+            "nordicNotch": "北欧镂空方盾",
+            "alpineSwiss": "阿尔卑斯双端标",
+            "castillaLozenge": "卡斯蒂利亚菱徽",
+            "aztecSquircle": "阿兹特克套框徽",
+            "vltavaWings": "布拉格双翼站标",
+            "seoulSplitRing": "汉江双弧换乘环",
+            "iberiaSplitPill": "地中海双色胶囊",
+            "hudsonTransferBar": "哈德逊双站连杆",
+            "capitolBullseye": "联邦靶心枢纽",
+            "nevaTrefoil": "涅瓦三线花簇",
+            "harbourOctagon": "南十字八角徽",
             "slots": {
                 "primary": "主颜色",
                 "line1": "线路色 1",
                 "line2": "线路色 2",
                 "line3": "线路色 3",
                 "stroke": "环框颜色",
-                "fill": "内部填充"
+                "fill": "内部填充",
+                "outerRing": "外环颜色",
+                "innerCore": "内核颜色",
+                "band": "色带颜色",
+                "frame": "框线颜色",
+                "leftStation": "左站颜色",
+                "rightStation": "右站颜色"
             }
         }
     },

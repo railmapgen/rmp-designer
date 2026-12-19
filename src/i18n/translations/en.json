@@ -452,6 +452,12 @@
     "presets": {
         "styleSectionTitle": "Style Presets",
         "patternSectionTitle": "Built-in Patterns",
+        "patternCategories": {
+            "all": "All",
+            "station": "Stations",
+            "interchange": "Interchange",
+            "marker": "Markers"
+        },
         "circle": {
             "micro3": "Micro Station",
             "colorRing3": "Line-Colour Ring",
@@ -459,7 +465,12 @@
             "shanghai5": "Classic Station",
             "dashed4": "Under Construction",
             "transfer7": "Bold Interchange",
-            "solidDot3": "Solid Dot"
+            "solidDot3": "Solid Dot",
+            "parisHalo": "Paris Halo Dot",
+            "nyExpress": "Express Bold Ring",
+            "nyLocal": "Local Black Dot",
+            "seoulRing": "Seoul Thick Ring",
+            "nordicDot": "Nordic Solid Disc"
         },
         "rect": {
             "square3Round": "Soft Micro Square",
@@ -469,26 +480,43 @@
             "cqSquare": "Coloured Square",
             "tokyoBadge": "Vertical Badge",
             "mrtPill": "Rounded Pill Badge",
-            "jrBlack": "Dark Hub Capsule"
+            "jrBlack": "Dark Hub Capsule",
+            "aztecSquircle": "Aztec Squircle",
+            "swissPill": "Alpine Crisp Frame",
+            "milanBlock": "Milan Solid Block",
+            "madridBar": "Madrid Slim Capsule",
+            "nordicTerminal": "Nordic Terminal Cap",
+            "dashedPlanned": "Planned Dashed Box"
         },
         "polygon": {
             "hexOutline": "Thin Hexagon",
             "diamond": "Coloured Diamond",
             "arrow": "Direction Triangle",
-            "hexSolid": "Solid Hexagon"
+            "hexSolid": "Solid Hexagon",
+            "harbourOctagon": "Harbour Octagon",
+            "madridLozenge": "Madrid Bold Lozenge",
+            "expressDiamond": "Express Solid Diamond",
+            "shieldPentagon": "Intercity Shield"
         },
         "path": {
             "thin": "Fine Guide Line",
             "mainLine": "Standard Track (5)",
             "dashed": "Planned Dashed",
-            "railBold": "Commuter Bold"
+            "railBold": "Commuter Bold",
+            "transferBridge": "Transfer Bridge",
+            "tramFine": "Tramway Fine Line",
+            "expressDash": "Planned Long Dash"
         },
         "text": {
             "zhMain": "Chinese Station Name",
             "enSub": "English Subtitle",
             "badgeWhite": "White Badge Code",
             "mtrZh": "MTR Chinese",
-            "jrJa": "JR Japanese"
+            "jrJa": "JR Japanese",
+            "euroSans": "Euro Sans Name",
+            "tubeClassic": "Tube Classic Name",
+            "codeDark": "In-Ring Dark Code",
+            "mrtEn": "Modern Geometric EN"
         },
         "pattern": {
             "bjsubwayInt": "Beijing Dual Arrows",
@@ -501,13 +529,31 @@
             "hzmetro3": "Hangzhou 3-Line Ring",
             "concentricRing": "Concentric Ring",
             "directionArrow": "Direction Chevron",
+            "parisHalo": "Seine Halo Ring",
+            "nordicNotch": "Nordic Hollow Shield",
+            "alpineSwiss": "Alpine Dual-Cap",
+            "castillaLozenge": "Castilla Lozenge",
+            "aztecSquircle": "Aztec Framed Badge",
+            "vltavaWings": "Vltava Winged Oval",
+            "seoulSplitRing": "Han River Split Ring",
+            "iberiaSplitPill": "Iberia Split Pill",
+            "hudsonTransferBar": "Hudson Transfer Bar",
+            "capitolBullseye": "Capitol Bullseye",
+            "nevaTrefoil": "Neva 3-Line Trefoil",
+            "harbourOctagon": "Harbour Octagon",
             "slots": {
                 "primary": "Primary Colour",
                 "line1": "Line Colour 1",
                 "line2": "Line Colour 2",
                 "line3": "Line Colour 3",
                 "stroke": "Ring Colour",
-                "fill": "Inner Fill"
+                "fill": "Inner Fill",
+                "outerRing": "Outer Ring",
+                "innerCore": "Inner Core",
+                "band": "Band Colour",
+                "frame": "Frame Colour",
+                "leftStation": "Left Station",
+                "rightStation": "Right Station"
             }
         }
     },

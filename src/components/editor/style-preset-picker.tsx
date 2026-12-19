@@ -1,11 +1,11 @@
-import { Box, Flex, SimpleGrid, Text, Tooltip, useColorModeValue } from '@chakra-ui/react';
+import { Box, Button, Flex, HStack, SimpleGrid, Text, Tooltip, useColorModeValue } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdCheckCircle } from 'react-icons/md';
 import type { Components } from '../../constants/components';
 import type { SvgsElem } from '../../constants/constants';
 import { getStylePresetsForType, matchStylePreset, type SvgStylePreset } from '../../constants/svg-style-presets';
-import { PATTERN_PRESETS, type PatternPreset } from '../../constants/pattern-presets';
+import { PATTERN_PRESETS, type PatternPreset, type PatternPresetCategory } from '../../constants/pattern-presets';
 import { evaluateAttrBinding, evaluateSvgAttrs } from '../../util/attr-binding';
 
 const evalPresetAttrs = (preset: SvgStylePreset): Record<string, any> => {
@@ -78,6 +78,7 @@ const ShapePresetVisual = (props: { type: string; preset: SvgStylePreset }) => {
                             fill={String(attrs.fill ?? '#FFFFFF')}
                             stroke={String(attrs.stroke ?? 'none')}
                             strokeWidth={Number(attrs['stroke-width'] ?? 0)}
+                            strokeDasharray={attrs['stroke-dasharray'] ? String(attrs['stroke-dasharray']) : undefined}
                         />
                     );
                 })()}
@@ -87,6 +88,8 @@ const ShapePresetVisual = (props: { type: string; preset: SvgStylePreset }) => {
                     fill={String(attrs.fill ?? '#FFFFFF')}
                     stroke={String(attrs.stroke ?? 'none')}
                     strokeWidth={Number(attrs['stroke-width'] ?? 0)}
+                    strokeDasharray={attrs['stroke-dasharray'] ? String(attrs['stroke-dasharray']) : undefined}
+                    strokeLinejoin="round"
                 />
             )}
             {type === 'path' && (
@@ -109,13 +112,7 @@ const ShapePresetVisual = (props: { type: string; preset: SvgStylePreset }) => {
                     fontWeight={attrs['font-weight'] ? String(attrs['font-weight']) : undefined}
                     fill={String(attrs.fill ?? '#000000')}
                 >
-                    {preset.id === 'text-en-sub'
-                        ? 'Station'
-                        : preset.id === 'text-badge-white'
-                          ? 'G01'
-                          : preset.id === 'text-jr-ja'
-                            ? '東京'
-                            : '站名'}
+                    {preset.previewText ?? '站名'}
                 </text>
             )}
         </svg>
@@ -140,6 +137,19 @@ const PatternPresetVisual = (props: { preset: PatternPreset }) => {
     );
 };
 
+export type PatternCategoryFilter = 'all' | PatternPresetCategory;
+
+const PATTERN_CATEGORY_FILTERS: Array<{
+    value: PatternCategoryFilter;
+    labelKey: string;
+    defaultLabel: string;
+}> = [
+    { value: 'all', labelKey: 'presets.patternCategories.all', defaultLabel: '全部' },
+    { value: 'station', labelKey: 'presets.patternCategories.station', defaultLabel: '特色站标' },
+    { value: 'interchange', labelKey: 'presets.patternCategories.interchange', defaultLabel: '换乘图标' },
+    { value: 'marker', labelKey: 'presets.patternCategories.marker', defaultLabel: '标识' },
+];
+
 export const StylePresetPicker = (props: {
     elem: SvgsElem;
     components: Components[];
@@ -148,6 +158,7 @@ export const StylePresetPicker = (props: {
 }) => {
     const { elem, components, onApplyStylePreset, onApplyPatternPreset } = props;
     const { t } = useTranslation();
+    const [patternCategory, setPatternCategory] = React.useState<PatternCategoryFilter>('all');
 
     const cardBg = useColorModeValue('white', 'gray.800');
     const stageBg = '#F7FAFC';
@@ -157,13 +168,40 @@ export const StylePresetPicker = (props: {
     const mutedColor = useColorModeValue('gray.500', 'gray.400');
 
     if (elem.isPattern) {
+        const filteredPatterns =
+            patternCategory === 'all'
+                ? PATTERN_PRESETS
+                : PATTERN_PRESETS.filter(preset => preset.category === patternCategory);
+
         return (
             <Box mb={4}>
                 <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2} letterSpacing="0.02em">
                     {t('presets.patternSectionTitle', { defaultValue: '内置换乘与标识图案（点击切换）' })}
                 </Text>
+                <HStack spacing={1} mb={2.5} flexWrap="wrap" role="tablist">
+                    {PATTERN_CATEGORY_FILTERS.map(cat => {
+                        const isSelected = patternCategory === cat.value;
+                        return (
+                            <Button
+                                key={cat.value}
+                                size="xs"
+                                h="22px"
+                                px={2}
+                                fontSize="2xs"
+                                borderRadius="full"
+                                variant={isSelected ? 'solid' : 'outline'}
+                                colorScheme={isSelected ? 'purple' : 'gray'}
+                                onClick={() => setPatternCategory(cat.value)}
+                                data-testid={`pattern-category-${cat.value}`}
+                                aria-pressed={isSelected}
+                            >
+                                {t(cat.labelKey, { defaultValue: cat.defaultLabel })}
+                            </Button>
+                        );
+                    })}
+                </HStack>
                 <SimpleGrid columns={2} spacing={2}>
-                    {PATTERN_PRESETS.map(preset => {
+                    {filteredPatterns.map(preset => {
                         const isActive = elem.patternPresetId === preset.id;
                         const label = t(preset.labelKey, { defaultValue: preset.defaultLabel });
                         return (

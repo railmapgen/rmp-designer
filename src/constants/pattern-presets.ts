@@ -13,11 +13,13 @@ export interface PatternColorSlot {
     targets: Array<{ childPath: number[]; attr: 'fill' | 'stroke' }>;
 }
 
+export type PatternPresetCategory = 'station' | 'interchange' | 'marker';
+
 export interface PatternPreset {
     id: string;
     labelKey: string;
     defaultLabel: string;
-    category: 'interchange' | 'marker';
+    category: PatternPresetCategory;
     specLabel: string;
     colorSlots: PatternColorSlot[];
     buildChildren: (colors: Record<string, AttrBinding>, components: Components[]) => SvgsElem[];
@@ -646,6 +648,852 @@ export const PATTERN_PRESETS: PatternPreset[] = [
                 {
                     d: lit('M -4.5 -3.6 L 1.2 -3.6 L 5 0 L 1.2 3.6 L -4.5 3.6 L -1.1 0 Z'),
                     fill: colors.primary ?? lit('#E4002B'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-paris-halo',
+        labelKey: 'presets.pattern.parisHalo',
+        defaultLabel: '巴黎白晕双环',
+        category: 'station',
+        specLabel: '白晕 · 环核',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.outerRing',
+                defaultLabel: '外环颜色',
+                defaultColor: '#0055A4',
+                targets: [{ childPath: [1], attr: 'stroke' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.innerCore',
+                defaultLabel: '内核颜色',
+                defaultColor: '#0055A4',
+                targets: [{ childPath: [2], attr: 'fill' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'circle',
+                'halo',
+                { cx: lit(0), cy: lit(0), r: lit(5.8), fill: lit('#FFFFFF'), stroke: lit('none') },
+                components
+            ),
+            makeChild(
+                'circle',
+                'ring',
+                {
+                    cx: lit(0),
+                    cy: lit(0),
+                    r: lit(4.3),
+                    fill: lit('#FFFFFF'),
+                    stroke: colors.primary ?? lit('#0055A4'),
+                    'stroke-width': lit(1.5),
+                },
+                components
+            ),
+            makeChild(
+                'circle',
+                'core',
+                {
+                    cx: lit(0),
+                    cy: lit(0),
+                    r: lit(1.6),
+                    fill: colors.secondary ?? lit('#0055A4'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-nordic-notch',
+        labelKey: 'presets.pattern.nordicNotch',
+        defaultLabel: '北欧镂空方盾',
+        category: 'station',
+        specLabel: '圆方 · 镂空核',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.primary',
+                defaultLabel: '盾牌主色',
+                defaultColor: '#0072B2',
+                targets: [{ childPath: [1], attr: 'fill' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.fill',
+                defaultLabel: '内孔填色',
+                defaultColor: '#FFFFFF',
+                targets: [{ childPath: [2], attr: 'fill' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'rect',
+                'halo',
+                {
+                    x: lit(-5.3),
+                    y: lit(-5.3),
+                    width: lit(10.6),
+                    height: lit(10.6),
+                    rx: lit(3.1),
+                    ry: lit(3.1),
+                    fill: lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'shield',
+                {
+                    x: lit(-4.5),
+                    y: lit(-4.5),
+                    width: lit(9),
+                    height: lit(9),
+                    rx: lit(2.5),
+                    ry: lit(2.5),
+                    fill: colors.primary ?? lit('#0072B2'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'circle',
+                'core',
+                {
+                    cx: lit(0),
+                    cy: lit(0),
+                    r: lit(2.1),
+                    fill: colors.secondary ?? lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-alpine-swiss',
+        labelKey: 'presets.pattern.alpineSwiss',
+        defaultLabel: '阿尔卑斯双端标',
+        category: 'station',
+        specLabel: '精密横框 · 双色端',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.band',
+                defaultLabel: '色标颜色',
+                defaultColor: '#D62828',
+                targets: [
+                    { childPath: [1], attr: 'fill' },
+                    { childPath: [2], attr: 'fill' },
+                ],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.frame',
+                defaultLabel: '框线颜色',
+                defaultColor: '#2D3748',
+                targets: [{ childPath: [0], attr: 'stroke' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'rect',
+                'body',
+                {
+                    x: lit(-6.5),
+                    y: lit(-3.75),
+                    width: lit(13),
+                    height: lit(7.5),
+                    rx: lit(1.6),
+                    ry: lit(1.6),
+                    fill: lit('#FFFFFF'),
+                    stroke: colors.secondary ?? lit('#2D3748'),
+                    'stroke-width': lit(1.1),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'leftCap',
+                {
+                    x: lit(-5.2),
+                    y: lit(-2.4),
+                    width: lit(2.2),
+                    height: lit(4.8),
+                    rx: lit(0.7),
+                    ry: lit(0.7),
+                    fill: colors.primary ?? lit('#D62828'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'rightCap',
+                {
+                    x: lit(3.0),
+                    y: lit(-2.4),
+                    width: lit(2.2),
+                    height: lit(4.8),
+                    rx: lit(0.7),
+                    ry: lit(0.7),
+                    fill: colors.primary ?? lit('#D62828'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-castilla-lozenge',
+        labelKey: 'presets.pattern.castillaLozenge',
+        defaultLabel: '卡斯蒂利亚菱徽',
+        category: 'station',
+        specLabel: '菱框 · 水平色带',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.frame',
+                defaultLabel: '框线颜色',
+                defaultColor: '#D90429',
+                targets: [{ childPath: [1], attr: 'stroke' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.band',
+                defaultLabel: '横带颜色',
+                defaultColor: '#1D3557',
+                targets: [{ childPath: [2], attr: 'fill' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'polygon',
+                'halo',
+                {
+                    points: lit('0,-6.6 8.3,0 0,6.6 -8.3,0'),
+                    fill: lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'polygon',
+                'diamond',
+                {
+                    points: lit('0,-5.3 6.8,0 0,5.3 -6.8,0'),
+                    fill: lit('#FFFFFF'),
+                    stroke: colors.primary ?? lit('#D90429'),
+                    'stroke-width': lit(1.5),
+                    'stroke-linejoin': lit('round'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'band',
+                {
+                    x: lit(-6.4),
+                    y: lit(-1.35),
+                    width: lit(12.8),
+                    height: lit(2.7),
+                    rx: lit(1.1),
+                    ry: lit(1.1),
+                    fill: colors.secondary ?? lit('#1D3557'),
+                    stroke: lit('#FFFFFF'),
+                    'stroke-width': lit(0.5),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-aztec-squircle',
+        labelKey: 'presets.pattern.aztecSquircle',
+        defaultLabel: '阿兹特克套框徽',
+        category: 'station',
+        specLabel: '超椭圆 · 双套框',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.primary',
+                defaultLabel: '徽标底色',
+                defaultColor: '#E85D04',
+                targets: [{ childPath: [1], attr: 'fill' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.frame',
+                defaultLabel: '内框线条',
+                defaultColor: '#FFFFFF',
+                targets: [{ childPath: [2], attr: 'stroke' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'rect',
+                'halo',
+                {
+                    x: lit(-6.1),
+                    y: lit(-6.1),
+                    width: lit(12.2),
+                    height: lit(12.2),
+                    rx: lit(3.7),
+                    ry: lit(3.7),
+                    fill: lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'base',
+                {
+                    x: lit(-5.4),
+                    y: lit(-5.4),
+                    width: lit(10.8),
+                    height: lit(10.8),
+                    rx: lit(3.2),
+                    ry: lit(3.2),
+                    fill: colors.primary ?? lit('#E85D04'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'innerFrame',
+                {
+                    x: lit(-4.0),
+                    y: lit(-4.0),
+                    width: lit(8.0),
+                    height: lit(8.0),
+                    rx: lit(2.1),
+                    ry: lit(2.1),
+                    fill: lit('none'),
+                    stroke: colors.secondary ?? lit('#FFFFFF'),
+                    'stroke-width': lit(0.85),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-vltava-wings',
+        labelKey: 'presets.pattern.vltavaWings',
+        defaultLabel: '布拉格双翼站标',
+        category: 'station',
+        specLabel: '椭圆 · 对称色翼',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.primary',
+                defaultLabel: '主颜色',
+                defaultColor: '#2A9D8F',
+                targets: [
+                    { childPath: [1], attr: 'fill' },
+                    { childPath: [3], attr: 'stroke' },
+                ],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.fill',
+                defaultLabel: '核心填色',
+                defaultColor: '#FFFFFF',
+                targets: [{ childPath: [3], attr: 'fill' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'rect',
+                'wingHalo',
+                {
+                    x: lit(-8.2),
+                    y: lit(-1.9),
+                    width: lit(16.4),
+                    height: lit(3.8),
+                    rx: lit(1.9),
+                    ry: lit(1.9),
+                    fill: lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'wings',
+                {
+                    x: lit(-7.5),
+                    y: lit(-1.15),
+                    width: lit(15),
+                    height: lit(2.3),
+                    rx: lit(1.15),
+                    ry: lit(1.15),
+                    fill: colors.primary ?? lit('#2A9D8F'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'coreHalo',
+                {
+                    x: lit(-5.4),
+                    y: lit(-4.1),
+                    width: lit(10.8),
+                    height: lit(8.2),
+                    rx: lit(4.1),
+                    ry: lit(4.1),
+                    fill: lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'core',
+                {
+                    x: lit(-4.5),
+                    y: lit(-3.2),
+                    width: lit(9),
+                    height: lit(6.4),
+                    rx: lit(3.2),
+                    ry: lit(3.2),
+                    fill: colors.secondary ?? lit('#FFFFFF'),
+                    stroke: colors.primary ?? lit('#2A9D8F'),
+                    'stroke-width': lit(1.35),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-seoul-split-ring',
+        labelKey: 'presets.pattern.seoulSplitRing',
+        defaultLabel: '汉江双弧换乘环',
+        category: 'interchange',
+        specLabel: '双色圆弧 · 留白心',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.line1',
+                defaultLabel: '线路色 1',
+                defaultColor: '#00A84D',
+                targets: [{ childPath: [1], attr: 'stroke' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.line2',
+                defaultLabel: '线路色 2',
+                defaultColor: '#0052A4',
+                targets: [{ childPath: [2], attr: 'stroke' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'circle',
+                'bg',
+                { cx: lit(0), cy: lit(0), r: lit(6.4), fill: lit('#FFFFFF'), stroke: lit('none') },
+                components
+            ),
+            makeChild(
+                'path',
+                'leftArc',
+                {
+                    d: lit('M -0.87 -4.92 A 5 5 0 0 0 -0.87 4.92'),
+                    fill: lit('none'),
+                    stroke: colors.primary ?? lit('#00A84D'),
+                    'stroke-width': lit(2),
+                    'stroke-linecap': lit('butt'),
+                },
+                components
+            ),
+            makeChild(
+                'path',
+                'rightArc',
+                {
+                    d: lit('M 0.87 -4.92 A 5 5 0 0 1 0.87 4.92'),
+                    fill: lit('none'),
+                    stroke: colors.secondary ?? lit('#0052A4'),
+                    'stroke-width': lit(2),
+                    'stroke-linecap': lit('butt'),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-iberia-split-pill',
+        labelKey: 'presets.pattern.iberiaSplitPill',
+        defaultLabel: '地中海双色胶囊',
+        category: 'interchange',
+        specLabel: '分色胶囊 · 白心点',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.line1',
+                defaultLabel: '线路色 1',
+                defaultColor: '#E63946',
+                targets: [{ childPath: [1], attr: 'fill' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.line2',
+                defaultLabel: '线路色 2',
+                defaultColor: '#1D3557',
+                targets: [{ childPath: [2], attr: 'fill' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'rect',
+                'halo',
+                {
+                    x: lit(-8.2),
+                    y: lit(-4.7),
+                    width: lit(16.4),
+                    height: lit(9.4),
+                    rx: lit(4.7),
+                    ry: lit(4.7),
+                    fill: lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'path',
+                'leftHalf',
+                {
+                    d: lit('M 0.7 -3.7 L -3.5 -3.7 A 3.7 3.7 0 0 0 -3.5 3.7 L -0.7 3.7 Z'),
+                    fill: colors.primary ?? lit('#E63946'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'path',
+                'rightHalf',
+                {
+                    d: lit('M 0.7 -3.7 L 3.5 -3.7 A 3.7 3.7 0 0 1 3.5 3.7 L -0.7 3.7 Z'),
+                    fill: colors.secondary ?? lit('#1D3557'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'path',
+                'seam',
+                {
+                    d: lit('M 0.75 -3.9 L -0.75 3.9'),
+                    fill: lit('none'),
+                    stroke: lit('#FFFFFF'),
+                    'stroke-width': lit(0.7),
+                },
+                components
+            ),
+            makeChild(
+                'circle',
+                'centerDot',
+                { cx: lit(0), cy: lit(0), r: lit(1.55), fill: lit('#FFFFFF'), stroke: lit('none') },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-hudson-transfer-bar',
+        labelKey: 'presets.pattern.hudsonTransferBar',
+        defaultLabel: '哈德逊双站连杆',
+        category: 'interchange',
+        specLabel: '胶囊连杆 · 双色点',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.leftStation',
+                defaultLabel: '左站颜色',
+                defaultColor: '#2850AD',
+                targets: [{ childPath: [2], attr: 'fill' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.rightStation',
+                defaultLabel: '右站颜色',
+                defaultColor: '#FF6319',
+                targets: [{ childPath: [3], attr: 'fill' }],
+            },
+            {
+                id: 'tertiary',
+                labelKey: 'presets.pattern.slots.frame',
+                defaultLabel: '框线颜色',
+                defaultColor: '#1A1A1A',
+                targets: [{ childPath: [1], attr: 'stroke' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'rect',
+                'halo',
+                {
+                    x: lit(-8.6),
+                    y: lit(-4.4),
+                    width: lit(17.2),
+                    height: lit(8.8),
+                    rx: lit(4.4),
+                    ry: lit(4.4),
+                    fill: lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'rect',
+                'capsule',
+                {
+                    x: lit(-7.8),
+                    y: lit(-3.6),
+                    width: lit(15.6),
+                    height: lit(7.2),
+                    rx: lit(3.6),
+                    ry: lit(3.6),
+                    fill: lit('#FFFFFF'),
+                    stroke: colors.tertiary ?? lit('#1A1A1A'),
+                    'stroke-width': lit(1.3),
+                },
+                components
+            ),
+            makeChild(
+                'circle',
+                'leftDot',
+                {
+                    cx: lit(-4.1),
+                    cy: lit(0),
+                    r: lit(2),
+                    fill: colors.primary ?? lit('#2850AD'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'circle',
+                'rightDot',
+                {
+                    cx: lit(4.1),
+                    cy: lit(0),
+                    r: lit(2),
+                    fill: colors.secondary ?? lit('#FF6319'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-capitol-bullseye',
+        labelKey: 'presets.pattern.capitolBullseye',
+        defaultLabel: '联邦靶心枢纽',
+        category: 'interchange',
+        specLabel: '三层同心靶心',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.outerRing',
+                defaultLabel: '外环颜色',
+                defaultColor: '#1D3557',
+                targets: [{ childPath: [1], attr: 'fill' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.innerCore',
+                defaultLabel: '内核颜色',
+                defaultColor: '#E63946',
+                targets: [{ childPath: [3], attr: 'fill' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'circle',
+                'halo',
+                { cx: lit(0), cy: lit(0), r: lit(6.7), fill: lit('#FFFFFF'), stroke: lit('none') },
+                components
+            ),
+            makeChild(
+                'circle',
+                'outerRing',
+                {
+                    cx: lit(0),
+                    cy: lit(0),
+                    r: lit(5.9),
+                    fill: colors.primary ?? lit('#1D3557'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'circle',
+                'midWhite',
+                { cx: lit(0), cy: lit(0), r: lit(4.1), fill: lit('#FFFFFF'), stroke: lit('none') },
+                components
+            ),
+            makeChild(
+                'circle',
+                'innerCore',
+                {
+                    cx: lit(0),
+                    cy: lit(0),
+                    r: lit(2.2),
+                    fill: colors.secondary ?? lit('#E63946'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-neva-trefoil',
+        labelKey: 'presets.pattern.nevaTrefoil',
+        defaultLabel: '涅瓦三线花簇',
+        category: 'interchange',
+        specLabel: '品字三环 · 枢纽',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.line1',
+                defaultLabel: '线路色 1',
+                defaultColor: '#D62828',
+                targets: [{ childPath: [3], attr: 'stroke' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.line2',
+                defaultLabel: '线路色 2',
+                defaultColor: '#0077B6',
+                targets: [{ childPath: [4], attr: 'stroke' }],
+            },
+            {
+                id: 'tertiary',
+                labelKey: 'presets.pattern.slots.line3',
+                defaultLabel: '线路色 3',
+                defaultColor: '#2A9D8F',
+                targets: [{ childPath: [5], attr: 'stroke' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'circle',
+                'halo1',
+                { cx: lit(0), cy: lit(-2.7), r: lit(3.5), fill: lit('#FFFFFF'), stroke: lit('none') },
+                components
+            ),
+            makeChild(
+                'circle',
+                'halo2',
+                { cx: lit(-2.8), cy: lit(2.1), r: lit(3.5), fill: lit('#FFFFFF'), stroke: lit('none') },
+                components
+            ),
+            makeChild(
+                'circle',
+                'halo3',
+                { cx: lit(2.8), cy: lit(2.1), r: lit(3.5), fill: lit('#FFFFFF'), stroke: lit('none') },
+                components
+            ),
+            makeChild(
+                'circle',
+                'ring1',
+                {
+                    cx: lit(0),
+                    cy: lit(-2.7),
+                    r: lit(2.2),
+                    fill: lit('#FFFFFF'),
+                    stroke: colors.primary ?? lit('#D62828'),
+                    'stroke-width': lit(1.3),
+                },
+                components
+            ),
+            makeChild(
+                'circle',
+                'ring2',
+                {
+                    cx: lit(-2.8),
+                    cy: lit(2.1),
+                    r: lit(2.2),
+                    fill: lit('#FFFFFF'),
+                    stroke: colors.secondary ?? lit('#0077B6'),
+                    'stroke-width': lit(1.3),
+                },
+                components
+            ),
+            makeChild(
+                'circle',
+                'ring3',
+                {
+                    cx: lit(2.8),
+                    cy: lit(2.1),
+                    r: lit(2.2),
+                    fill: lit('#FFFFFF'),
+                    stroke: colors.tertiary ?? lit('#2A9D8F'),
+                    'stroke-width': lit(1.3),
+                },
+                components
+            ),
+        ],
+    },
+    {
+        id: 'rmp-harbour-octagon',
+        labelKey: 'presets.pattern.harbourOctagon',
+        defaultLabel: '南十字八角徽',
+        category: 'marker',
+        specLabel: '八角框 · 菱形核',
+        colorSlots: [
+            {
+                id: 'primary',
+                labelKey: 'presets.pattern.slots.frame',
+                defaultLabel: '外框颜色',
+                defaultColor: '#008B8B',
+                targets: [{ childPath: [1], attr: 'stroke' }],
+            },
+            {
+                id: 'secondary',
+                labelKey: 'presets.pattern.slots.innerCore',
+                defaultLabel: '中心核色',
+                defaultColor: '#F4A261',
+                targets: [{ childPath: [2], attr: 'fill' }],
+            },
+        ],
+        buildChildren: (colors, components) => [
+            makeChild(
+                'polygon',
+                'halo',
+                {
+                    points: lit('-2.7,-6.5 2.7,-6.5 6.5,-2.7 6.5,2.7 2.7,6.5 -2.7,6.5 -6.5,2.7 -6.5,-2.7'),
+                    fill: lit('#FFFFFF'),
+                    stroke: lit('none'),
+                },
+                components
+            ),
+            makeChild(
+                'polygon',
+                'octagon',
+                {
+                    points: lit('-2.2,-5.3 2.2,-5.3 5.3,-2.2 5.3,2.2 2.2,5.3 -2.2,5.3 -5.3,2.2 -5.3,-2.2'),
+                    fill: lit('#FFFFFF'),
+                    stroke: colors.primary ?? lit('#008B8B'),
+                    'stroke-width': lit(1.4),
+                    'stroke-linejoin': lit('round'),
+                },
+                components
+            ),
+            makeChild(
+                'polygon',
+                'core',
+                {
+                    points: lit('0,-2.3 2.3,0 0,2.3 -2.3,0'),
+                    fill: colors.secondary ?? lit('#F4A261'),
                     stroke: lit('none'),
                 },
                 components
