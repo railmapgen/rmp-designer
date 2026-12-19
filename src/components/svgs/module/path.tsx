@@ -5,7 +5,7 @@ import type { Svgs } from '../../../constants/svgs';
 const defaultPathSvgAttrBindings = {
     d: createLiteralAttrBinding('M 0 5 L 20 5'),
     stroke: createLiteralAttrBinding('#D6ABC1'),
-    'stroke-width': createLiteralAttrBinding(5),
+    'stroke-width': createLiteralAttrBinding(2),
 } satisfies Svgs['defaultAttrBindings'];
 
 const pathIcon = (

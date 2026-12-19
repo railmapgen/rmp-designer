@@ -14,7 +14,7 @@ describe('svg module defaults', () => {
         const textAttrs = compileAttrRecord({}, svgs[SvgsType.Text].defaultAttrBindings, []);
 
         expect(pathAttrs.d).toEqual('1"M 0 5 L 20 5"');
-        expect(pathAttrs['stroke-width']).toEqual('1"5"');
+        expect(pathAttrs['stroke-width']).toEqual('1"2"');
         expect(pathAttrs.strokeWidth).toBeUndefined();
         expect(textAttrs['font-size']).toEqual('1"12"');
         expect(textAttrs['text-anchor']).toEqual('1"middle"');

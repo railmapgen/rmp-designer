@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { IconButton, Popover, PopoverBody, PopoverContent, PopoverTrigger } from '@chakra-ui/react';
+import { HStack, IconButton, Popover, PopoverBody, PopoverContent, PopoverTrigger, Text } from '@chakra-ui/react';
 import { MdZoomOut, MdZoomIn } from 'react-icons/md';
 import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
 import { useRootSelector, useRootDispatch } from '../../redux';
@@ -17,15 +17,17 @@ export const ZoomPopover = () => {
     const { svgViewBoxZoom } = useRootSelector(state => state.runtime);
     const dispatch = useRootDispatch();
 
+    const zoomPercent = Math.round((100 / Math.max(5, svgViewBoxZoom)) * 100);
+
     const fields: RmgFieldsField[] = [
         {
             type: 'slider',
             label: '',
             value: 400 - svgViewBoxZoom,
-            min: 10,
-            max: 390,
+            min: 5,
+            max: 395,
             step: 1,
-            onChange: value => dispatch(setSvgViewBoxZoom(400 - value)),
+            onChange: value => dispatch(setSvgViewBoxZoom(Math.max(5, 400 - value))),
             leftIcon: <MdZoomOut />,
             rightIcon: <MdZoomIn />,
             minW: 160,
@@ -43,9 +45,14 @@ export const ZoomPopover = () => {
                     onClick={() => setIsOpen(!isOpen)}
                 />
             </PopoverTrigger>
-            <PopoverContent>
+            <PopoverContent w="auto">
                 <PopoverBody>
-                    <RmgFields fields={fields} noLabel />
+                    <HStack spacing={2}>
+                        <RmgFields fields={fields} noLabel />
+                        <Text fontSize="xs" fontWeight="semibold" minW="42px" textAlign="right">
+                            {zoomPercent}%
+                        </Text>
+                    </HStack>
                 </PopoverBody>
             </PopoverContent>
         </Popover>

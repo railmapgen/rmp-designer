@@ -2,6 +2,7 @@ import { createLiteralAttrBinding } from '../../constants/attr-binding';
 import type { Components } from '../../constants/components';
 import type { Id, Param, SvgsElem } from '../../constants/constants';
 import { compileAttrBindingToLegacyAttr, evaluateSvgAttrs } from '../../util/attr-binding';
+import { getScreenToSvgScale } from '../../util/helper';
 import {
     insertPolygonPointAtNearestSegment,
     movePolygonPoint,
@@ -83,7 +84,7 @@ export class PolygonEditorController {
     }
 
     getHandleSize(): PolygonHandleSize {
-        const screenToSvgScale = this.svgViewBoxZoom / 100;
+        const screenToSvgScale = getScreenToSvgScale(this.svgViewBoxZoom);
         return {
             hitStrokeWidth: 16 * screenToSvgScale,
             guideStrokeWidth: 1.5 * screenToSvgScale,

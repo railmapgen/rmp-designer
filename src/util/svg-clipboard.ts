@@ -4,6 +4,7 @@ import type { AttrBinding } from '../constants/attr-binding';
 import { createLiteralAttrBinding } from '../constants/attr-binding';
 import { nanoid, roundToNearestN } from './helper';
 import { compileAttrBindingToLegacyAttr, legacyAttrToBinding } from './attr-binding';
+import { isUserGroup } from './group-ops';
 
 export const SVG_ELEMENT_CLIPBOARD_TYPE = 'rmp-designer/svg-element';
 export const SVG_ELEMENTS_CLIPBOARD_TYPE = 'rmp-designer/svg-elements';
@@ -138,7 +139,18 @@ const getElemPosition = (elem: SvgsElem, components: Components[]): SvgPastePosi
 };
 
 const getPasteAnchor = (elements: SvgsElem[], components: Components[]): SvgPastePosition | undefined => {
-    const positions = elements
+    const leafElems: SvgsElem[] = [];
+    const collect = (list: SvgsElem[]) => {
+        for (const elem of list) {
+            if (isUserGroup(elem) && elem.children) {
+                collect(elem.children);
+            } else {
+                leafElems.push(elem);
+            }
+        }
+    };
+    collect(elements);
+    const positions = leafElems
         .map(elem => getElemPosition(elem, components))
         .filter((position): position is SvgPastePosition => !!position);
 
@@ -177,6 +189,18 @@ const applyPastePosition = (
     position: SvgPastePosition | undefined,
     components: Components[]
 ): SvgsElem => {
+    if (isUserGroup(pasted)) {
+        const origChildren = original.children ?? [];
+        return {
+            ...pasted,
+            attrs: {},
+            attrBindings: {},
+            children: pasted.children?.map((child, idx) =>
+                applyPastePosition(child, origChildren[idx] ?? child, anchor, position, components)
+            ),
+        };
+    }
+
     if (!anchor || !position) return pasted;
 
     const originalPosition = getElemPosition(original, components);
