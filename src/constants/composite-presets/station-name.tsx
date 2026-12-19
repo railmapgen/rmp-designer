@@ -44,6 +44,7 @@ export const DEFAULT_EN_FONT_SIZE = 6.5;
 export const DEFAULT_ZH_FONT_CLASS = 'rmp-name__zh';
 export const DEFAULT_EN_FONT_CLASS = 'rmp-name__en';
 export const STATION_NAME_LINE_GAP = 1.5;
+export const STATION_NAME_LINE_HEIGHT_RATIO = 1.15;
 
 const MIN_FONT_SIZE = 2;
 const MAX_FONT_SIZE = 72;
@@ -129,8 +130,8 @@ const hasRequiredOptions = (component: Components, required: readonly string[]):
  * Ensures the 4 standard station-name variables exist in `components`:
  * - `nameOffsetX` (option: left | middle | right, default 'right')
  * - `nameOffsetY` (option: top | middle | bottom, default 'top')
- * - `TextCh` (text, default '车站')
- * - `TextEn` (text, default 'Station')
+ * - `TextCh` (textarea, default '车站')
+ * - `TextEn` (textarea, default 'Station')
  * Reuses matching existing variables so repeated placements don't duplicate parameters.
  */
 export const ensureStationNameVariables = (components: Components[]): EnsuredStationNameVariables => {
@@ -155,16 +156,14 @@ export const ensureStationNameVariables = (components: Components[]): EnsuredSta
     };
 
     const ensureTextVar = (baseLabel: string, defaultValue: string): Components => {
-        const reusable = nextComponents.find(
-            c => c.label === baseLabel && (c.type === 'text' || c.type === 'textarea')
-        );
+        const reusable = nextComponents.find(c => c.label === baseLabel && c.type === 'textarea');
         if (reusable) return reusable;
         const label = findUniqueLabel(baseLabel, nextComponents);
         const created: Components = {
             id: findUniqueId(`component_${label}`, nextComponents),
             label,
             name: label,
-            type: 'text',
+            type: 'textarea',
             defaultValue,
         };
         nextComponents.push(created);
@@ -366,6 +365,43 @@ const getRuntimeOffsetValues = (
     const curX = rx.value === 'left' || rx.value === 'middle' || rx.value === 'right' ? rx.value : 'right';
     const curY = ry.value === 'top' || ry.value === 'middle' || ry.value === 'bottom' ? ry.value : 'top';
     return { curX, curY };
+};
+
+export const getStationNameMultilineOffsets = (
+    elem: SvgsElem,
+    components: Components[]
+): { chDy: number; enDy: number } => {
+    const textCh = elem.children?.[0];
+    const textEn = elem.children?.[1];
+    if (!textCh || !textEn) return { chDy: 0, enDy: 0 };
+
+    const readText = (child: SvgsElem, fallback: string): string => {
+        const binding = child.attrBindings?._rmp_children_text;
+        if (!binding) return fallback;
+        const evaluated = evaluateAttrBinding(binding, { components });
+        return !evaluated.error && evaluated.value !== undefined && evaluated.value !== null
+            ? String(evaluated.value)
+            : fallback;
+    };
+
+    const chLines = Math.max(1, readText(textCh, '车站').split(/\r?\n/).length);
+    const enLines = Math.max(1, readText(textEn, 'Station').split(/\r?\n/).length);
+    if (chLines === 1 && enLines === 1) return { chDy: 0, enDy: 0 };
+
+    const state = readStationNameState(elem, components);
+    const { curY } = getRuntimeOffsetValues(state, components);
+    const zhLineHeight = round2(state.zhFontSize * STATION_NAME_LINE_HEIGHT_RATIO);
+    const enLineHeight = round2(state.enFontSize * STATION_NAME_LINE_HEIGHT_RATIO);
+    const extraCh = (chLines - 1) * zhLineHeight;
+    const extraEn = (enLines - 1) * enLineHeight;
+
+    if (curY === 'top') {
+        return { chDy: round2(-(extraCh + extraEn)), enDy: round2(-extraEn) };
+    }
+    if (curY === 'bottom') {
+        return { chDy: 0, enDy: round2(extraCh) };
+    }
+    return { chDy: round2(-(extraCh + extraEn) / 2), enDy: round2((extraCh - extraEn) / 2) };
 };
 
 export const getStationNameDragCapability = (elem: SvgsElem, components: Components[]): CompositeDragCapability => {
@@ -657,7 +693,15 @@ const StationNameInteractSummary: React.FC<CompositeInspectorProps> = ({ elem, c
                                     {varLabel}
                                 </Text>
                             </VStack>
-                            <Badge colorScheme="purple" fontSize="2xs" borderRadius="full" px={2}>
+                            <Badge
+                                colorScheme="purple"
+                                fontSize="2xs"
+                                borderRadius="md"
+                                px={2}
+                                whiteSpace="pre-line"
+                                textAlign="right"
+                                maxW="60%"
+                            >
                                 {liveVal}
                             </Badge>
                         </HStack>
