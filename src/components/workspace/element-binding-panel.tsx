@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { MdCalculate, MdLink, MdLinkOff } from 'react-icons/md';
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
 import type { Components } from '../../constants/components';
+import { getCompositePresetById, isLockedContainerElem } from '../../constants/composite-presets';
 import type { Id, SvgsElem } from '../../constants/constants';
 import {
     getPatternSlotBindings,
@@ -31,9 +32,9 @@ import {
 } from '../../constants/pattern-presets';
 import type { SvgPanelVariableOption } from '../../constants/svg-panel-options';
 import { useRootDispatch, useRootSelector } from '../../redux';
-import { setSvgs } from '../../redux/param/param-slice';
+import { setComponents, setSvgs } from '../../redux/param/param-slice';
 import { backupParam, removeGlobalAlert, setSelected } from '../../redux/runtime/runtime-slice';
-import { compileAttrBindingToLegacyAttr, evaluateAttrBinding } from '../../util/attr-binding';
+import { conditionalBindingToFormulaText, evaluateAttrBinding } from '../../util/attr-binding';
 import { getDefaultAttrBinding } from '../../util/svg-attr-metadata';
 import {
     createVariableOptions,
@@ -272,7 +273,7 @@ const bindingToEditorText = (binding: AttrBinding, components: Components[]): st
     if (binding.kind === 'literal') return stringifyValue(binding.value);
     if (binding.kind === 'variable') return `{${getBindingToken(binding, components)}}`;
     if (binding.kind === 'formula' || binding.kind === 'legacy') return binding.expression;
-    return compileAttrBindingToLegacyAttr(binding, components).replace(/^3/, '');
+    return conditionalBindingToFormulaText(binding, components);
 };
 
 const SIMPLE_CALC_OPS = [
@@ -657,7 +658,7 @@ export const ElementBindingPanel = (props: {
         const walk = (nodes: SvgsElem[], depth: number) => {
             for (const node of nodes) {
                 list.push({ elem: node, depth });
-                if (!node.isPattern && node.children && node.children.length > 0) {
+                if (!isLockedContainerElem(node) && node.children && node.children.length > 0) {
                     walk(node.children, depth + 1);
                 }
             }
@@ -707,7 +708,9 @@ export const ElementBindingPanel = (props: {
 
     if (!located) return null;
     const { elem, path } = located;
+    const compositePreset = getCompositePresetById(elem.compositePresetId);
     const typeName = getFriendlyElemTypeName(elem, t);
+    const accentScheme = elem.isPattern ? 'purple' : compositePreset?.badgeColorScheme ?? 'blue';
     const boundCount = countBoundAttrsOnElem(elem, components);
     const allAttrs = getGroupedAttrsForElem(elem);
     const patternSlots: Array<{ slot: PatternColorSlot; binding: AttrBinding }> =
@@ -805,7 +808,7 @@ export const ElementBindingPanel = (props: {
                         w="28px"
                         h="28px"
                         borderRadius="md"
-                        bg={elem.isPattern ? 'purple.500' : 'blue.500'}
+                        bg={`${accentScheme}.500`}
                         color="white"
                         align="center"
                         justify="center"
@@ -837,115 +840,142 @@ export const ElementBindingPanel = (props: {
 
             {/* Scrollable Body: Interactive Visual Anatomy Diagram + Edit-style Grouped Sections */}
             <Box flex="1" overflowY="auto" p={3}>
-                {/* Interactive Visual Blueprint — click any part of the shape to jump to its binding! */}
-                <ShapeAnatomyDiagram
-                    elem={elem}
-                    components={components}
-                    boundKeys={boundKeys}
-                    activeAttrKey={focusedAttrKey}
-                    hoveredAttrKey={hoveredAttrKey}
-                    onSelectAttr={key => setFocusedAttrKey(key)}
-                    onHoverAttr={key => onHoverAttr?.(key)}
-                />
+                {compositePreset?.InteractComponent ? (
+                    <compositePreset.InteractComponent
+                        elem={elem}
+                        components={components}
+                        onReplaceElem={nextElem => commitElem(() => nextElem)}
+                        onUpdateComponents={nextComponents => {
+                            dispatch(backupParam(param));
+                            dispatch(setComponents(nextComponents));
+                        }}
+                    />
+                ) : (
+                    <>
+                        {/* Interactive Visual Blueprint — click any part of the shape to jump to its binding! */}
+                        <ShapeAnatomyDiagram
+                            elem={elem}
+                            components={components}
+                            boundKeys={boundKeys}
+                            activeAttrKey={focusedAttrKey}
+                            hoveredAttrKey={hoveredAttrKey}
+                            onSelectAttr={key => setFocusedAttrKey(key)}
+                            onHoverAttr={key => onHoverAttr?.(key)}
+                        />
 
-                <VStack align="stretch" spacing={3}>
-                    {/* Pattern Color Slots Section */}
-                    {patternSlots.length > 0 && (
-                        <Box p={2.5} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={sectionBg}>
-                            <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                                {t('inspector.sections.patternColors', { defaultValue: '图案配色' })}
-                            </Text>
-                            <VStack align="stretch" spacing={2}>
-                                {patternSlots.map(({ slot, binding }) => {
-                                    const key = `pattern-slot-${slot.id}`;
-                                    return (
-                                        <BindingAttrCard
-                                            key={key}
-                                            elemType="path"
-                                            attrKey={key}
-                                            label={t(slot.labelKey, { defaultValue: slot.defaultLabel })}
-                                            kind="color"
-                                            binding={binding}
-                                            components={components}
-                                            variableOptions={variableOptions}
-                                            isFocused={focusedAttrKey === key}
-                                            isHighlighted={hoveredAttrKey === key || focusedAttrKey === key}
-                                            onHoverChange={h => onHoverAttr?.(h ? key : undefined)}
-                                            onChange={nextBinding =>
-                                                commitElem(prev =>
-                                                    updatePatternSlotBinding(prev, slot.id, nextBinding, components)
-                                                )
-                                            }
-                                        />
-                                    );
-                                })}
-                            </VStack>
-                        </Box>
-                    )}
+                        <VStack align="stretch" spacing={3}>
+                            {/* Pattern Color Slots Section */}
+                            {patternSlots.length > 0 && (
+                                <Box
+                                    p={2.5}
+                                    borderWidth="1px"
+                                    borderColor={borderColor}
+                                    borderRadius="md"
+                                    bg={sectionBg}
+                                >
+                                    <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
+                                        {t('inspector.sections.patternColors', { defaultValue: '图案配色' })}
+                                    </Text>
+                                    <VStack align="stretch" spacing={2}>
+                                        {patternSlots.map(({ slot, binding }) => {
+                                            const key = `pattern-slot-${slot.id}`;
+                                            return (
+                                                <BindingAttrCard
+                                                    key={key}
+                                                    elemType="path"
+                                                    attrKey={key}
+                                                    label={t(slot.labelKey, { defaultValue: slot.defaultLabel })}
+                                                    kind="color"
+                                                    binding={binding}
+                                                    components={components}
+                                                    variableOptions={variableOptions}
+                                                    isFocused={focusedAttrKey === key}
+                                                    isHighlighted={hoveredAttrKey === key || focusedAttrKey === key}
+                                                    onHoverChange={h => onHoverAttr?.(h ? key : undefined)}
+                                                    onChange={nextBinding =>
+                                                        commitElem(prev =>
+                                                            updatePatternSlotBinding(
+                                                                prev,
+                                                                slot.id,
+                                                                nextBinding,
+                                                                components
+                                                            )
+                                                        )
+                                                    }
+                                                />
+                                            );
+                                        })}
+                                    </VStack>
+                                </Box>
+                            )}
 
-                    {/* Grouped Sections Matching Edit Page Inspector */}
-                    {sections.map(section => (
-                        <Box
-                            key={section.id}
-                            p={2.5}
-                            borderWidth="1px"
-                            borderColor={borderColor}
-                            borderRadius="md"
-                            bg={sectionBg}
-                        >
-                            <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                                {section.title}
-                            </Text>
-                            <VStack align="stretch" spacing={2}>
-                                {section.items.map(attr => (
-                                    <BindingAttrCard
-                                        key={attr.key}
-                                        elemType={elem.type}
-                                        attrKey={attr.key}
-                                        label={t(attr.labelKey, { defaultValue: attr.defaultLabel })}
-                                        kind={attr.kind}
-                                        step={attr.step}
-                                        binding={getBindingForAttr(attr.key, elem, components)}
-                                        components={components}
-                                        variableOptions={variableOptions}
-                                        isFocused={focusedAttrKey === attr.key}
-                                        isHighlighted={hoveredAttrKey === attr.key || focusedAttrKey === attr.key}
-                                        onHoverChange={h => onHoverAttr?.(h ? attr.key : undefined)}
-                                        onChange={nextBinding => handleChangeAttr(attr.key, nextBinding)}
-                                    />
-                                ))}
-                            </VStack>
-                        </Box>
-                    ))}
+                            {/* Grouped Sections Matching Edit Page Inspector */}
+                            {sections.map(section => (
+                                <Box
+                                    key={section.id}
+                                    p={2.5}
+                                    borderWidth="1px"
+                                    borderColor={borderColor}
+                                    borderRadius="md"
+                                    bg={sectionBg}
+                                >
+                                    <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
+                                        {section.title}
+                                    </Text>
+                                    <VStack align="stretch" spacing={2}>
+                                        {section.items.map(attr => (
+                                            <BindingAttrCard
+                                                key={attr.key}
+                                                elemType={elem.type}
+                                                attrKey={attr.key}
+                                                label={t(attr.labelKey, { defaultValue: attr.defaultLabel })}
+                                                kind={attr.kind}
+                                                step={attr.step}
+                                                binding={getBindingForAttr(attr.key, elem, components)}
+                                                components={components}
+                                                variableOptions={variableOptions}
+                                                isFocused={focusedAttrKey === attr.key}
+                                                isHighlighted={
+                                                    hoveredAttrKey === attr.key || focusedAttrKey === attr.key
+                                                }
+                                                onHoverChange={h => onHoverAttr?.(h ? attr.key : undefined)}
+                                                onChange={nextBinding => handleChangeAttr(attr.key, nextBinding)}
+                                            />
+                                        ))}
+                                    </VStack>
+                                </Box>
+                            ))}
 
-                    {!elem.isPattern && (
-                        <>
-                            <Divider />
-                            <Accordion allowToggle>
-                                <AccordionItem borderWidth="1px" borderColor={borderColor} borderRadius="md">
-                                    <AccordionButton py={2} px={2.5}>
-                                        <Text flex="1" textAlign="left" fontSize="xs" color={mutedColor}>
-                                            {t('interactWorkspace.moreBindableAttrs', {
-                                                defaultValue: `更多 ${typeName} 高级属性`,
-                                            })}
-                                        </Text>
-                                        <AccordionIcon />
-                                    </AccordionButton>
-                                    <AccordionPanel px={2} pb={2}>
-                                        <VisualAttrPanel
-                                            elem={elem}
-                                            components={components}
-                                            variableOptions={variableOptions}
-                                            onChange={handleChangeAttr}
-                                            onRemove={handleRemoveAttr}
-                                            onAdd={handleAddAttr}
-                                        />
-                                    </AccordionPanel>
-                                </AccordionItem>
-                            </Accordion>
-                        </>
-                    )}
-                </VStack>
+                            {!elem.isPattern && (
+                                <>
+                                    <Divider />
+                                    <Accordion allowToggle>
+                                        <AccordionItem borderWidth="1px" borderColor={borderColor} borderRadius="md">
+                                            <AccordionButton py={2} px={2.5}>
+                                                <Text flex="1" textAlign="left" fontSize="xs" color={mutedColor}>
+                                                    {t('interactWorkspace.moreBindableAttrs', {
+                                                        defaultValue: `更多 ${typeName} 高级属性`,
+                                                    })}
+                                                </Text>
+                                                <AccordionIcon />
+                                            </AccordionButton>
+                                            <AccordionPanel px={2} pb={2}>
+                                                <VisualAttrPanel
+                                                    elem={elem}
+                                                    components={components}
+                                                    variableOptions={variableOptions}
+                                                    onChange={handleChangeAttr}
+                                                    onRemove={handleRemoveAttr}
+                                                    onAdd={handleAddAttr}
+                                                />
+                                            </AccordionPanel>
+                                        </AccordionItem>
+                                    </Accordion>
+                                </>
+                            )}
+                        </VStack>
+                    </>
+                )}
             </Box>
         </Flex>
     );

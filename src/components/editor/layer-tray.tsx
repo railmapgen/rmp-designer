@@ -34,6 +34,7 @@ import {
     MdTimeline,
 } from 'react-icons/md';
 import type { Components } from '../../constants/components';
+import { getCompositePresetById, isLockedContainerElem } from '../../constants/composite-presets';
 import type { Id, SvgsElem } from '../../constants/constants';
 import { getPatternSlotBindings } from '../../constants/pattern-presets';
 import { useRootDispatch, useRootSelector } from '../../redux';
@@ -57,6 +58,10 @@ import { useWindowSize } from '../../util/hook';
 
 export const getFriendlyElemTypeName = (elem: SvgsElem, t: (key: string, opts?: any) => string): string => {
     if (elem.isPattern) return t('elemTypes.pattern', { defaultValue: '图案' });
+    const compositePreset = getCompositePresetById(elem.compositePresetId);
+    if (compositePreset) {
+        return t(compositePreset.labelKey, { defaultValue: compositePreset.defaultLabel });
+    }
     if (
         elem.type === 'path' &&
         (SMOOTH_PATH_DATA_ATTR in elem.attrs || SMOOTH_PATH_DATA_ATTR in (elem.attrBindings ?? {}))
@@ -84,6 +89,21 @@ export const getFriendlyElemTypeName = (elem: SvgsElem, t: (key: string, opts?: 
 export const ElemTypeIcon = (props: { elem: SvgsElem }) => {
     const { elem } = props;
     if (elem.isPattern) return <MdLock size={14} />;
+    const compositePreset = getCompositePresetById(elem.compositePresetId);
+    if (compositePreset) {
+        return (
+            <Box
+                w="16px"
+                h="16px"
+                display="inline-flex"
+                alignItems="center"
+                justifyContent="center"
+                sx={{ '& > svg': { width: '16px', height: '16px' } }}
+            >
+                {compositePreset.icon}
+            </Box>
+        );
+    }
     if (
         elem.type === 'path' &&
         (SMOOTH_PATH_DATA_ATTR in elem.attrs || SMOOTH_PATH_DATA_ATTR in (elem.attrBindings ?? {}))
@@ -124,6 +144,18 @@ export const countBoundAttrsOnElem = (elem: SvgsElem, components: Components[]):
         for (const s of slots) {
             if (s.binding.kind !== 'literal') count += 1;
         }
+    } else if (elem.compositePresetId && elem.children) {
+        const walkChildren = (children: SvgsElem[]) => {
+            for (const child of children) {
+                if (child.attrBindings) {
+                    for (const binding of Object.values(child.attrBindings)) {
+                        if (binding.kind !== 'literal') count += 1;
+                    }
+                }
+                if (child.children) walkChildren(child.children);
+            }
+        };
+        walkChildren(elem.children);
     }
     return count;
 };
@@ -243,10 +275,13 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
             const currentPath = [...parentPath, origIndex];
             const isSelected = selected.has(elem.id);
             const isHovered = hoveredId === elem.id;
-            const hasExpandableChildren = !elem.isPattern && Boolean(elem.children && elem.children.length > 0);
+            const compositePreset = getCompositePresetById(elem.compositePresetId);
+            const hasExpandableChildren =
+                !isLockedContainerElem(elem) && Boolean(elem.children && elem.children.length > 0);
             const isExpanded = expandedGroups.has(elem.id);
             const typeName = getFriendlyElemTypeName(elem, t);
             const boundNum = isInteractMode ? countBoundAttrsOnElem(elem, param.components) : 0;
+            const badgeScheme = elem.isPattern ? 'purple' : compositePreset?.badgeColorScheme ?? 'gray';
 
             return (
                 <React.Fragment key={elem.id}>
@@ -281,7 +316,15 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
                         )}
 
                         <Box
-                            color={elem.isPattern ? 'purple.500' : isSelected ? 'blue.500' : mutedColor}
+                            color={
+                                elem.isPattern
+                                    ? 'purple.500'
+                                    : compositePreset?.badgeColorScheme
+                                      ? `${compositePreset.badgeColorScheme}.500`
+                                      : isSelected
+                                        ? 'blue.500'
+                                        : mutedColor
+                            }
                             flexShrink={0}
                         >
                             <ElemTypeIcon elem={elem} />
@@ -307,12 +350,7 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
                             </Badge>
                         )}
 
-                        <Badge
-                            fontSize="2xs"
-                            colorScheme={elem.isPattern ? 'purple' : 'gray'}
-                            variant="subtle"
-                            flexShrink={0}
-                        >
+                        <Badge fontSize="2xs" colorScheme={badgeScheme} variant="subtle" flexShrink={0}>
                             {typeName}
                         </Badge>
 

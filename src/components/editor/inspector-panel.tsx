@@ -38,11 +38,12 @@ import {
     MdUploadFile,
 } from 'react-icons/md';
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
+import { getCompositePresetById } from '../../constants/composite-presets';
 import type { Id, SvgsElem } from '../../constants/constants';
 import { applyPatternPresetToElem, getPatternSlotBindings } from '../../constants/pattern-presets';
 import { applyStylePresetToElem, type SvgStylePreset } from '../../constants/svg-style-presets';
 import { useRootDispatch, useRootSelector } from '../../redux';
-import { setLabel, setSvgs, setType } from '../../redux/param/param-slice';
+import { setComponents, setLabel, setSvgs, setType } from '../../redux/param/param-slice';
 import {
     backupParam,
     clearGlobalAlerts,
@@ -877,7 +878,9 @@ export const InspectorPanel = (props: {
                 (() => {
                     const { elem, path } = locatedSingle;
                     const parentGroup = findParentGroup(param.svgs, elem.id);
+                    const compositePreset = getCompositePresetById(elem.compositePresetId);
                     const typeName = getFriendlyElemTypeName(elem, t);
+                    const accentScheme = elem.isPattern ? 'purple' : compositePreset?.badgeColorScheme ?? 'blue';
                     const isSmoothPath =
                         elem.type === 'path' &&
                         (SMOOTH_PATH_DATA_ATTR in elem.attrs || SMOOTH_PATH_DATA_ATTR in (elem.attrBindings ?? {}));
@@ -886,6 +889,11 @@ export const InspectorPanel = (props: {
                         dispatch(backupParam(param));
                         dispatch(setSvgs(updateSvgAtPath(param.svgs, path, updater)));
                         dispatch(removeGlobalAlert(elem.id));
+                    };
+
+                    const handleUpdateComponents = (nextComponents: typeof param.components) => {
+                        dispatch(backupParam(param));
+                        dispatch(setComponents(nextComponents));
                     };
 
                     const handleChangeAttr = (attrKey: string, nextBinding: AttrBinding) => {
@@ -947,7 +955,7 @@ export const InspectorPanel = (props: {
                                     w="28px"
                                     h="28px"
                                     borderRadius="md"
-                                    bg={elem.isPattern ? 'purple.500' : 'blue.500'}
+                                    bg={`${accentScheme}.500`}
                                     color="white"
                                     align="center"
                                     justify="center"
@@ -962,7 +970,7 @@ export const InspectorPanel = (props: {
                                     onChange={e => commitElem(prev => ({ ...prev, label: e.target.value }))}
                                     placeholder={typeName}
                                 />
-                                <Badge colorScheme={elem.isPattern ? 'purple' : 'blue'} flexShrink={0}>
+                                <Badge colorScheme={accentScheme} flexShrink={0}>
                                     {typeName}
                                 </Badge>
                                 <Tooltip label={t('layerTray.delete', { defaultValue: '删除' })}>
@@ -977,106 +985,124 @@ export const InspectorPanel = (props: {
                                 </Tooltip>
                             </HStack>
 
-                            {elem.isPattern && (
-                                <Alert status="info" variant="subtle" borderRadius="md" py={2} px={3}>
-                                    <AlertIcon as={MdLock} color="purple.500" />
-                                    <AlertDescription fontSize="xs">
-                                        {t('inspector.patternNotice', {
-                                            defaultValue:
-                                                '锁定图案节点：内部图形保持完整不可拆解，可直接换图案、改配色、整体缩放或旋转。',
-                                        })}
-                                    </AlertDescription>
-                                </Alert>
-                            )}
-
-                            {!elem.isPattern && (elem.type === 'polygon' || isSmoothPath) && (
-                                <Alert status="info" variant="subtle" borderRadius="md" py={2} px={3}>
-                                    <AlertIcon />
-                                    <AlertDescription fontSize="xs">
-                                        {t(
-                                            elem.type === 'polygon'
-                                                ? 'panel.svgs.polygonEditHint'
-                                                : 'panel.svgs.smoothPathEditHint'
-                                        )}
-                                    </AlertDescription>
-                                </Alert>
-                            )}
-
-                            <Divider />
-
-                            {/* Interactive Visual Shape Anatomy Diagram — click any part to jump straight to its controls */}
-                            {(() => {
-                                const boundKeys = new Set<string>();
-                                [
-                                    'x',
-                                    'y',
-                                    'width',
-                                    'height',
-                                    'r',
-                                    'rx',
-                                    'ry',
-                                    'fill',
-                                    'stroke',
-                                    'stroke-width',
-                                    'opacity',
-                                    '_rmp_children_text',
-                                    'font-size',
-                                ].forEach(k => {
-                                    if (getBindingForAttr(k, elem, components).kind !== 'literal') boundKeys.add(k);
-                                });
-                                if (elem.isPattern && elem.patternPresetId) {
-                                    getPatternSlotBindings(elem, components).forEach(s => {
-                                        if (s.binding.kind !== 'literal') boundKeys.add(`pattern-slot-${s.slot.id}`);
-                                    });
-                                }
-                                return (
-                                    <ShapeAnatomyDiagram
+                            {compositePreset ? (
+                                <>
+                                    <Divider />
+                                    <compositePreset.InspectorComponent
                                         elem={elem}
                                         components={components}
-                                        boundKeys={boundKeys}
-                                        activeAttrKey={focusedAttrKey}
-                                        hoveredAttrKey={hoveredAttrKey}
-                                        hintText={t('inspector.anatomyHint', {
-                                            defaultValue: '点击图上部位快速定位参数与变量',
-                                        })}
-                                        onSelectAttr={key => setFocusedAttrKey(key)}
-                                        onHoverAttr={key => onHoverAttr?.(key)}
+                                        onReplaceElem={nextElem => commitElem(() => nextElem)}
+                                        onUpdateComponents={handleUpdateComponents}
                                     />
-                                );
-                            })()}
+                                </>
+                            ) : (
+                                <>
+                                    {elem.isPattern && (
+                                        <Alert status="info" variant="subtle" borderRadius="md" py={2} px={3}>
+                                            <AlertIcon as={MdLock} color="purple.500" />
+                                            <AlertDescription fontSize="xs">
+                                                {t('inspector.patternNotice', {
+                                                    defaultValue:
+                                                        '锁定图案节点：内部图形保持完整不可拆解，可直接换图案、改配色、整体缩放或旋转。',
+                                                })}
+                                            </AlertDescription>
+                                        </Alert>
+                                    )}
 
-                            {/* Visual Style & Pattern Preset Picker */}
-                            <StylePresetPicker
-                                elem={elem}
-                                components={components}
-                                onApplyStylePreset={handleApplyStylePreset}
-                                onApplyPatternPreset={handleApplyPatternPreset}
-                            />
+                                    {!elem.isPattern && (elem.type === 'polygon' || isSmoothPath) && (
+                                        <Alert status="info" variant="subtle" borderRadius="md" py={2} px={3}>
+                                            <AlertIcon />
+                                            <AlertDescription fontSize="xs">
+                                                {t(
+                                                    elem.type === 'polygon'
+                                                        ? 'panel.svgs.polygonEditHint'
+                                                        : 'panel.svgs.smoothPathEditHint'
+                                                )}
+                                            </AlertDescription>
+                                        </Alert>
+                                    )}
 
-                            {elem.isPattern && (
-                                <Button
-                                    size="xs"
-                                    leftIcon={<MdUploadFile />}
-                                    variant="outline"
-                                    colorScheme="purple"
-                                    onClick={onOpenSvgImport}
-                                >
-                                    {t('inspector.uploadCustomPattern', { defaultValue: '上传自定义 SVG 作为图案' })}
-                                </Button>
+                                    <Divider />
+
+                                    {/* Interactive Visual Shape Anatomy Diagram — click any part to jump straight to its controls */}
+                                    {(() => {
+                                        const boundKeys = new Set<string>();
+                                        [
+                                            'x',
+                                            'y',
+                                            'width',
+                                            'height',
+                                            'r',
+                                            'rx',
+                                            'ry',
+                                            'fill',
+                                            'stroke',
+                                            'stroke-width',
+                                            'opacity',
+                                            '_rmp_children_text',
+                                            'font-size',
+                                        ].forEach(k => {
+                                            if (getBindingForAttr(k, elem, components).kind !== 'literal')
+                                                boundKeys.add(k);
+                                        });
+                                        if (elem.isPattern && elem.patternPresetId) {
+                                            getPatternSlotBindings(elem, components).forEach(s => {
+                                                if (s.binding.kind !== 'literal')
+                                                    boundKeys.add(`pattern-slot-${s.slot.id}`);
+                                            });
+                                        }
+                                        return (
+                                            <ShapeAnatomyDiagram
+                                                elem={elem}
+                                                components={components}
+                                                boundKeys={boundKeys}
+                                                activeAttrKey={focusedAttrKey}
+                                                hoveredAttrKey={hoveredAttrKey}
+                                                hintText={t('inspector.anatomyHint', {
+                                                    defaultValue: '点击图上部位快速定位参数与变量',
+                                                })}
+                                                onSelectAttr={key => setFocusedAttrKey(key)}
+                                                onHoverAttr={key => onHoverAttr?.(key)}
+                                            />
+                                        );
+                                    })()}
+
+                                    {/* Visual Style & Pattern Preset Picker */}
+                                    <StylePresetPicker
+                                        elem={elem}
+                                        components={components}
+                                        onApplyStylePreset={handleApplyStylePreset}
+                                        onApplyPatternPreset={handleApplyPatternPreset}
+                                    />
+
+                                    {elem.isPattern && (
+                                        <Button
+                                            size="xs"
+                                            leftIcon={<MdUploadFile />}
+                                            variant="outline"
+                                            colorScheme="purple"
+                                            onClick={onOpenSvgImport}
+                                        >
+                                            {t('inspector.uploadCustomPattern', {
+                                                defaultValue: '上传自定义 SVG 作为图案',
+                                            })}
+                                        </Button>
+                                    )}
+
+                                    {/* Visual parameter controls */}
+                                    <ModernAttrInspector
+                                        elem={elem}
+                                        components={components}
+                                        variableOptions={variableOptions}
+                                        focusedAttrKey={focusedAttrKey}
+                                        hoveredAttrKey={hoveredAttrKey}
+                                        onChangeAttr={handleChangeAttr}
+                                        onRemoveAttr={handleRemoveAttr}
+                                        onAddAttr={handleAddAttr}
+                                        onReplaceElem={nextElem => commitElem(() => nextElem)}
+                                    />
+                                </>
                             )}
-
-                            {/* Visual parameter controls */}
-                            <ModernAttrInspector
-                                elem={elem}
-                                components={components}
-                                variableOptions={variableOptions}
-                                focusedAttrKey={focusedAttrKey}
-                                hoveredAttrKey={hoveredAttrKey}
-                                onChangeAttr={handleChangeAttr}
-                                onRemoveAttr={handleRemoveAttr}
-                                onAddAttr={handleAddAttr}
-                                onReplaceElem={nextElem => commitElem(() => nextElem)}
-                            />
                         </VStack>
                     );
                 })()}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { getCompositePresetById } from '../../constants/composite-presets';
 import type { SnapBox } from '../../util/smart-snap';
 import type {
     ManipulatorHandleKind,
@@ -181,7 +182,9 @@ export const ShapeManipulatorOverlay = React.memo(function ShapeManipulatorOverl
             {target &&
                 (() => {
                     const { elem, box, attrs, locks, strokeWidth: elemStrokeWidth, rotation } = target;
-                    const showRotate = !elem.isPattern || !locks.transform;
+                    const compositePreset = getCompositePresetById(elem.compositePresetId);
+                    const allowTransform = compositePreset ? Boolean(compositePreset.allowTransformHandles) : true;
+                    const showRotate = allowTransform && (!elem.isPattern || !locks.transform);
                     const rotY = box.top - rotateStemLength;
                     const strokeHandleY = box.bottom + Math.max(handleRadius * 2.2, elemStrokeWidth * 2);
 
@@ -194,10 +197,11 @@ export const ShapeManipulatorOverlay = React.memo(function ShapeManipulatorOverl
                                 width={Math.max(0.5, box.width)}
                                 height={Math.max(0.5, box.height)}
                                 fill="none"
-                                stroke={elem.isPattern ? PURPLE : BLUE}
+                                stroke={elem.isPattern ? PURPLE : compositePreset ? TEAL : BLUE}
                                 strokeWidth={guideStrokeWidth}
                                 strokeDasharray={dashArray}
                                 pointerEvents="none"
+                                data-testid="selection-bounding-box"
                             />
 
                             {/* Rotation stem + knob */}
@@ -474,7 +478,7 @@ export const ShapeManipulatorOverlay = React.memo(function ShapeManipulatorOverl
                             )}
 
                             {/* PATTERN / GROUP PROPORTIONAL SCALE HANDLES */}
-                            {(elem.isPattern || elem.type === 'g') && (
+                            {(elem.isPattern || elem.type === 'g') && allowTransform && (
                                 <g>
                                     {(
                                         [

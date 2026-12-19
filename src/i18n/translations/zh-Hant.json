@@ -53,6 +53,7 @@
             "polygon": "多邊形",
             "path": "線條",
             "text": "文字",
+            "stationName": "站名組合",
             "pattern": "圖案",
             "group": "組合",
             "any": "自訂",
@@ -707,5 +708,21 @@
     "contextMenu": {
         "group": "組合",
         "ungroup": "取消組合"
+    },
+    "compositePresets": {
+        "stationName": {
+            "zhSection": "中文站名 (TextCh)",
+            "zhFontSize": "中文字號",
+            "zhFontFamily": "中文字體",
+            "enSection": "英文站名 (TextEn)",
+            "enFontSize": "英文字號",
+            "enFontFamily": "英文字體",
+            "dragHint": "在畫布上拖曳站名可調整位置，左右與上下位置均關於原點 (0, 0) 對稱；可在「互動」頁切換 9 個位置與中英站名文字。",
+            "interactHint": "站名組合已自動綁定以下 4 個變數，請在左側變數列表修改即時值以測試全部 9 個位置與中英站名。",
+            "varOffsetX": "水平位置",
+            "varOffsetY": "垂直位置",
+            "varTextCh": "中文站名",
+            "varTextEn": "英文站名"
+        }
     }
 }

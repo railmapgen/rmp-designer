@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { createLiteralAttrBinding } from '../constants/attr-binding';
+import { stationNameCompositePreset } from '../constants/composite-presets';
 import { defaultParam, type SvgsElem } from '../constants/constants';
 import { setParam } from '../redux/param/param-slice';
 import { DEFAULT_SVG_VIEWBOX_ZOOM, setActivePage, setSelected } from '../redux/runtime/runtime-slice';
@@ -220,5 +221,69 @@ describe('DesignerRoot three-page workspace switching & responsive adaptation', 
 
         await userEvent.click(screen.getByTestId('preview-line-toggle-diag135'));
         expect(screen.getByTestId('preview-line-diag135')).toHaveAttribute('stroke-width', '5');
+    });
+
+    it('renders restricted typography-only inspector and interact summary for station-name composite preset', async () => {
+        Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1280 });
+        const store = createTestStore();
+        const created = stationNameCompositePreset.create(0, 0, []);
+        store.dispatch(setParam({ ...defaultParam, components: created.nextComponents, svgs: [created.elem] }));
+        store.dispatch(setSelected(new Set([created.elem.id])));
+
+        const { rerender } = render(
+            <ChakraProvider>
+                <MemoryRouter>
+                    <DesignerRoot />
+                </MemoryRouter>
+            </ChakraProvider>,
+            { store }
+        );
+
+        // Edit workspace shows ONLY the restricted station-name inspector (no generic anatomy diagram or style presets)
+        expect(screen.getByTestId('station-name-inspector')).toBeInTheDocument();
+        expect(screen.queryByTestId('shape-anatomy-diagram')).not.toBeInTheDocument();
+        expect(screen.getByTestId('station-name-zh-font-size-slider')).toBeInTheDocument();
+        expect(screen.getByTestId('station-name-zh-font-size')).toBeInTheDocument();
+        expect(screen.getByTestId('station-name-zh-font-class')).toBeInTheDocument();
+        expect(screen.getByTestId('station-name-en-font-size-slider')).toBeInTheDocument();
+        expect(screen.getByTestId('station-name-en-font-size')).toBeInTheDocument();
+        expect(screen.getByTestId('station-name-en-font-class')).toBeInTheDocument();
+
+        // Adjusting Chinese font size via slider thumb updates both store and paired number input
+        const zhSliderThumb = screen.getByTestId('station-name-zh-font-size-slider').querySelector('[role="slider"]');
+        expect(zhSliderThumb).toBeTruthy();
+        (zhSliderThumb as HTMLElement).focus();
+        await userEvent.keyboard('{ArrowRight}');
+        expect(store.getState().param.svgs[0].children?.[0].attrBindings?.['font-size']).toEqual(
+            createLiteralAttrBinding(12.5)
+        );
+        expect((screen.getByTestId('station-name-zh-font-size') as HTMLInputElement).value).toBe('12.5');
+
+        // Adjusting English font size via number input updates both store and paired slider
+        const enInput = screen.getByTestId('station-name-en-font-size') as HTMLInputElement;
+        await userEvent.clear(enInput);
+        await userEvent.type(enInput, '10');
+        expect(store.getState().param.svgs[0].children?.[1].attrBindings?.['font-size']).toEqual(
+            createLiteralAttrBinding(10)
+        );
+        const enSliderThumb = screen.getByTestId('station-name-en-font-size-slider').querySelector('[role="slider"]');
+        expect(enSliderThumb).toHaveAttribute('aria-valuenow', '10');
+
+        // Changing Chinese font class updates TextCh child in store
+        await userEvent.selectOptions(screen.getByTestId('station-name-zh-font-class'), 'rmp-name__mtr__zh');
+        expect(store.getState().param.svgs[0].children?.[0].attrBindings?.className).toEqual(
+            createLiteralAttrBinding('rmp-name__mtr__zh')
+        );
+
+        // Interact workspace shows managed variable summary instead of generic <g> bindings
+        store.dispatch(setActivePage('interact'));
+        rerender(
+            <ChakraProvider>
+                <MemoryRouter>
+                    <DesignerRoot />
+                </MemoryRouter>
+            </ChakraProvider>
+        );
+        expect(screen.getByTestId('station-name-interact-summary')).toBeInTheDocument();
     });
 });

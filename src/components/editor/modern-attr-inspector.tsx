@@ -44,6 +44,7 @@ import {
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
 import type { Components } from '../../constants/components';
 import type { SvgsElem } from '../../constants/constants';
+import { FONT_CLASS_OPTIONS } from '../../constants/svg-attr-presets';
 import type { SvgPanelVariableOption } from '../../constants/svg-panel-options';
 import { getPatternSlotBindings, updatePatternSlotBinding } from '../../constants/pattern-presets';
 import { evaluateAttrBinding } from '../../util/attr-binding';
@@ -60,19 +61,6 @@ import { VisualAttrPanel } from '../panel/details-svgs/visual-attr-panel';
 import { applySmoothPathModelToSvgElem, SMOOTH_PATH_DATA_ATTR } from '../../util/smooth-path';
 
 const QUICK_METRO_COLORS = ['#FFFFFF', '#000000', '#393332', '#E4002B', '#0072BC', '#009645', '#F39800', '#9B59B6'];
-
-const FONT_CLASS_OPTIONS: Array<{ value: string; label: string }> = [
-    { value: 'rmp-name__zh', label: '中文黑体 (RMP)' },
-    { value: 'rmp-name__en', label: '英文标准 (RMP)' },
-    { value: 'rmp-name__mtr__zh', label: '港铁中文' },
-    { value: 'rmp-name__mtr__en', label: '港铁英文' },
-    { value: 'rmp-name__tokyo_en', label: '东京地铁字母数字' },
-    { value: 'rmp-name__jreast_ja', label: 'JR 东日本日文' },
-    { value: 'rmp-name__jreast_en', label: 'JR 东日本英文' },
-    { value: 'rmp-name__mrt', label: '新加坡 MRT' },
-    { value: 'rmp-name__tube', label: '伦敦地铁' },
-    { value: 'rmp-name__berlin', label: '柏林轨交' },
-];
 
 const DASH_STYLES: Array<{ id: string; value: string; label: string; dash: string }> = [
     { id: 'solid', value: '', label: '实线', dash: '' },
