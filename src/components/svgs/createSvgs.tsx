@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Id, SvgsElem } from '../../constants/constants';
 import { Components } from '../../constants/components';
 import {
-    getStationNameMultilineOffsets,
+    getStationNameMultilineLayout,
     isLockedContainerElem,
     STATION_NAME_COMPOSITE_ID,
     STATION_NAME_LINE_HEIGHT_RATIO,
@@ -22,6 +22,10 @@ export interface CreateSvgsProps {
     insidePattern?: boolean;
     /** Optional vertical offset applied to child groups (e.g., multiline station-name alignment) */
     extraYOffset?: number;
+    /** Optional multiline growth direction (matches RMP MultilineText) */
+    multilineGrow?: 'up' | 'down' | 'bidirectional';
+    /** Optional line height override for multiline <text> */
+    multilineLineHeight?: number;
     handlePointerDown: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
     handlePointerMove: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
     handlePointerUp: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
@@ -52,23 +56,6 @@ const normalizeSvgAttrsForReact = (attrs: Record<string, unknown>): Record<strin
     return out;
 };
 
-const renderSvgTextChildren = (type: string, textValue: unknown, fontSizeAttr: unknown): React.ReactNode[] => {
-    if (type === 'text' && typeof textValue === 'string' && textValue.includes('\n')) {
-        const lines = textValue.split(/\r?\n/);
-        const fontSize = Number(fontSizeAttr);
-        const lineHeight =
-            Number.isFinite(fontSize) && fontSize > 0
-                ? Number((fontSize * STATION_NAME_LINE_HEIGHT_RATIO).toFixed(2))
-                : 14;
-        return lines.map((line, idx) => (
-            <tspan key={idx} x={0} dy={idx === 0 ? 0 : lineHeight}>
-                {line || '\u200B'}
-            </tspan>
-        ));
-    }
-    return [textValue as React.ReactNode];
-};
-
 const CreateSvgsComponent = (props: CreateSvgsProps) => {
     const { t } = useTranslation();
     const {
@@ -78,6 +65,8 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
         isEditable = true,
         insidePattern = false,
         extraYOffset = 0,
+        multilineGrow = 'down',
+        multilineLineHeight,
         handlePointerUp,
         handlePointerCancel,
         handlePointerMove,
@@ -122,39 +111,47 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
     }, [dispatch, error, hasGlobalAlert, id]);
 
     const childInsidePattern = insidePattern || isLockedContainerElem(svgsElem);
-    const stationNameLineOffsets = React.useMemo(
+    const stationNameLayout = React.useMemo(
         () =>
             svgsElem.compositePresetId === STATION_NAME_COMPOSITE_ID
-                ? getStationNameMultilineOffsets(svgsElem, components)
+                ? getStationNameMultilineLayout(svgsElem, components)
                 : undefined,
         [components, svgsElem]
     );
-    const Children =
-        supportsChildren(type) && svgsElem.children
-            ? svgsElem.children.map((s, i) => (
-                  <CreateSvgs
-                      key={s.id ?? i}
-                      svgsElem={s}
-                      components={components}
-                      prefix={currentPath}
-                      isEditable={childInsidePattern ? false : isEditable}
-                      insidePattern={childInsidePattern}
-                      extraYOffset={
-                          stationNameLineOffsets
-                              ? i === 0
-                                  ? stationNameLineOffsets.chDy
-                                  : stationNameLineOffsets.enDy
-                              : 0
-                      }
-                      handlePointerDown={handlePointerDown}
-                      handlePointerMove={handlePointerMove}
-                      handlePointerUp={handlePointerUp}
-                      handlePointerCancel={handlePointerCancel}
-                  />
-              ))
-            : '_rmp_children_text' in newAttrs
-              ? renderSvgTextChildren(type, newAttrs._rmp_children_text, newAttrs['font-size'])
-              : [];
+    const hasChildElements = supportsChildren(type) && Boolean(svgsElem.children);
+    const rawTextValue =
+        !hasChildElements && '_rmp_children_text' in newAttrs ? newAttrs._rmp_children_text : undefined;
+    const isMultilineText = type === 'text' && typeof rawTextValue === 'string' && rawTextValue.includes('\n');
+
+    const Children = hasChildElements
+        ? svgsElem.children!.map((s, i) => (
+              <CreateSvgs
+                  key={s.id ?? i}
+                  svgsElem={s}
+                  components={components}
+                  prefix={currentPath}
+                  isEditable={childInsidePattern ? false : isEditable}
+                  insidePattern={childInsidePattern}
+                  extraYOffset={stationNameLayout ? stationNameLayout.groupDy : 0}
+                  multilineGrow={
+                      stationNameLayout ? (i === 0 ? stationNameLayout.chGrow : stationNameLayout.enGrow) : 'down'
+                  }
+                  multilineLineHeight={
+                      stationNameLayout
+                          ? i === 0
+                              ? stationNameLayout.zhLineHeight
+                              : stationNameLayout.enLineHeight
+                          : undefined
+                  }
+                  handlePointerDown={handlePointerDown}
+                  handlePointerMove={handlePointerMove}
+                  handlePointerUp={handlePointerUp}
+                  handlePointerCancel={handlePointerCancel}
+              />
+          ))
+        : '_rmp_children_text' in newAttrs
+          ? [rawTextValue as React.ReactNode]
+          : [];
 
     const interactiveSelf = isEditable && !insidePattern;
     const newStyle =
@@ -167,6 +164,55 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
     const effectiveY =
         extraYOffset !== 0 && Number.isFinite(baseY) ? Number((baseY + extraYOffset).toFixed(2)) : newAttrs.y ?? 0;
 
+    const interactiveProps = {
+        onPointerDown: interactiveSelf ? onPointerDown : undefined,
+        onPointerMove: interactiveSelf ? onPointerMove : undefined,
+        onPointerUp: interactiveSelf ? onPointerUp : undefined,
+        onPointerCancel: interactiveSelf ? onPointerCancel : undefined,
+        style: newStyle,
+    };
+
+    const renderedNode = isMultilineText
+        ? (() => {
+              const lines = (rawTextValue as string).split(/\r?\n/);
+              const fontSize = Number(newAttrs['font-size']);
+              const lineHeight =
+                  multilineLineHeight ??
+                  (Number.isFinite(fontSize) && fontSize > 0
+                      ? Number((fontSize * STATION_NAME_LINE_HEIGHT_RATIO).toFixed(2))
+                      : 14);
+              const orderedLines = multilineGrow === 'up' ? [...lines].reverse() : lines;
+              const direction = multilineGrow === 'up' ? -1 : 1;
+              const offset = multilineGrow === 'bidirectional' ? -((lines.length - 1) * lineHeight) / 2 : 0;
+              return (
+                  <g id={id} key={id} {...interactiveProps}>
+                      {orderedLines.map((line, i) => (
+                          <text
+                              key={`${line}_${i}`}
+                              {...reactAttrs}
+                              x={0}
+                              y={0}
+                              dy={Number((i * lineHeight * direction + offset).toFixed(2))}
+                          >
+                              {line || '\u200B'}
+                          </text>
+                      ))}
+                  </g>
+              );
+          })()
+        : React.createElement(
+              type,
+              {
+                  ...reactAttrs,
+                  id: id,
+                  key: id,
+                  x: 0,
+                  y: 0,
+                  ...interactiveProps,
+              },
+              ...Children
+          );
+
     return (
         <g
             id={`g_${id}`}
@@ -175,22 +221,7 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
             opacity={!insidePattern && isEditable && !isSelected && hasSelected ? 0.55 : 1}
             pointerEvents={!isEditable && !insidePattern ? 'none' : undefined}
         >
-            {React.createElement(
-                type,
-                {
-                    ...reactAttrs,
-                    id: id,
-                    key: id,
-                    x: 0,
-                    y: 0,
-                    onPointerDown: interactiveSelf ? onPointerDown : undefined,
-                    onPointerMove: interactiveSelf ? onPointerMove : undefined,
-                    onPointerUp: interactiveSelf ? onPointerUp : undefined,
-                    onPointerCancel: interactiveSelf ? onPointerCancel : undefined,
-                    style: newStyle,
-                },
-                ...Children
-            )}
+            {renderedNode}
         </g>
     );
 };

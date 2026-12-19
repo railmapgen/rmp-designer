@@ -1,6 +1,6 @@
 import type { Components } from '../constants/components';
 import {
-    getStationNameMultilineOffsets,
+    getStationNameMultilineLayout,
     STATION_NAME_COMPOSITE_ID,
     STATION_NAME_LINE_HEIGHT_RATIO,
 } from '../constants/composite-presets/station-name';
@@ -151,7 +151,8 @@ export const getElemWorldBox = (
     elem: SvgsElem,
     components: Components[],
     parentOffset = { x: 0, y: 0 },
-    measureDomBox?: (id: Id) => { x: number; y: number; width: number; height: number } | undefined
+    measureDomBox?: (id: Id) => { x: number; y: number; width: number; height: number } | undefined,
+    multilineGrow: 'up' | 'down' | 'bidirectional' = 'down'
 ): SnapBox => {
     const { attrs } = evaluateSvgAttrs(elem.attrs, elem.attrBindings, components);
     const ox = parentOffset.x + toNum(attrs.x, 0);
@@ -200,13 +201,18 @@ export const getElemWorldBox = (
     }
 
     if (elem.children && elem.children.length > 0 && !elem.isPattern) {
-        const stationNameOffsets =
+        const stationNameLayout =
             elem.compositePresetId === STATION_NAME_COMPOSITE_ID
-                ? getStationNameMultilineOffsets(elem, components)
+                ? getStationNameMultilineLayout(elem, components)
                 : undefined;
         const childBoxes = elem.children.map((child, idx) => {
-            const extraY = stationNameOffsets ? (idx === 0 ? stationNameOffsets.chDy : stationNameOffsets.enDy) : 0;
-            return getElemWorldBox(child, components, { x: ox, y: oy + extraY }, measureDomBox);
+            const extraY = stationNameLayout ? stationNameLayout.groupDy : 0;
+            const childGrow = stationNameLayout
+                ? idx === 0
+                    ? stationNameLayout.chGrow
+                    : stationNameLayout.enGrow
+                : 'down';
+            return getElemWorldBox(child, components, { x: ox, y: oy + extraY }, measureDomBox, childGrow);
         });
         const union = unionSnapBoxes(childBoxes);
         if (union) return { ...union, id: elem.id };
@@ -224,11 +230,18 @@ export const getElemWorldBox = (
         const lines = content.split(/\r?\n/);
         const estWidth = Math.max(...lines.map(line => estimateTextWidth(line, fontSize)));
         const lineHeight = fontSize * STATION_NAME_LINE_HEIGHT_RATIO;
-        const totalHeight = (lines.length - 1) * lineHeight + fontSize * 1.1;
+        const extraH = (lines.length - 1) * lineHeight;
+        const totalHeight = extraH + fontSize * 1.1;
         const anchor = String(attrs['text-anchor'] ?? 'start');
         const baseline = String(attrs['dominant-baseline'] ?? 'auto');
         const left = anchor === 'middle' ? ox - estWidth / 2 : anchor === 'end' ? ox - estWidth : ox;
-        const top = baseline === 'central' || baseline === 'middle' ? oy - fontSize * 0.55 : oy - fontSize * 0.85;
+        const baseTop = baseline === 'central' || baseline === 'middle' ? oy - fontSize * 0.55 : oy - fontSize * 0.85;
+        const top =
+            multilineGrow === 'up'
+                ? baseTop - extraH
+                : multilineGrow === 'bidirectional'
+                  ? baseTop - extraH / 2
+                  : baseTop;
         return makeSnapBox(left, top, estWidth, totalHeight, elem.id);
     }
 

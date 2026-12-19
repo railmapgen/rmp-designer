@@ -18,7 +18,7 @@ import {
     getCompositePresetById,
     getCompositePresetByToolType,
     getStationNameDragCapability,
-    getStationNameMultilineOffsets,
+    getStationNameMultilineLayout,
     isCompositePresetElem,
     isLockedContainerElem,
     NAME_OFFSET_X_OPTIONS,
@@ -112,7 +112,7 @@ describe('composite presets registry and station-name preset', () => {
         expect(createdCh?.id).not.toBe('legacy_ch');
     });
 
-    it('computes symmetric multiline vertical offsets for top, middle, and bottom alignments', () => {
+    it('computes symmetric multiline vertical layout (groupDy + up/down grow) for top, middle, and bottom alignments', () => {
         const created = stationNameCompositePreset.create(0, 0, []);
         const multilineComps = created.nextComponents.map(c =>
             c.label === 'TextCh'
@@ -125,23 +125,38 @@ describe('composite presets registry and station-name preset', () => {
         const zhLineHeight = Number((DEFAULT_ZH_FONT_SIZE * STATION_NAME_LINE_HEIGHT_RATIO).toFixed(2));
         const enLineHeight = Number((DEFAULT_EN_FONT_SIZE * STATION_NAME_LINE_HEIGHT_RATIO).toFixed(2));
 
-        expect(getStationNameMultilineOffsets(created.elem, created.nextComponents)).toEqual({ chDy: 0, enDy: 0 });
-        expect(getStationNameMultilineOffsets(created.elem, withLiveOffsets(multilineComps, 'right', 'top'))).toEqual({
-            chDy: Number(-(zhLineHeight + enLineHeight).toFixed(2)),
-            enDy: Number((-enLineHeight).toFixed(2)),
+        expect(getStationNameMultilineLayout(created.elem, created.nextComponents)).toEqual({
+            groupDy: 0,
+            zhLineHeight,
+            enLineHeight,
+            chGrow: 'up',
+            enGrow: 'down',
         });
-        expect(
-            getStationNameMultilineOffsets(created.elem, withLiveOffsets(multilineComps, 'right', 'bottom'))
-        ).toEqual({
-            chDy: 0,
-            enDy: zhLineHeight,
+        expect(getStationNameMultilineLayout(created.elem, withLiveOffsets(multilineComps, 'right', 'top'))).toEqual({
+            groupDy: Number((-enLineHeight).toFixed(2)),
+            zhLineHeight,
+            enLineHeight,
+            chGrow: 'up',
+            enGrow: 'down',
         });
-        expect(
-            getStationNameMultilineOffsets(created.elem, withLiveOffsets(multilineComps, 'right', 'middle'))
-        ).toEqual({
-            chDy: Number((-(zhLineHeight + enLineHeight) / 2).toFixed(2)),
-            enDy: Number(((zhLineHeight - enLineHeight) / 2).toFixed(2)),
-        });
+        expect(getStationNameMultilineLayout(created.elem, withLiveOffsets(multilineComps, 'right', 'bottom'))).toEqual(
+            {
+                groupDy: zhLineHeight,
+                zhLineHeight,
+                enLineHeight,
+                chGrow: 'up',
+                enGrow: 'down',
+            }
+        );
+        expect(getStationNameMultilineLayout(created.elem, withLiveOffsets(multilineComps, 'right', 'middle'))).toEqual(
+            {
+                groupDy: Number(((zhLineHeight - enLineHeight) / 2).toFixed(2)),
+                zhLineHeight,
+                enLineHeight,
+                chGrow: 'up',
+                enGrow: 'down',
+            }
+        );
     });
 
     it('evaluates all 9 positions with strict horizontal and vertical origin symmetry', () => {
