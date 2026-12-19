@@ -417,4 +417,32 @@ describe('SvgWrapper clipboard shortcuts', () => {
             }
         }
     });
+
+    it('renders multiline TextCh and TextEn station names as tspan lines', () => {
+        const store = createTestStore();
+        const created = stationNameCompositePreset.create(0, 0, []);
+        const multilineComponents = created.nextComponents.map(c =>
+            c.label === 'TextCh'
+                ? { ...c, value: '上海\n虹桥' }
+                : c.label === 'TextEn'
+                  ? { ...c, value: 'Shanghai\nHongqiao' }
+                  : c
+        );
+        store.dispatch(
+            setParam({
+                ...defaultParam,
+                components: multilineComponents,
+                svgs: [created.elem],
+            })
+        );
+        store.dispatch(setSelected(new Set([created.elem.id])));
+
+        const { container } = render(<SvgWrapper height={300} />, { store });
+        const [textChElem, textEnElem] = created.elem.children!;
+        const chTspans = container.querySelectorAll(`#${textChElem.id} tspan`);
+        const enTspans = container.querySelectorAll(`#${textEnElem.id} tspan`);
+
+        expect(Array.from(chTspans).map(el => el.textContent)).toEqual(['上海', '虹桥']);
+        expect(Array.from(enTspans).map(el => el.textContent)).toEqual(['Shanghai', 'Hongqiao']);
+    });
 });

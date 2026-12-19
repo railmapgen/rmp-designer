@@ -18,6 +18,7 @@ import {
     getCompositePresetById,
     getCompositePresetByToolType,
     getStationNameDragCapability,
+    getStationNameMultilineOffsets,
     isCompositePresetElem,
     isLockedContainerElem,
     NAME_OFFSET_X_OPTIONS,
@@ -25,6 +26,7 @@ import {
     readStationNameState,
     STATION_NAME_COMPOSITE_ID,
     STATION_NAME_LINE_GAP,
+    STATION_NAME_LINE_HEIGHT_RATIO,
     stationNameCompositePreset,
 } from './index';
 
@@ -72,8 +74,8 @@ describe('composite presets registry and station-name preset', () => {
             defaultValue: 'top',
             constraints: { options: ['top', 'middle', 'bottom'] },
         });
-        expect(varCh).toMatchObject({ type: 'text', defaultValue: '车站' });
-        expect(varEn).toMatchObject({ type: 'text', defaultValue: 'Station' });
+        expect(varCh).toMatchObject({ type: 'textarea', defaultValue: '车站' });
+        expect(varEn).toMatchObject({ type: 'textarea', defaultValue: 'Station' });
 
         const [textCh, textEn] = created.elem.children ?? [];
         expect(textCh.label).toBe('TextCh');
@@ -94,12 +96,52 @@ describe('composite presets registry and station-name preset', () => {
         expect(enAttrs._rmp_children_text).toBe('Station');
     });
 
-    it('reuses existing matching variables without creating duplicates on repeated creation', () => {
+    it('reuses existing matching textarea variables without creating duplicates and does not reuse single-line text vars', () => {
         const first = stationNameCompositePreset.create(0, 0, []);
         const second = stationNameCompositePreset.create(0, 0, first.nextComponents);
 
         expect(second.addedComponents).toHaveLength(0);
         expect(second.nextComponents).toHaveLength(first.nextComponents.length);
+
+        const withSingleLineText: Components[] = [
+            { id: 'legacy_ch', label: 'TextCh', name: 'TextCh', type: 'text', defaultValue: '旧站名' },
+        ];
+        const created = stationNameCompositePreset.create(0, 0, withSingleLineText);
+        const createdCh = created.addedComponents.find(c => c.label.startsWith('TextCh'));
+        expect(createdCh?.type).toBe('textarea');
+        expect(createdCh?.id).not.toBe('legacy_ch');
+    });
+
+    it('computes symmetric multiline vertical offsets for top, middle, and bottom alignments', () => {
+        const created = stationNameCompositePreset.create(0, 0, []);
+        const multilineComps = created.nextComponents.map(c =>
+            c.label === 'TextCh'
+                ? { ...c, value: '上海\n虹桥' }
+                : c.label === 'TextEn'
+                  ? { ...c, value: 'Shanghai\nHongqiao' }
+                  : c
+        );
+
+        const zhLineHeight = Number((DEFAULT_ZH_FONT_SIZE * STATION_NAME_LINE_HEIGHT_RATIO).toFixed(2));
+        const enLineHeight = Number((DEFAULT_EN_FONT_SIZE * STATION_NAME_LINE_HEIGHT_RATIO).toFixed(2));
+
+        expect(getStationNameMultilineOffsets(created.elem, created.nextComponents)).toEqual({ chDy: 0, enDy: 0 });
+        expect(getStationNameMultilineOffsets(created.elem, withLiveOffsets(multilineComps, 'right', 'top'))).toEqual({
+            chDy: Number(-(zhLineHeight + enLineHeight).toFixed(2)),
+            enDy: Number((-enLineHeight).toFixed(2)),
+        });
+        expect(
+            getStationNameMultilineOffsets(created.elem, withLiveOffsets(multilineComps, 'right', 'bottom'))
+        ).toEqual({
+            chDy: 0,
+            enDy: zhLineHeight,
+        });
+        expect(
+            getStationNameMultilineOffsets(created.elem, withLiveOffsets(multilineComps, 'right', 'middle'))
+        ).toEqual({
+            chDy: Number((-(zhLineHeight + enLineHeight) / 2).toFixed(2)),
+            enDy: Number(((zhLineHeight - enLineHeight) / 2).toFixed(2)),
+        });
     });
 
     it('evaluates all 9 positions with strict horizontal and vertical origin symmetry', () => {

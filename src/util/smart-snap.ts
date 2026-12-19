@@ -1,4 +1,9 @@
 import type { Components } from '../constants/components';
+import {
+    getStationNameMultilineOffsets,
+    STATION_NAME_COMPOSITE_ID,
+    STATION_NAME_LINE_HEIGHT_RATIO,
+} from '../constants/composite-presets/station-name';
 import type { Id, SvgsElem } from '../constants/constants';
 import { evaluateSvgAttrs } from './attr-binding';
 import { parsePolygonPoints } from './polygon-points';
@@ -195,9 +200,14 @@ export const getElemWorldBox = (
     }
 
     if (elem.children && elem.children.length > 0 && !elem.isPattern) {
-        const childBoxes = elem.children.map(child =>
-            getElemWorldBox(child, components, { x: ox, y: oy }, measureDomBox)
-        );
+        const stationNameOffsets =
+            elem.compositePresetId === STATION_NAME_COMPOSITE_ID
+                ? getStationNameMultilineOffsets(elem, components)
+                : undefined;
+        const childBoxes = elem.children.map((child, idx) => {
+            const extraY = stationNameOffsets ? (idx === 0 ? stationNameOffsets.chDy : stationNameOffsets.enDy) : 0;
+            return getElemWorldBox(child, components, { x: ox, y: oy + extraY }, measureDomBox);
+        });
         const union = unionSnapBoxes(childBoxes);
         if (union) return { ...union, id: elem.id };
     }
@@ -211,12 +221,15 @@ export const getElemWorldBox = (
     if (elem.type === 'text') {
         const fontSize = Math.max(1, toNum(attrs['font-size'], 12));
         const content = String(attrs._rmp_children_text ?? 'text');
-        const estWidth = estimateTextWidth(content, fontSize);
+        const lines = content.split(/\r?\n/);
+        const estWidth = Math.max(...lines.map(line => estimateTextWidth(line, fontSize)));
+        const lineHeight = fontSize * STATION_NAME_LINE_HEIGHT_RATIO;
+        const totalHeight = (lines.length - 1) * lineHeight + fontSize * 1.1;
         const anchor = String(attrs['text-anchor'] ?? 'start');
         const baseline = String(attrs['dominant-baseline'] ?? 'auto');
         const left = anchor === 'middle' ? ox - estWidth / 2 : anchor === 'end' ? ox - estWidth : ox;
         const top = baseline === 'central' || baseline === 'middle' ? oy - fontSize * 0.55 : oy - fontSize * 0.85;
-        return makeSnapBox(left, top, estWidth, fontSize * 1.1, elem.id);
+        return makeSnapBox(left, top, estWidth, totalHeight, elem.id);
     }
 
     // Fallback for patterns or generic paths without DOM measurement
