@@ -1,4 +1,5 @@
 import { Box, Button, Flex, HStack, SimpleGrid, Text, Tooltip, useColorModeValue } from '@chakra-ui/react';
+import { logger } from '@railmapgen/rmg-runtime';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdCheckCircle } from 'react-icons/md';
@@ -7,6 +8,7 @@ import type { SvgsElem } from '../../constants/constants';
 import { getStylePresetsForType, matchStylePreset, type SvgStylePreset } from '../../constants/svg-style-presets';
 import { PATTERN_PRESETS, type PatternPreset, type PatternPresetCategory } from '../../constants/pattern-presets';
 import { evaluateAttrBinding, evaluateSvgAttrs } from '../../util/attr-binding';
+import { getLangFromClassName, getLangStyle, getLangStyleFromClassName, loadFont } from '../../util/fonts';
 
 const evalPresetAttrs = (preset: SvgStylePreset): Record<string, any> => {
     const out: Record<string, any> = {};
@@ -31,11 +33,19 @@ const renderPreviewSvgNode = (elem: SvgsElem, components: Components[], key: str
     const { attrs } = evaluateSvgAttrs(elem.attrs, elem.attrBindings, components);
     const { _rmp_children_text } = attrs;
     const domAttrs = toReactSvgAttrs(attrs);
+    const langStyle = getLangStyleFromClassName(domAttrs.className);
+    const { style: langInlineStyle, ...langPresentationAttrs } = langStyle;
+    const mergedStyle =
+        langInlineStyle || (domAttrs.style && typeof domAttrs.style === 'object')
+            ? { ...langInlineStyle, ...(typeof domAttrs.style === 'object' ? domAttrs.style : undefined) }
+            : domAttrs.style;
     const children = elem.children?.map((c, idx) => renderPreviewSvgNode(c, components, `${key}-${idx}`));
     return React.createElement(
         elem.type,
         {
+            ...langPresentationAttrs,
             ...domAttrs,
+            ...(mergedStyle ? { style: mergedStyle } : {}),
             key,
         },
         children && children.length > 0 ? children : _rmp_children_text ? String(_rmp_children_text) : undefined
@@ -45,7 +55,18 @@ const renderPreviewSvgNode = (elem: SvgsElem, components: Components[], key: str
 const ShapePresetVisual = (props: { type: string; preset: SvgStylePreset }) => {
     const { type, preset } = props;
     const attrs = React.useMemo(() => evalPresetAttrs(preset), [preset]);
+    const textLang = React.useMemo(
+        () => (type === 'text' ? getLangFromClassName(attrs.className) : undefined),
+        [attrs.className, type]
+    );
+    const textLangStyle = React.useMemo(() => (textLang ? getLangStyle(textLang) : undefined), [textLang]);
     const trackColor = useColorModeValue('#E2E8F0', '#4A5568');
+
+    React.useEffect(() => {
+        if (textLang) {
+            void loadFont(textLang).catch(err => logger.warn('Failed to load font', textLang, err));
+        }
+    }, [textLang]);
 
     return (
         <svg viewBox="-14 -10 28 20" width="100%" height="44" style={{ display: 'block' }}>
@@ -108,6 +129,7 @@ const ShapePresetVisual = (props: { type: string; preset: SvgStylePreset }) => {
                     y={3.5}
                     textAnchor="middle"
                     className={attrs.className ? String(attrs.className) : undefined}
+                    {...textLangStyle}
                     fontSize={Math.min(11, Math.max(6, Number(attrs['font-size'] ?? 10)))}
                     fontWeight={attrs['font-weight'] ? String(attrs['font-weight']) : undefined}
                     fill={String(attrs.fill ?? '#000000')}

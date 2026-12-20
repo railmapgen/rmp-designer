@@ -783,7 +783,8 @@
             "jreastEn": "JR 동일본 영어",
             "mrt": "싱가포르 MRT",
             "tube": "런던 지하철",
-            "berlin": "베를린 철도"
+            "berlin": "베를린 철도",
+            "taipei": "타이베이 지하철"
         }
     },
     "importSvg": {

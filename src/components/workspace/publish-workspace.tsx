@@ -48,6 +48,7 @@ import { defaultTransform, type Id } from '../../constants/constants';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { setLabel, setTransform, setType } from '../../redux/param/param-slice';
 import { setActivePage, setGalleryDraft, setSelected } from '../../redux/runtime/runtime-slice';
+import { getLangStyle, TextLanguage } from '../../util/fonts';
 import {
     fetchGalleryWorkDetail,
     serializeCleanPreviewSvg,
@@ -447,6 +448,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                         <rect fill="#E4002B" width="21" height="22.67" />
                                         <text
                                             className="rmp-name__zh"
+                                            {...getLangStyle(TextLanguage.zh)}
                                             textAnchor="middle"
                                             x="10"
                                             y="19"
@@ -456,10 +458,22 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                         >
                                             1
                                         </text>
-                                        <text className="rmp-name__zh" x={23} y="12" fontSize="14.67">
+                                        <text
+                                            className="rmp-name__zh"
+                                            {...getLangStyle(TextLanguage.zh)}
+                                            x={23}
+                                            y="12"
+                                            fontSize="14.67"
+                                        >
                                             号线
                                         </text>
-                                        <text className="rmp-name__en" x={25} y="21.5" fontSize="8">
+                                        <text
+                                            className="rmp-name__en"
+                                            {...getLangStyle(TextLanguage.en)}
+                                            x={25}
+                                            y="21.5"
+                                            fontSize="8"
+                                        >
                                             Line 1
                                         </text>
                                     </g>
@@ -467,6 +481,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                         <rect fill="#c23a30" x="0" width={11.84375 + 21} height="16" rx="2" />
                                         <text
                                             className="rmp-name__zh"
+                                            {...getLangStyle(TextLanguage.zh)}
                                             textAnchor="middle"
                                             x={11.84375 / 2 + 2}
                                             y="13.5"
@@ -478,6 +493,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                         </text>
                                         <text
                                             className="rmp-name__zh"
+                                            {...getLangStyle(TextLanguage.zh)}
                                             x={11.84375 + 3}
                                             y="8.5"
                                             fontSize="7"
@@ -487,6 +503,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                         </text>
                                         <text
                                             className="rmp-name__en"
+                                            {...getLangStyle(TextLanguage.en)}
                                             x={11.84375 + 4.5}
                                             y="13.5"
                                             fontSize="4"

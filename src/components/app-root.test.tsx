@@ -18,7 +18,7 @@ vi.mock('@railmapgen/rmg-components', () => ({
 }));
 
 vi.mock('../util/fonts', () => ({
-    loadFontCss: vi.fn(),
+    loadFonts: vi.fn(),
 }));
 
 vi.mock('./workspace/edit-workspace', () => ({

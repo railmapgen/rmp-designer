@@ -34,6 +34,7 @@ import {
 } from '../../../constants/composite-presets';
 import { FONT_CLASS_OPTIONS } from '../../../constants/svg-attr-presets';
 import { SvgsType } from '../../../constants/svgs';
+import { getLangStyle, TextLanguage } from '../../../util/fonts';
 import { getComponentDisplayName, getComponentRuntimeValue } from '../../../util/attr-binding';
 import type { CompositeInspectorProps, CompositePresetUi } from './types';
 
@@ -326,6 +327,7 @@ export const renderStationNamePlacementPreview = (_geom: { start: { x: number; y
                 dominantBaseline="central"
                 fontSize={DEFAULT_ZH_FONT_SIZE}
                 className={DEFAULT_ZH_FONT_CLASS}
+                {...getLangStyle(TextLanguage.zh)}
                 fill="#319795"
             >
                 车站
@@ -337,6 +339,7 @@ export const renderStationNamePlacementPreview = (_geom: { start: { x: number; y
                 dominantBaseline="central"
                 fontSize={DEFAULT_EN_FONT_SIZE}
                 className={DEFAULT_EN_FONT_CLASS}
+                {...getLangStyle(TextLanguage.en)}
                 fill="#319795"
             >
                 Station

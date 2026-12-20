@@ -1,3 +1,4 @@
+import { logger } from '@railmapgen/rmg-runtime';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Id, SvgsElem } from '../../constants/constants';
@@ -12,6 +13,7 @@ import { supportsChildren } from '../../util/svgTagWithChildren';
 import { addGlobalAlert } from '../../redux/runtime/runtime-slice';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { evaluateSvgAttrs } from '../../util/attr-binding';
+import { getLangFromClassName, getLangStyle, loadFont } from '../../util/fonts';
 
 export interface CreateSvgsProps {
     svgsElem: SvgsElem;
@@ -154,12 +156,35 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
           : [];
 
     const interactiveSelf = isEditable && !insidePattern;
-    const newStyle =
-        'style' in newAttrs && typeof newAttrs.style === 'object'
-            ? { ...(newAttrs.style as object), cursor: interactiveSelf ? 'move' : insidePattern ? 'move' : 'default' }
-            : { cursor: interactiveSelf || insidePattern ? 'move' : 'default' };
-
     const reactAttrs = React.useMemo(() => normalizeSvgAttrsForReact(newAttrs), [newAttrs]);
+    const lang = React.useMemo(() => getLangFromClassName(reactAttrs.className), [reactAttrs.className]);
+    const langStyle = React.useMemo(() => (lang ? getLangStyle(lang) : undefined), [lang]);
+
+    React.useEffect(() => {
+        if (lang) {
+            void loadFont(lang).catch(err => logger.warn('Failed to load font', lang, err));
+        }
+    }, [lang]);
+
+    const resolvedReactAttrs = React.useMemo(() => {
+        if (!langStyle) return reactAttrs;
+        const { style: _langInlineStyle, ...langPresentationAttrs } = langStyle;
+        const hasExplicitFontFamily =
+            typeof reactAttrs.fontFamily === 'string' && reactAttrs.fontFamily.trim().length > 0;
+        return hasExplicitFontFamily
+            ? { ...langPresentationAttrs, ...reactAttrs }
+            : { ...reactAttrs, ...langPresentationAttrs };
+    }, [langStyle, reactAttrs]);
+
+    const userInlineStyle =
+        'style' in newAttrs && typeof newAttrs.style === 'object' ? (newAttrs.style as React.CSSProperties) : undefined;
+    const mergedTextStyle =
+        langStyle?.style || userInlineStyle ? { ...langStyle?.style, ...userInlineStyle } : undefined;
+    const newStyle: React.CSSProperties = {
+        ...mergedTextStyle,
+        cursor: interactiveSelf || insidePattern ? 'move' : 'default',
+    };
+
     const baseY = Number(newAttrs.y ?? 0);
     const effectiveY =
         extraYOffset !== 0 && Number.isFinite(baseY) ? Number((baseY + extraYOffset).toFixed(2)) : newAttrs.y ?? 0;
@@ -189,7 +214,8 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
                       {orderedLines.map((line, i) => (
                           <text
                               key={`${line}_${i}`}
-                              {...reactAttrs}
+                              {...resolvedReactAttrs}
+                              style={mergedTextStyle}
                               x={0}
                               y={0}
                               dy={Number((i * lineHeight * direction + offset).toFixed(2))}
@@ -203,7 +229,7 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
         : React.createElement(
               type,
               {
-                  ...reactAttrs,
+                  ...resolvedReactAttrs,
                   id: id,
                   key: id,
                   x: 0,
