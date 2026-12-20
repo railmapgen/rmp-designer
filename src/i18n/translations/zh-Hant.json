@@ -783,7 +783,8 @@
             "jreastEn": "JR 東日本英文",
             "mrt": "新加坡 MRT",
             "tube": "倫敦地鐵",
-            "berlin": "柏林軌交"
+            "berlin": "柏林軌交",
+            "taipei": "台北捷運"
         }
     },
     "importSvg": {

@@ -14,7 +14,7 @@ import {
     setActivePage,
     setGalleryDraft,
 } from '../redux/runtime/runtime-slice';
-import { loadFontCss } from '../util/fonts';
+import { loadFonts } from '../util/fonts';
 import { normalizeTranslationMap } from '../util/gallery-publish';
 import { upgrade } from '../util/save';
 import DesignerRoot from './designer-root';
@@ -178,6 +178,10 @@ export default function AppRoot() {
     );
 
     React.useEffect(() => {
+        void loadFonts();
+    }, []);
+
+    React.useEffect(() => {
         const handleMessage = (e: MessageEvent) => {
             const { event, data } = (e.data ?? {}) as { event?: string; data?: any };
             if (event === RMP_GALLERY_CHANNEL_OPEN_EVENT && typeof data === 'string') {
@@ -187,12 +191,6 @@ export default function AppRoot() {
             }
         };
 
-        if (document.readyState === 'complete') {
-            loadFontCss();
-        } else {
-            window.addEventListener('load', loadFontCss);
-        }
-
         const channel =
             typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(RMP_GALLERY_CHANNEL_NAME) : undefined;
         channel?.addEventListener('message', handleMessage);
@@ -200,7 +198,6 @@ export default function AppRoot() {
         return () => {
             channel?.removeEventListener('message', handleMessage);
             channel?.close();
-            window.removeEventListener('load', loadFontCss);
         };
     }, [handleEditGalleryWork, handleOpenTemplate]);
 

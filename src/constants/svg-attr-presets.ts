@@ -289,6 +289,7 @@ const commonControls: Record<string, AttrControl> = {
             'rmp-name__jreast_en': 'JR East English',
             'rmp-name__tokyo_en': 'Tokyo English',
             'rmp-name__tube': 'London Tube',
+            'rmp-name__taipei': 'Taipei Metro',
         },
     },
     'text-anchor': {
@@ -488,4 +489,5 @@ export const FONT_CLASS_OPTIONS: Array<{ value: string; labelKey: string }> = [
     { value: 'rmp-name__mrt', labelKey: 'inspector.fontStyles.mrt' },
     { value: 'rmp-name__tube', labelKey: 'inspector.fontStyles.tube' },
     { value: 'rmp-name__berlin', labelKey: 'inspector.fontStyles.berlin' },
+    { value: 'rmp-name__taipei', labelKey: 'inspector.fontStyles.taipei' },
 ];

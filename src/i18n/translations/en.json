@@ -776,7 +776,8 @@
             "jreastEn": "JR East English",
             "mrt": "Singapore MRT",
             "tube": "London Underground",
-            "berlin": "Berlin Transit"
+            "berlin": "Berlin Transit",
+            "taipei": "Taipei Metro"
         }
     },
     "importSvg": {
