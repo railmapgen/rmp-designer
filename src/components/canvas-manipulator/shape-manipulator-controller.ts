@@ -1,4 +1,5 @@
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
+import i18n from '../../i18n/config';
 import type { Components } from '../../constants/components';
 import type { Id, Param, SvgsElem } from '../../constants/constants';
 import { compileAttrRecord, evaluateSvgAttrs, legacyAttrToBinding } from '../../util/attr-binding';
@@ -500,7 +501,11 @@ export const computeManipulatorDragUpdate = (options: {
         return {
             svgs: applyLiteralUpdates(param.svgs, path, updates, components),
             guides: [],
-            callout: { x: startBox.centerX, y: pointer.y + 18 * scale, text: `边宽 ${nextStroke}` },
+            callout: {
+                x: startBox.centerX,
+                y: pointer.y + 18 * scale,
+                text: i18n.t('canvas.callout.strokeWidth', { value: nextStroke }),
+            },
         };
     }
 

@@ -101,7 +101,7 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
                             data-testid="ctx-menu-group"
                         >
                             <Text flex="1" textAlign="left">
-                                {t('contextMenu.group', { defaultValue: '组合' })}
+                                {t('contextMenu.group')}
                             </Text>
                             <Text fontSize="2xs" color={shortcutColor}>
                                 ⌘G
@@ -120,7 +120,7 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
                             data-testid="ctx-menu-ungroup"
                         >
                             <Text flex="1" textAlign="left">
-                                {t('contextMenu.ungroup', { defaultValue: '取消组合' })}
+                                {t('contextMenu.ungroup')}
                             </Text>
                             <Text fontSize="2xs" color={shortcutColor}>
                                 ⇧⌘G
@@ -179,7 +179,7 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
                         data-testid="ctx-menu-delete"
                     >
                         <Text flex="1" textAlign="left">
-                            {t('layerTray.delete', { defaultValue: '删除' })}
+                            {t('layerTray.delete')}
                         </Text>
                         <Text fontSize="2xs" color={shortcutColor}>
                             Del

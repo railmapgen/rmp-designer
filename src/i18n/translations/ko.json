@@ -515,6 +515,58 @@
                 "stroke": "Ring Colour",
                 "fill": "Inner Fill"
             }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "클래식 순환 양방향 화살표",
+            "csmetroInt": "2색 대향 화살표",
+            "kunming2": "캡슐 내 양방향 화살표",
+            "kunming3": "3색 원호 화살표",
+            "wuhan2": "상하 대칭 환승",
+            "wuhan3": "3방향 소용돌이 환승",
+            "hzmetro2": "2색 링+대각선 화살표",
+            "hzmetro3": "3색 링+삼각 화살표",
+            "concentricRing": "개찰구 밖 환승/광역",
+            "directionArrow": "운행 방향 표지"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · 선 0.5",
+                "colorRing3": "R3 · 선 1",
+                "beijing4": "R4 · 선 0.5",
+                "shanghai5": "R5 · 선 1",
+                "dashed4": "R4 · 파선",
+                "transfer7": "R7 · 선 2",
+                "solidDot3": "R3 · 채움"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0.5",
+                "square3Sharp": "3×3 · 선 0.5",
+                "tickBar": "4×8 · 채움",
+                "capsuleInt": "15×9 · 둥근 모서리",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · 채움",
+                "jrBlack": "18×9 · 허브"
+            },
+            "polygon": {
+                "hexOutline": "흰 바탕 · 선 0.5",
+                "diamond": "마름모 · 선 1",
+                "arrow": "채움 화살표",
+                "hexSolid": "채움 · 흰 테두리"
+            },
+            "path": {
+                "thin": "두께 0.5 · 둥근 끝",
+                "mainLine": "두께 5 · 둥근 끝",
+                "dashed": "두께 1.5 · 파선",
+                "railBold": "두께 3 · 평평한 끝"
+            },
+            "text": {
+                "zhMain": "12px · 가운데",
+                "enSub": "6.5px · 가운데",
+                "badgeWhite": "7px · 굵은 흰색",
+                "mtrZh": "10px · MTR",
+                "jrJa": "10px · JR"
+            }
         }
     },
     "inspector": {
@@ -556,7 +608,9 @@
             "stroke": "Border Colour",
             "strokeWidth": "Border Width",
             "lineStyle": "Border Style",
-            "opacity": "Opacity"
+            "opacity": "Opacity",
+            "positionXY": "위치 X / Y",
+            "textColor": "글자 색"
         },
         "project": {
             "title": "Design Overview",
@@ -603,6 +657,31 @@
             "membersTitle": "그룹 구성 요소",
             "sharedHint": "개별 요소를 선택하지 않으면 아래 속성이 그룹 내 해당 요소에 일괄 적용됩니다. 값이 다르면 \"...\"으로 표시됩니다.",
             "backToGroup": "그룹 \"{{name}}\"(으)로 돌아가기"
+        },
+        "lineStyles": {
+            "solid": "실선",
+            "dash": "파선",
+            "shortDash": "가는 파선",
+            "longDash": "긴 파선",
+            "dot": "점선",
+            "dashdot": "일점쇄선"
+        },
+        "align": {
+            "left": "왼쪽 정렬",
+            "center": "가운데 정렬",
+            "right": "오른쪽 정렬"
+        },
+        "fontStyles": {
+            "zh": "중국어 고딕 (RMP)",
+            "en": "영어 표준 (RMP)",
+            "mtrZh": "MTR 중국어",
+            "mtrEn": "MTR 영어",
+            "tokyoEn": "도쿄 메트로 영숫자",
+            "jreastJa": "JR 동일본 일본어",
+            "jreastEn": "JR 동일본 영어",
+            "mrt": "싱가포르 MRT",
+            "tube": "런던 지하철",
+            "berlin": "베를린 철도"
         }
     },
     "importSvg": {
@@ -662,7 +741,15 @@
         "anatomyHint": "위 도형 부위를 클릭해 연결",
         "anatomyCurrent": "선택됨",
         "mobileTabVars": "변수",
-        "mobileTabBindings": "속성 바인딩"
+        "mobileTabBindings": "속성 바인딩",
+        "quickOps": {
+            "round": "반올림",
+            "if": "조건 ? :"
+        },
+        "boundVarCount": "변수 {{count}}개",
+        "defaultOptionA": "옵션 A",
+        "defaultOptionB": "옵션 B",
+        "defaultSampleText": "예시 텍스트"
     },
     "publishWorkspace": {
         "bgWhite": "밝게",
@@ -707,5 +794,10 @@
     "contextMenu": {
         "group": "그룹화",
         "ungroup": "그룹 해제"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "선 두께 {{value}}"
+        }
     }
 }

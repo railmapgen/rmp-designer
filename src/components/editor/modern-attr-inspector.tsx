@@ -61,24 +61,24 @@ import { applySmoothPathModelToSvgElem, SMOOTH_PATH_DATA_ATTR } from '../../util
 
 const QUICK_METRO_COLORS = ['#FFFFFF', '#000000', '#393332', '#E4002B', '#0072BC', '#009645', '#F39800', '#9B59B6'];
 
-const FONT_CLASS_OPTIONS: Array<{ value: string; label: string }> = [
-    { value: 'rmp-name__zh', label: '中文黑体 (RMP)' },
-    { value: 'rmp-name__en', label: '英文标准 (RMP)' },
-    { value: 'rmp-name__mtr__zh', label: '港铁中文' },
-    { value: 'rmp-name__mtr__en', label: '港铁英文' },
-    { value: 'rmp-name__tokyo_en', label: '东京地铁字母数字' },
-    { value: 'rmp-name__jreast_ja', label: 'JR 东日本日文' },
-    { value: 'rmp-name__jreast_en', label: 'JR 东日本英文' },
-    { value: 'rmp-name__mrt', label: '新加坡 MRT' },
-    { value: 'rmp-name__tube', label: '伦敦地铁' },
-    { value: 'rmp-name__berlin', label: '柏林轨交' },
+const FONT_CLASS_OPTIONS: Array<{ value: string; labelKey: string }> = [
+    { value: 'rmp-name__zh', labelKey: 'inspector.fontStyles.zh' },
+    { value: 'rmp-name__en', labelKey: 'inspector.fontStyles.en' },
+    { value: 'rmp-name__mtr__zh', labelKey: 'inspector.fontStyles.mtrZh' },
+    { value: 'rmp-name__mtr__en', labelKey: 'inspector.fontStyles.mtrEn' },
+    { value: 'rmp-name__tokyo_en', labelKey: 'inspector.fontStyles.tokyoEn' },
+    { value: 'rmp-name__jreast_ja', labelKey: 'inspector.fontStyles.jreastJa' },
+    { value: 'rmp-name__jreast_en', labelKey: 'inspector.fontStyles.jreastEn' },
+    { value: 'rmp-name__mrt', labelKey: 'inspector.fontStyles.mrt' },
+    { value: 'rmp-name__tube', labelKey: 'inspector.fontStyles.tube' },
+    { value: 'rmp-name__berlin', labelKey: 'inspector.fontStyles.berlin' },
 ];
 
-const DASH_STYLES: Array<{ id: string; value: string; label: string; dash: string }> = [
-    { id: 'solid', value: '', label: '实线', dash: '' },
-    { id: 'short', value: '1.5', label: '细虚线', dash: '3 2' },
-    { id: 'medium', value: '3 2', label: '长虚线', dash: '6 3' },
-    { id: 'dot', value: '0.8 1.5', label: '点线', dash: '1.5 2.5' },
+const DASH_STYLES: Array<{ id: string; value: string; labelKey: string; dash: string }> = [
+    { id: 'solid', value: '', labelKey: 'inspector.lineStyles.solid', dash: '' },
+    { id: 'short', value: '1.5', labelKey: 'inspector.lineStyles.shortDash', dash: '3 2' },
+    { id: 'medium', value: '3 2', labelKey: 'inspector.lineStyles.longDash', dash: '6 3' },
+    { id: 'dot', value: '0.8 1.5', labelKey: 'inspector.lineStyles.dot', dash: '1.5 2.5' },
 ];
 
 const VariableBindPopover = (props: {
@@ -98,12 +98,8 @@ const VariableBindPopover = (props: {
         <Popover placement="left" isLazy>
             <PopoverTrigger>
                 <IconButton
-                    aria-label={t('inspector.bindVariable', { defaultValue: '关联变量' })}
-                    title={
-                        isDynamic
-                            ? t('inspector.boundVariableHint', { defaultValue: '已关联变量或动态计算，点击编辑' })
-                            : t('inspector.bindVariable', { defaultValue: '关联变量或动态计算' })
-                    }
+                    aria-label={t('inspector.bindVariable')}
+                    title={isDynamic ? t('inspector.boundVariableHint') : t('inspector.bindVariable')}
                     icon={<MdLink size={14} />}
                     size="xs"
                     variant={isDynamic ? 'solid' : 'ghost'}
@@ -115,7 +111,7 @@ const VariableBindPopover = (props: {
             <PopoverContent w="300px" zIndex={30}>
                 <PopoverArrow />
                 <PopoverHeader fontSize="xs" fontWeight="bold">
-                    {label} · {t('inspector.bindVariableTitle', { defaultValue: '关联变量 / 动态值' })}
+                    {label} · {t('inspector.bindVariableTitle')}
                 </PopoverHeader>
                 <PopoverBody>
                     <ExpressionValueControl
@@ -234,7 +230,7 @@ const ColorFieldControl = (props: {
                             colorScheme={isNone ? 'gray' : undefined}
                             onClick={() => onChange(createLiteralAttrBinding(isNone ? '#000000' : 'none'))}
                         >
-                            {t('inspector.noColor', { defaultValue: '无' })}
+                            {t('inspector.noColor')}
                         </Button>
                     )}
                     <VariableBindPopover
@@ -260,7 +256,7 @@ const ColorFieldControl = (props: {
                         bg={isNone ? 'transparent' : colorVal}
                     />
                     <Text fontSize="xs" color="purple.500" fontWeight="medium" noOfLines={1}>
-                        {t('inspector.drivenByVariable', { defaultValue: '由变量控制' })} ({colorVal})
+                        {t('inspector.drivenByVariable')} ({colorVal})
                     </Text>
                 </HStack>
             ) : (
@@ -281,7 +277,7 @@ const ColorFieldControl = (props: {
                             h="26px"
                             borderRadius="md"
                             value={isNone ? '' : colorVal}
-                            placeholder={t('inspector.transparentPlaceholder', { defaultValue: '透明 / 无颜色' })}
+                            placeholder={t('inspector.transparentPlaceholder')}
                             onChange={e => onChange(createLiteralAttrBinding(e.target.value || 'none'))}
                         />
                     </HStack>
@@ -416,12 +412,12 @@ export const ModernAttrInspector = (props: {
                 transition="border-color 0.15s, box-shadow 0.15s"
             >
                 <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                    {t('inspector.sections.geometry', { defaultValue: '位置与尺寸' })}
+                    {t('inspector.sections.geometry')}
                 </Text>
 
                 <SimpleGrid columns={2} spacing={2} mb={2}>
                     <CompactNumberField
-                        label={t('inspector.fields.x', { defaultValue: '水平位置 X' })}
+                        label={t('inspector.fields.x')}
                         elemType={elem.type}
                         attrKey="x"
                         binding={bindingOf('x')}
@@ -430,7 +426,7 @@ export const ModernAttrInspector = (props: {
                         onChange={b => onChangeAttr('x', b)}
                     />
                     <CompactNumberField
-                        label={t('inspector.fields.y', { defaultValue: '垂直位置 Y' })}
+                        label={t('inspector.fields.y')}
                         elemType={elem.type}
                         attrKey="y"
                         binding={bindingOf('y')}
@@ -444,7 +440,7 @@ export const ModernAttrInspector = (props: {
                     <>
                         <SimpleGrid columns={2} spacing={2} mb={2}>
                             <CompactNumberField
-                                label={t('inspector.fields.width', { defaultValue: '宽度' })}
+                                label={t('inspector.fields.width')}
                                 elemType={elem.type}
                                 attrKey="width"
                                 binding={bindingOf('width')}
@@ -454,7 +450,7 @@ export const ModernAttrInspector = (props: {
                                 onChange={b => onChangeAttr('width', b)}
                             />
                             <CompactNumberField
-                                label={t('inspector.fields.height', { defaultValue: '高度' })}
+                                label={t('inspector.fields.height')}
                                 elemType={elem.type}
                                 attrKey="height"
                                 binding={bindingOf('height')}
@@ -469,17 +465,9 @@ export const ModernAttrInspector = (props: {
                         <Box mb={2}>
                             <HStack justify="space-between" mb={1}>
                                 <Text fontSize="2xs" color={mutedColor} fontWeight="medium">
-                                    {t('inspector.fields.cornerRadius', { defaultValue: '圆角大小' })}
+                                    {t('inspector.fields.cornerRadius')}
                                 </Text>
-                                <Tooltip
-                                    label={
-                                        linkRadius
-                                            ? t('inspector.unlockRadius', {
-                                                  defaultValue: '点击分别调整左右与上下圆角',
-                                              })
-                                            : t('inspector.lockRadius', { defaultValue: '点击同步统一圆角' })
-                                    }
-                                >
+                                <Tooltip label={linkRadius ? t('inspector.unlockRadius') : t('inspector.lockRadius')}>
                                     <IconButton
                                         aria-label="toggle-radius-lock"
                                         icon={linkRadius ? <MdLock size={12} /> : <MdLockOpen size={12} />}
@@ -554,7 +542,7 @@ export const ModernAttrInspector = (props: {
                             ) : (
                                 <SimpleGrid columns={2} spacing={2}>
                                     <CompactNumberField
-                                        label={t('inspector.fields.rx', { defaultValue: '水平圆角' })}
+                                        label={t('inspector.fields.rx')}
                                         elemType={elem.type}
                                         attrKey="rx"
                                         binding={bindingOf('rx')}
@@ -564,7 +552,7 @@ export const ModernAttrInspector = (props: {
                                         onChange={b => onChangeAttr('rx', b)}
                                     />
                                     <CompactNumberField
-                                        label={t('inspector.fields.ry', { defaultValue: '垂直圆角' })}
+                                        label={t('inspector.fields.ry')}
                                         elemType={elem.type}
                                         attrKey="ry"
                                         binding={bindingOf('ry')}
@@ -582,7 +570,7 @@ export const ModernAttrInspector = (props: {
                 {!elem.isPattern && elem.type === 'circle' && (
                     <Box mb={2}>
                         <CompactNumberField
-                            label={t('inspector.fields.radius', { defaultValue: '半径大小' })}
+                            label={t('inspector.fields.radius')}
                             elemType={elem.type}
                             attrKey="r"
                             binding={bindingOf('r')}
@@ -597,7 +585,7 @@ export const ModernAttrInspector = (props: {
                 {!elem.isPattern && elem.type === 'ellipse' && (
                     <SimpleGrid columns={2} spacing={2} mb={2}>
                         <CompactNumberField
-                            label={t('inspector.fields.rx', { defaultValue: '横向半径' })}
+                            label={t('inspector.fields.rx')}
                             elemType={elem.type}
                             attrKey="rx"
                             binding={bindingOf('rx')}
@@ -607,7 +595,7 @@ export const ModernAttrInspector = (props: {
                             onChange={b => onChangeAttr('rx', b)}
                         />
                         <CompactNumberField
-                            label={t('inspector.fields.ry', { defaultValue: '纵向半径' })}
+                            label={t('inspector.fields.ry')}
                             elemType={elem.type}
                             attrKey="ry"
                             binding={bindingOf('ry')}
@@ -625,7 +613,7 @@ export const ModernAttrInspector = (props: {
                         <Box>
                             <HStack justify="space-between" mb={0.5}>
                                 <Text fontSize="2xs" color={mutedColor} fontWeight="medium">
-                                    {t('inspector.fields.rotate', { defaultValue: '旋转角度' })}
+                                    {t('inspector.fields.rotate')}
                                 </Text>
                                 <HStack spacing={1}>
                                     {[0, 45, 90, -45].map(deg => (
@@ -676,7 +664,7 @@ export const ModernAttrInspector = (props: {
                             <Box>
                                 <HStack justify="space-between" mb={0.5}>
                                     <Text fontSize="2xs" color={mutedColor} fontWeight="medium">
-                                        {t('inspector.fields.scale', { defaultValue: '整体缩放' })}
+                                        {t('inspector.fields.scale')}
                                     </Text>
                                     <Text fontSize="2xs" color={mutedColor}>
                                         {Math.round(scale * 100)}%
@@ -714,13 +702,13 @@ export const ModernAttrInspector = (props: {
                     transition="border-color 0.15s, box-shadow 0.15s"
                 >
                     <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                        {t('inspector.sections.patternColors', { defaultValue: '图案配色' })}
+                        {t('inspector.sections.patternColors')}
                     </Text>
                     <VStack align="stretch" spacing={2.5}>
                         {patternSlots.map(({ slot, binding }) => (
                             <ColorFieldControl
                                 key={slot.id}
-                                label={t(slot.labelKey, { defaultValue: slot.defaultLabel })}
+                                label={t(slot.labelKey)}
                                 elemType="path"
                                 attrKey="fill"
                                 binding={binding}
@@ -749,18 +737,18 @@ export const ModernAttrInspector = (props: {
                     transition="border-color 0.15s, box-shadow 0.15s"
                 >
                     <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                        {t('inspector.sections.typography', { defaultValue: '文字内容与排版' })}
+                        {t('inspector.sections.typography')}
                     </Text>
                     <VStack align="stretch" spacing={2}>
                         <Box>
                             <HStack justify="space-between" mb={0.5}>
                                 <Text fontSize="2xs" color={mutedColor}>
-                                    {t('inspector.fields.textContent', { defaultValue: '显示文字' })}
+                                    {t('inspector.fields.textContent')}
                                 </Text>
                                 <VariableBindPopover
                                     elemType={elem.type}
                                     attrKey="_rmp_children_text"
-                                    label={t('inspector.fields.textContent', { defaultValue: '显示文字' })}
+                                    label={t('inspector.fields.textContent')}
                                     binding={bindingOf('_rmp_children_text')}
                                     components={components}
                                     variableOptions={variableOptions}
@@ -779,7 +767,7 @@ export const ModernAttrInspector = (props: {
 
                         <SimpleGrid columns={2} spacing={2}>
                             <CompactNumberField
-                                label={t('inspector.fields.fontSize', { defaultValue: '字号' })}
+                                label={t('inspector.fields.fontSize')}
                                 elemType={elem.type}
                                 attrKey="font-size"
                                 binding={bindingOf('font-size')}
@@ -790,14 +778,14 @@ export const ModernAttrInspector = (props: {
                             />
                             <Box>
                                 <Text fontSize="2xs" color={mutedColor} mb={1}>
-                                    {t('inspector.fields.align', { defaultValue: '水平对齐' })}
+                                    {t('inspector.fields.align')}
                                 </Text>
                                 <ButtonGroup size="xs" isAttached w="100%">
                                     {(
                                         [
-                                            ['start', <MdFormatAlignLeft key="l" />, '左对齐'],
-                                            ['middle', <MdFormatAlignCenter key="c" />, '居中'],
-                                            ['end', <MdFormatAlignRight key="r" />, '右对齐'],
+                                            ['start', <MdFormatAlignLeft key="l" />, t('inspector.align.left')],
+                                            ['middle', <MdFormatAlignCenter key="c" />, t('inspector.align.center')],
+                                            ['end', <MdFormatAlignRight key="r" />, t('inspector.align.right')],
                                         ] as const
                                     ).map(([val, icon, title]) => (
                                         <IconButton
@@ -817,7 +805,7 @@ export const ModernAttrInspector = (props: {
 
                         <Box>
                             <Text fontSize="2xs" color={mutedColor} mb={0.5}>
-                                {t('inspector.fields.fontStyle', { defaultValue: '轨交字体风格' })}
+                                {t('inspector.fields.fontStyle')}
                             </Text>
                             <Select
                                 size="xs"
@@ -826,7 +814,7 @@ export const ModernAttrInspector = (props: {
                             >
                                 {FONT_CLASS_OPTIONS.map(opt => (
                                     <option key={opt.value} value={opt.value}>
-                                        {opt.label}
+                                        {t(opt.labelKey)}
                                     </option>
                                 ))}
                             </Select>
@@ -856,14 +844,14 @@ export const ModernAttrInspector = (props: {
                 transition="border-color 0.15s, box-shadow 0.15s"
             >
                 <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                    {t('inspector.sections.appearance', { defaultValue: '颜色与外观' })}
+                    {t('inspector.sections.appearance')}
                 </Text>
 
                 <VStack align="stretch" spacing={3}>
                     {!elem.isPattern && (
                         <>
                             <ColorFieldControl
-                                label={t('inspector.fields.fill', { defaultValue: '填充颜色' })}
+                                label={t('inspector.fields.fill')}
                                 elemType={elem.type}
                                 attrKey="fill"
                                 binding={bindingOf('fill')}
@@ -875,7 +863,7 @@ export const ModernAttrInspector = (props: {
                             <Divider />
 
                             <ColorFieldControl
-                                label={t('inspector.fields.stroke', { defaultValue: '边框颜色' })}
+                                label={t('inspector.fields.stroke')}
                                 elemType={elem.type}
                                 attrKey="stroke"
                                 binding={bindingOf('stroke')}
@@ -887,12 +875,12 @@ export const ModernAttrInspector = (props: {
                             <Box>
                                 <HStack justify="space-between" mb={0.5}>
                                     <Text fontSize="xs" fontWeight="medium">
-                                        {t('inspector.fields.strokeWidth', { defaultValue: '边框粗细' })}
+                                        {t('inspector.fields.strokeWidth')}
                                     </Text>
                                     <VariableBindPopover
                                         elemType={elem.type}
                                         attrKey="stroke-width"
-                                        label={t('inspector.fields.strokeWidth', { defaultValue: '边框粗细' })}
+                                        label={t('inspector.fields.strokeWidth')}
                                         binding={bindingOf('stroke-width')}
                                         components={components}
                                         variableOptions={variableOptions}
@@ -934,13 +922,13 @@ export const ModernAttrInspector = (props: {
                             {/* Visual Line Style Picker (no raw stroke-dasharray jargon!) */}
                             <Box>
                                 <Text fontSize="xs" fontWeight="medium" mb={1}>
-                                    {t('inspector.fields.lineStyle', { defaultValue: '边框样式' })}
+                                    {t('inspector.fields.lineStyle')}
                                 </Text>
                                 <SimpleGrid columns={4} spacing={1}>
                                     {DASH_STYLES.map(style => {
                                         const isActive = dashVal.trim() === style.value;
                                         return (
-                                            <Tooltip key={style.id} label={style.label}>
+                                            <Tooltip key={style.id} label={t(style.labelKey)}>
                                                 <Button
                                                     size="xs"
                                                     variant={isActive ? 'solid' : 'outline'}
@@ -979,7 +967,7 @@ export const ModernAttrInspector = (props: {
                     <Box>
                         <HStack justify="space-between" mb={0.5}>
                             <Text fontSize="xs" fontWeight="medium">
-                                {t('inspector.fields.opacity', { defaultValue: '不透明度' })}
+                                {t('inspector.fields.opacity')}
                             </Text>
                             <Text fontSize="xs" color={mutedColor}>
                                 {Math.round(opacityVal * 100)}%
@@ -1009,7 +997,7 @@ export const ModernAttrInspector = (props: {
                         <AccordionButton py={2} px={2.5}>
                             <Flex flex="1" textAlign="left" align="center" gap={2}>
                                 <Text fontSize="xs" fontWeight="semibold" color={mutedColor}>
-                                    {t('inspector.sections.advanced', { defaultValue: '高级属性（专业选项）' })}
+                                    {t('inspector.sections.advanced')}
                                 </Text>
                             </Flex>
                             <AccordionIcon />

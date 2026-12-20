@@ -37,9 +37,9 @@ export default function WindowHeader() {
     const isMobile = (size.width ?? 1024) < 768;
 
     const pages: Array<{ id: DesignerPage; label: string; icon: JSX.Element }> = [
-        { id: 'edit', label: t('nav.edit', { defaultValue: '编辑' }), icon: <MdBrush /> },
-        { id: 'interact', label: t('nav.interact', { defaultValue: '交互' }), icon: <MdTune /> },
-        { id: 'publish', label: t('nav.publish', { defaultValue: '发布' }), icon: <MdPublish /> },
+        { id: 'edit', label: t('nav.edit'), icon: <MdBrush /> },
+        { id: 'interact', label: t('nav.interact'), icon: <MdTune /> },
+        { id: 'publish', label: t('nav.publish'), icon: <MdPublish /> },
     ];
 
     return (

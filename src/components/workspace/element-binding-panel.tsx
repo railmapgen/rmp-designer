@@ -60,7 +60,6 @@ type SectionGroup = 'appearance' | 'geometry' | 'typography' | 'position';
 interface EditableAttrDef {
     key: string;
     labelKey: string;
-    defaultLabel: string;
     kind: AttrKind;
     group: SectionGroup;
     step?: number;
@@ -72,7 +71,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
             {
                 key: 'opacity',
                 labelKey: 'inspector.fields.opacity',
-                defaultLabel: '不透明度',
                 kind: 'number',
                 group: 'appearance',
                 step: 0.1,
@@ -80,7 +78,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
             {
                 key: 'x',
                 labelKey: 'inspector.fields.x',
-                defaultLabel: '水平位置 X',
                 kind: 'number',
                 group: 'position',
                 step: 0.5,
@@ -88,7 +85,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
             {
                 key: 'y',
                 labelKey: 'inspector.fields.y',
-                defaultLabel: '垂直位置 Y',
                 kind: 'number',
                 group: 'position',
                 step: 0.5,
@@ -100,7 +96,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
         {
             key: 'x',
             labelKey: 'inspector.fields.x',
-            defaultLabel: '水平位置 X',
             kind: 'number',
             group: 'position',
             step: 0.5,
@@ -108,7 +103,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
         {
             key: 'y',
             labelKey: 'inspector.fields.y',
-            defaultLabel: '垂直位置 Y',
             kind: 'number',
             group: 'position',
             step: 0.5,
@@ -119,21 +113,18 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
         {
             key: 'fill',
             labelKey: 'inspector.fields.fill',
-            defaultLabel: '填充颜色',
             kind: 'color',
             group: 'appearance',
         },
         {
             key: 'stroke',
             labelKey: 'inspector.fields.stroke',
-            defaultLabel: '边框颜色',
             kind: 'color',
             group: 'appearance',
         },
         {
             key: 'stroke-width',
             labelKey: 'inspector.fields.strokeWidth',
-            defaultLabel: '边框粗细',
             kind: 'number',
             group: 'appearance',
             step: 0.5,
@@ -141,7 +132,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
         {
             key: 'opacity',
             labelKey: 'inspector.fields.opacity',
-            defaultLabel: '不透明度',
             kind: 'number',
             group: 'appearance',
             step: 0.1,
@@ -155,7 +145,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: 'r',
                     labelKey: 'inspector.fields.radius',
-                    defaultLabel: '半径大小',
                     kind: 'number',
                     group: 'geometry',
                     step: 0.5,
@@ -168,7 +157,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: 'width',
                     labelKey: 'inspector.fields.width',
-                    defaultLabel: '宽度',
                     kind: 'number',
                     group: 'geometry',
                     step: 0.5,
@@ -176,7 +164,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: 'height',
                     labelKey: 'inspector.fields.height',
-                    defaultLabel: '高度',
                     kind: 'number',
                     group: 'geometry',
                     step: 0.5,
@@ -184,7 +171,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: 'rx',
                     labelKey: 'inspector.fields.rx',
-                    defaultLabel: '水平圆角',
                     kind: 'number',
                     group: 'geometry',
                     step: 0.5,
@@ -192,7 +178,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: 'ry',
                     labelKey: 'inspector.fields.ry',
-                    defaultLabel: '垂直圆角',
                     kind: 'number',
                     group: 'geometry',
                     step: 0.5,
@@ -205,7 +190,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: 'rx',
                     labelKey: 'inspector.fields.rx',
-                    defaultLabel: '横向半径',
                     kind: 'number',
                     group: 'geometry',
                     step: 0.5,
@@ -213,7 +197,6 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: 'ry',
                     labelKey: 'inspector.fields.ry',
-                    defaultLabel: '纵向半径',
                     kind: 'number',
                     group: 'geometry',
                     step: 0.5,
@@ -226,14 +209,12 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: '_rmp_children_text',
                     labelKey: 'inspector.fields.textContent',
-                    defaultLabel: '显示文字',
                     kind: 'text',
                     group: 'typography',
                 },
                 {
                     key: 'font-size',
                     labelKey: 'inspector.fields.fontSize',
-                    defaultLabel: '字号',
                     kind: 'number',
                     group: 'typography',
                     step: 0.5,
@@ -241,14 +222,12 @@ const getGroupedAttrsForElem = (elem: SvgsElem): EditableAttrDef[] => {
                 {
                     key: 'fill',
                     labelKey: 'inspector.fields.fill',
-                    defaultLabel: '文字颜色',
                     kind: 'color',
                     group: 'appearance',
                 },
                 {
                     key: 'opacity',
                     labelKey: 'inspector.fields.opacity',
-                    defaultLabel: '不透明度',
                     kind: 'number',
                     group: 'appearance',
                     step: 0.1,
@@ -275,7 +254,7 @@ const bindingToEditorText = (binding: AttrBinding, components: Components[]): st
     return compileAttrBindingToLegacyAttr(binding, components).replace(/^3/, '');
 };
 
-const SIMPLE_CALC_OPS = [
+const SIMPLE_CALC_OPS: Array<{ id: string; label?: string; labelKey?: string; text: string }> = [
     { id: 'add', label: '+', text: ' + ' },
     { id: 'sub', label: '-', text: ' - ' },
     { id: 'mul', label: '×', text: ' * ' },
@@ -283,8 +262,8 @@ const SIMPLE_CALC_OPS = [
     { id: 'add2', label: '+2', text: ' + 2' },
     { id: 'mul2', label: '×2', text: ' * 2' },
     { id: 'div2', label: '÷2', text: ' / 2' },
-    { id: 'round', label: '取整', text: 'Math.round()' },
-    { id: 'if', label: '如果 ? :', text: ' ?  : ' },
+    { id: 'round', labelKey: 'interactWorkspace.quickOps.round', text: 'Math.round()' },
+    { id: 'if', labelKey: 'interactWorkspace.quickOps.if', text: ' ?  : ' },
 ];
 
 const isRecommendedVariableForKind = (
@@ -447,7 +426,7 @@ const BindingAttrCard = (props: {
                             </Text>
                             {isDynamic && (
                                 <Badge colorScheme="purple" fontSize="2xs" borderRadius="full" px={1.5}>
-                                    {t('interactWorkspace.boundBadge', { defaultValue: '变量' })}
+                                    {t('interactWorkspace.boundBadge')}
                                 </Badge>
                             )}
                         </HStack>
@@ -498,7 +477,7 @@ const BindingAttrCard = (props: {
                         />
                     )}
 
-                    <Tooltip label={t('interactWorkspace.toggleCalc', { defaultValue: '展开变量与简单计算编辑' })}>
+                    <Tooltip label={t('interactWorkspace.toggleCalc')}>
                         <Button
                             size="xs"
                             h="24px"
@@ -510,12 +489,12 @@ const BindingAttrCard = (props: {
                             onClick={() => setShowCalc(prev => !prev)}
                             data-testid={`toggle-calc-${attrKey}`}
                         >
-                            {t('interactWorkspace.calcBtn', { defaultValue: '变量/计算' })}
+                            {t('interactWorkspace.calcBtn')}
                         </Button>
                     </Tooltip>
 
                     {isDynamic && (
-                        <Tooltip label={t('interactWorkspace.revertFixed', { defaultValue: '还原为固定值' })}>
+                        <Tooltip label={t('interactWorkspace.revertFixed')}>
                             <Button
                                 size="xs"
                                 h="24px"
@@ -526,7 +505,7 @@ const BindingAttrCard = (props: {
                                 leftIcon={<MdLinkOff size={12} />}
                                 onClick={handleRevertToLiteral}
                             >
-                                {t('interactWorkspace.revertBtn', { defaultValue: '解绑' })}
+                                {t('interactWorkspace.revertBtn')}
                             </Button>
                         </Tooltip>
                     )}
@@ -571,9 +550,7 @@ const BindingAttrCard = (props: {
                         <ExpressionBlockInput
                             ref={blockInputRef}
                             value={editorText}
-                            placeholder={t('interactWorkspace.calcPlaceholder', {
-                                defaultValue: '点选下方变量与运算符，例如：{半径} + 2 或 {宽度} * 2',
-                            })}
+                            placeholder={t('interactWorkspace.calcPlaceholder')}
                             components={components}
                             onChange={handleExprTextChange}
                             onEditModeChange={setIsBlockEditing}
@@ -600,7 +577,7 @@ const BindingAttrCard = (props: {
                                     onClick={() => handleInsertOp(op.text)}
                                     data-testid={`calc-op-${attrKey}-${op.id}`}
                                 >
-                                    {op.label}
+                                    {op.labelKey ? t(op.labelKey) : op.label}
                                 </Button>
                             ))}
                         </Flex>
@@ -694,12 +671,10 @@ export const ElementBindingPanel = (props: {
                 data-testid="element-binding-panel"
             >
                 <Heading size="xs" mb={1}>
-                    {t('interactWorkspace.noElementsTitle', { defaultValue: '画布还没有图形' })}
+                    {t('interactWorkspace.noElementsTitle')}
                 </Heading>
                 <Text fontSize="xs" color={mutedColor}>
-                    {t('interactWorkspace.noElementsDesc', {
-                        defaultValue: '请先在「编辑」页面绘制或上传图形，再回到这里把具体值绑定成变量。',
-                    })}
+                    {t('interactWorkspace.noElementsDesc')}
                 </Text>
             </Flex>
         );
@@ -752,19 +727,19 @@ export const ElementBindingPanel = (props: {
         [
             {
                 id: 'typography' as SectionGroup,
-                title: t('inspector.sections.typography', { defaultValue: '文字内容与排版' }),
+                title: t('inspector.sections.typography'),
             },
             {
                 id: 'appearance' as SectionGroup,
-                title: t('inspector.sections.appearance', { defaultValue: '颜色与外观' }),
+                title: t('inspector.sections.appearance'),
             },
             {
                 id: 'geometry' as SectionGroup,
-                title: t('inspector.sections.shapeSize', { defaultValue: '形状与尺寸' }),
+                title: t('inspector.sections.shapeSize'),
             },
             {
                 id: 'position' as SectionGroup,
-                title: t('inspector.sections.position', { defaultValue: '位置' }),
+                title: t('inspector.sections.position'),
             },
         ] as Array<{ id: SectionGroup; title: string }>
     )
@@ -789,14 +764,9 @@ export const ElementBindingPanel = (props: {
             {/* Header + Element Selector (mirrors Edit Page Inspector header) */}
             <Box p={3} pb={2} borderBottomWidth="1px" borderBottomColor={borderColor}>
                 <HStack justify="space-between" mb={2}>
-                    <Heading size="xs">
-                        {t('interactWorkspace.bindingPanelTitle', { defaultValue: '属性绑定' })}
-                    </Heading>
+                    <Heading size="xs">{t('interactWorkspace.bindingPanelTitle')}</Heading>
                     <Badge colorScheme={boundCount > 0 ? 'purple' : 'gray'} fontSize="2xs" borderRadius="full" px={2}>
-                        {t('interactWorkspace.boundCountBadge', {
-                            count: boundCount,
-                            defaultValue: `已绑定 ${boundCount} 项`,
-                        })}
+                        {t('interactWorkspace.boundCountBadge', { count: boundCount })}
                     </Badge>
                 </HStack>
 
@@ -827,7 +797,7 @@ export const ElementBindingPanel = (props: {
                             const itemBound = countBoundAttrsOnElem(item, components);
                             return (
                                 <option key={item.id} value={item.id}>
-                                    {`${'　'.repeat(depth)}${item.label || getFriendlyElemTypeName(item, t)}（${getFriendlyElemTypeName(item, t)}${itemBound > 0 ? ` · ${itemBound}变量` : ''}）`}
+                                    {`${'　'.repeat(depth)}${item.label || getFriendlyElemTypeName(item, t)}（${getFriendlyElemTypeName(item, t)}${itemBound > 0 ? ` · ${t('interactWorkspace.boundVarCount', { count: itemBound })}` : ''}）`}
                                 </option>
                             );
                         })}
@@ -853,7 +823,7 @@ export const ElementBindingPanel = (props: {
                     {patternSlots.length > 0 && (
                         <Box p={2.5} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={sectionBg}>
                             <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                                {t('inspector.sections.patternColors', { defaultValue: '图案配色' })}
+                                {t('inspector.sections.patternColors')}
                             </Text>
                             <VStack align="stretch" spacing={2}>
                                 {patternSlots.map(({ slot, binding }) => {
@@ -863,7 +833,7 @@ export const ElementBindingPanel = (props: {
                                             key={key}
                                             elemType="path"
                                             attrKey={key}
-                                            label={t(slot.labelKey, { defaultValue: slot.defaultLabel })}
+                                            label={t(slot.labelKey)}
                                             kind="color"
                                             binding={binding}
                                             components={components}
@@ -902,7 +872,7 @@ export const ElementBindingPanel = (props: {
                                         key={attr.key}
                                         elemType={elem.type}
                                         attrKey={attr.key}
-                                        label={t(attr.labelKey, { defaultValue: attr.defaultLabel })}
+                                        label={t(attr.labelKey)}
                                         kind={attr.kind}
                                         step={attr.step}
                                         binding={getBindingForAttr(attr.key, elem, components)}
@@ -925,9 +895,7 @@ export const ElementBindingPanel = (props: {
                                 <AccordionItem borderWidth="1px" borderColor={borderColor} borderRadius="md">
                                     <AccordionButton py={2} px={2.5}>
                                         <Text flex="1" textAlign="left" fontSize="xs" color={mutedColor}>
-                                            {t('interactWorkspace.moreBindableAttrs', {
-                                                defaultValue: `更多 ${typeName} 高级属性`,
-                                            })}
+                                            {t('interactWorkspace.moreBindableAttrs')}
                                         </Text>
                                         <AccordionIcon />
                                     </AccordionButton>

@@ -251,15 +251,12 @@ const OptionValuesEditor = (props: {
                         h="22px"
                         fontSize="xs"
                         value={opt}
-                        placeholder={t('panel.components.optionPlaceholder', {
-                            index: idx + 1,
-                            defaultValue: `选项 ${idx + 1}`,
-                        })}
+                        placeholder={t('panel.components.optionPlaceholder', { index: idx + 1 })}
                         onChange={e => handleChangeItem(idx, e.target.value)}
                         data-testid={`option-value-input-${idx}`}
                     />
                     <IconButton
-                        aria-label={t('layerTray.delete', { defaultValue: '删除' })}
+                        aria-label={t('layerTray.delete')}
                         icon={<MdClose size={13} />}
                         size="xs"
                         minW="22px"
@@ -277,7 +274,7 @@ const OptionValuesEditor = (props: {
                 w="100%"
                 h="22px"
                 variant="outline"
-                aria-label={t('panel.components.addOption', { defaultValue: '添加选项' })}
+                aria-label={t('panel.components.addOption')}
                 onClick={handleAddItem}
                 data-testid="option-value-add-btn"
             >
@@ -351,8 +348,8 @@ export const InteractWorkspace = () => {
                   : type === 'color'
                     ? defaultColorTheme
                     : type === 'option'
-                      ? '选项 A'
-                      : '示例文字';
+                      ? t('interactWorkspace.defaultOptionA')
+                      : t('interactWorkspace.defaultSampleText');
         dispatch(backupParam(param));
         dispatch(
             addComponent({
@@ -362,7 +359,13 @@ export const InteractWorkspace = () => {
                 type,
                 defaultValue: defaultVal,
                 ...(type === 'number' ? { constraints: { step: 1 } } : {}),
-                ...(type === 'option' ? { constraints: { options: ['选项 A', '选项 B'] } } : {}),
+                ...(type === 'option'
+                    ? {
+                          constraints: {
+                              options: [t('interactWorkspace.defaultOptionA'), t('interactWorkspace.defaultOptionB')],
+                          },
+                      }
+                    : {}),
             })
         );
     };
@@ -428,13 +431,11 @@ export const InteractWorkspace = () => {
                         isDisabled={!hasLiveOverrides}
                         onClick={handleResetLiveValues}
                     >
-                        {t('interactWorkspace.resetDefaults', { defaultValue: '恢复默认' })}
+                        {t('interactWorkspace.resetDefaults')}
                     </Button>
                 </HStack>
                 <Text fontSize="2xs" color={mutedColor} mb={2}>
-                    {t('interactWorkspace.managerHint', {
-                        defaultValue: '新建变量并直接调节实时值试玩；在右侧将图形属性替换为变量',
-                    })}
+                    {t('interactWorkspace.managerHint')}
                 </Text>
 
                 <SimpleGrid columns={3} spacing={1.5}>
@@ -469,13 +470,10 @@ export const InteractWorkspace = () => {
                 {param.components.length === 0 ? (
                     <Flex h="100%" direction="column" align="center" justify="center" textAlign="center" p={5}>
                         <Text fontSize="sm" fontWeight="medium" mb={1}>
-                            {t('interactWorkspace.emptyTitle', { defaultValue: '还没有创建变量' })}
+                            {t('interactWorkspace.emptyTitle')}
                         </Text>
                         <Text fontSize="xs" color={mutedColor}>
-                            {t('interactWorkspace.emptyDesc', {
-                                defaultValue:
-                                    '点击上方按钮新增变量后，即可在右侧把图形颜色、尺寸、文字替换成变量并支持简单计算。',
-                            })}
+                            {t('interactWorkspace.emptyDesc')}
                         </Text>
                     </Flex>
                 ) : (
@@ -650,7 +648,7 @@ export const InteractWorkspace = () => {
                                     hidden: type !== 'option',
                                 },
                                 {
-                                    label: t('panel.components.minimum', { defaultValue: '最小值' }),
+                                    label: t('panel.components.minimum'),
                                     type: 'input',
                                     value: constraints?.min?.toString() ?? '',
                                     minW: '70px',
@@ -672,7 +670,7 @@ export const InteractWorkspace = () => {
                                     hidden: type !== 'number',
                                 },
                                 {
-                                    label: t('panel.components.maximum', { defaultValue: '最大值' }),
+                                    label: t('panel.components.maximum'),
                                     type: 'input',
                                     value: constraints?.max?.toString() ?? '',
                                     minW: '70px',
@@ -694,7 +692,7 @@ export const InteractWorkspace = () => {
                                     hidden: type !== 'number',
                                 },
                                 {
-                                    label: t('panel.components.step', { defaultValue: '步长' }),
+                                    label: t('panel.components.step'),
                                     type: 'input',
                                     value: constraints?.step?.toString() ?? '1',
                                     minW: '70px',
@@ -742,10 +740,8 @@ export const InteractWorkspace = () => {
                                             <Tooltip
                                                 label={
                                                     refs.length > 0
-                                                        ? `${t('interactWorkspace.usedIn', { defaultValue: '已关联图形' })}: ${refs.map(r => r.label).join(', ')}`
-                                                        : t('interactWorkspace.unusedHint', {
-                                                              defaultValue: '暂未关联到任何图形',
-                                                          })
+                                                        ? `${t('interactWorkspace.usedIn')}: ${refs.map(r => r.label).join(', ')}`
+                                                        : t('interactWorkspace.unusedHint')
                                                 }
                                             >
                                                 <Badge
@@ -787,7 +783,7 @@ export const InteractWorkspace = () => {
                                                 }
                                                 onClick={() => toggleConfig(id)}
                                             >
-                                                {t('interactWorkspace.varSettings', { defaultValue: '设置' })}
+                                                {t('interactWorkspace.varSettings')}
                                             </Button>
                                         </HStack>
                                     </HStack>
@@ -795,7 +791,7 @@ export const InteractWorkspace = () => {
                                     {/* Always-visible Live Playground Control */}
                                     <HStack spacing={2} align="center">
                                         <Text fontSize="2xs" color={mutedColor} flexShrink={0}>
-                                            {t('interactWorkspace.liveValueLabel', { defaultValue: '实时值' })}
+                                            {t('interactWorkspace.liveValueLabel')}
                                         </Text>
                                         <Box flex="1">
                                             {(type === 'text' || type === 'number') && (
@@ -964,11 +960,9 @@ export const InteractWorkspace = () => {
                     justify="space-between"
                 >
                     <Box>
-                        <Heading size="xs">{t('interactWorkspace.previewTitle', { defaultValue: '实时画布' })}</Heading>
+                        <Heading size="xs">{t('interactWorkspace.previewTitle')}</Heading>
                         <Text fontSize="2xs" color={mutedColor}>
-                            {t('interactWorkspace.previewSubtitle', {
-                                defaultValue: '点击画布或右上角图层选中图形，在右侧绑定变量',
-                            })}
+                            {t('interactWorkspace.previewSubtitle')}
                         </Text>
                     </Box>
                 </Flex>
@@ -1004,7 +998,7 @@ export const InteractWorkspace = () => {
                         onClick={() => setMobileTab('vars')}
                         data-testid="mobile-interact-tab-vars"
                     >
-                        {t('interactWorkspace.mobileTabVars', { defaultValue: '变量与试玩' })}
+                        {t('interactWorkspace.mobileTabVars')}
                         <Badge ml={1.5} fontSize="2xs" colorScheme={mobileTab === 'vars' ? 'whiteAlpha' : 'blue'}>
                             {param.components.length}
                         </Badge>
@@ -1018,7 +1012,7 @@ export const InteractWorkspace = () => {
                         onClick={() => setMobileTab('bindings')}
                         data-testid="mobile-interact-tab-bindings"
                     >
-                        {t('interactWorkspace.mobileTabBindings', { defaultValue: '图形属性绑定' })}
+                        {t('interactWorkspace.mobileTabBindings')}
                     </Button>
                 </HStack>
                 <Flex direction="column" flex="1" minH={0} overflow="hidden">

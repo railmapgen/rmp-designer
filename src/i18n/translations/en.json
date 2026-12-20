@@ -508,6 +508,58 @@
                 "stroke": "Ring Colour",
                 "fill": "Inner Fill"
             }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "Classic dual loop arrows",
+            "csmetroInt": "Two-tone opposing arrows",
+            "kunming2": "Dual arrows in pill",
+            "kunming3": "Three-tone arc arrows",
+            "wuhan2": "Vertical symmetric transfer",
+            "wuhan3": "3-way vortex transfer",
+            "hzmetro2": "Two-tone ring + arrow",
+            "hzmetro3": "Three-tone ring + arrows",
+            "concentricRing": "Out-of-station / intercity",
+            "directionArrow": "Direction marker"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · Stroke 0.5",
+                "colorRing3": "R3 · Stroke 1",
+                "beijing4": "R4 · Stroke 0.5",
+                "shanghai5": "R5 · Stroke 1",
+                "dashed4": "R4 · Dashed",
+                "transfer7": "R7 · Stroke 2",
+                "solidDot3": "R3 · Solid"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0.5",
+                "square3Sharp": "3×3 · Stroke 0.5",
+                "tickBar": "4×8 · Solid",
+                "capsuleInt": "15×9 · Rounded",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · Solid",
+                "jrBlack": "18×9 · Hub"
+            },
+            "polygon": {
+                "hexOutline": "White · Stroke 0.5",
+                "diamond": "Diamond · Stroke 1",
+                "arrow": "Solid arrow",
+                "hexSolid": "Solid · White border"
+            },
+            "path": {
+                "thin": "W0.5 · Round cap",
+                "mainLine": "W5 · Round cap",
+                "dashed": "W1.5 · Dashed",
+                "railBold": "W3 · Flat cap"
+            },
+            "text": {
+                "zhMain": "12px · Centre",
+                "enSub": "6.5px · Centre",
+                "badgeWhite": "7px · Bold white",
+                "mtrZh": "10px · MTR",
+                "jrJa": "10px · JR"
+            }
         }
     },
     "inspector": {
@@ -549,7 +601,9 @@
             "stroke": "Border Colour",
             "strokeWidth": "Border Width",
             "lineStyle": "Border Style",
-            "opacity": "Opacity"
+            "opacity": "Opacity",
+            "positionXY": "Position X / Y",
+            "textColor": "Text Colour"
         },
         "project": {
             "title": "Design Overview",
@@ -596,6 +650,31 @@
             "membersTitle": "Group Members",
             "sharedHint": "Changes below update all matching members in this group; differing values show \"...\". Drag on canvas to move together.",
             "backToGroup": "Back to Group \"{{name}}\""
+        },
+        "lineStyles": {
+            "solid": "Solid",
+            "dash": "Dashed",
+            "shortDash": "Fine dashed",
+            "longDash": "Long dashed",
+            "dot": "Dotted",
+            "dashdot": "Dash-dot"
+        },
+        "align": {
+            "left": "Align left",
+            "center": "Align centre",
+            "right": "Align right"
+        },
+        "fontStyles": {
+            "zh": "Chinese Sans (RMP)",
+            "en": "English Standard (RMP)",
+            "mtrZh": "MTR Chinese",
+            "mtrEn": "MTR English",
+            "tokyoEn": "Tokyo Metro Alphanumeric",
+            "jreastJa": "JR East Japanese",
+            "jreastEn": "JR East English",
+            "mrt": "Singapore MRT",
+            "tube": "London Underground",
+            "berlin": "Berlin Transit"
         }
     },
     "importSvg": {
@@ -655,7 +734,15 @@
         "anatomyHint": "Click any part above to link",
         "anatomyCurrent": "Active",
         "mobileTabVars": "Variables",
-        "mobileTabBindings": "Bindings"
+        "mobileTabBindings": "Bindings",
+        "quickOps": {
+            "round": "Round",
+            "if": "If ? :"
+        },
+        "boundVarCount": "{{count}} vars",
+        "defaultOptionA": "Option A",
+        "defaultOptionB": "Option B",
+        "defaultSampleText": "Sample text"
     },
     "publishWorkspace": {
         "bgWhite": "Light",
@@ -700,5 +787,10 @@
     "contextMenu": {
         "group": "Group",
         "ungroup": "Ungroup"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "Stroke {{value}}"
+        }
     }
 }

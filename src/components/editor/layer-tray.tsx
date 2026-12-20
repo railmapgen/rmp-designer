@@ -56,29 +56,27 @@ import { nanoid } from '../../util/helper';
 import { useWindowSize } from '../../util/hook';
 
 export const getFriendlyElemTypeName = (elem: SvgsElem, t: (key: string, opts?: any) => string): string => {
-    if (elem.isPattern) return t('elemTypes.pattern', { defaultValue: '图案' });
+    if (elem.isPattern) return t('elemTypes.pattern');
     if (
         elem.type === 'path' &&
         (SMOOTH_PATH_DATA_ATTR in elem.attrs || SMOOTH_PATH_DATA_ATTR in (elem.attrBindings ?? {}))
     ) {
-        return t('elemTypes.smoothPath', { defaultValue: '平滑路径' });
+        return t('elemTypes.smoothPath');
     }
-    const map: Record<string, { key: string; fallback: string }> = {
-        rect: { key: 'elemTypes.rect', fallback: '矩形' },
-        circle: { key: 'elemTypes.circle', fallback: '圆形' },
-        ellipse: { key: 'elemTypes.ellipse', fallback: '椭圆' },
-        polygon: { key: 'elemTypes.polygon', fallback: '多边形' },
-        polyline: { key: 'elemTypes.polyline', fallback: '折线' },
-        path: { key: 'elemTypes.path', fallback: '线条' },
-        line: { key: 'elemTypes.line', fallback: '直线' },
-        text: { key: 'elemTypes.text', fallback: '文字' },
-        tspan: { key: 'elemTypes.text', fallback: '文字' },
-        g: { key: 'elemTypes.group', fallback: '组合' },
+    const map: Record<string, string> = {
+        rect: 'elemTypes.rect',
+        circle: 'elemTypes.circle',
+        ellipse: 'elemTypes.ellipse',
+        polygon: 'elemTypes.polygon',
+        polyline: 'elemTypes.polyline',
+        path: 'elemTypes.path',
+        line: 'elemTypes.line',
+        text: 'elemTypes.text',
+        tspan: 'elemTypes.text',
+        g: 'elemTypes.group',
     };
     const matched = map[elem.type];
-    return matched
-        ? t(matched.key, { defaultValue: matched.fallback })
-        : t('elemTypes.other', { defaultValue: '图形' });
+    return matched ? t(matched) : t('elemTypes.other');
 };
 
 export const ElemTypeIcon = (props: { elem: SvgsElem }) => {
@@ -325,8 +323,8 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
                         {!isInteractMode && (isSelected || isHovered) && (
                             <HStack spacing={0.5} onClick={e => e.stopPropagation()} flexShrink={0}>
                                 <IconButton
-                                    aria-label={t('layerTray.moveUp', { defaultValue: '上移一层' })}
-                                    title={t('layerTray.moveUp', { defaultValue: '上移一层' })}
+                                    aria-label={t('layerTray.moveUp')}
+                                    title={t('layerTray.moveUp')}
                                     icon={<MdArrowUpward size={12} />}
                                     size="xs"
                                     variant="ghost"
@@ -336,8 +334,8 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
                                     onClick={() => handleMove(origIndex, 1, parentPath)}
                                 />
                                 <IconButton
-                                    aria-label={t('layerTray.moveDown', { defaultValue: '下移一层' })}
-                                    title={t('layerTray.moveDown', { defaultValue: '下移一层' })}
+                                    aria-label={t('layerTray.moveDown')}
+                                    title={t('layerTray.moveDown')}
                                     icon={<MdArrowDownward size={12} />}
                                     size="xs"
                                     variant="ghost"
@@ -362,8 +360,8 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
                                     }}
                                 />
                                 <IconButton
-                                    aria-label={t('layerTray.delete', { defaultValue: '删除' })}
-                                    title={t('layerTray.delete', { defaultValue: '删除' })}
+                                    aria-label={t('layerTray.delete')}
+                                    title={t('layerTray.delete')}
                                     icon={<MdDeleteOutline size={12} />}
                                     size="xs"
                                     variant="ghost"
@@ -417,18 +415,14 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
                     <HStack spacing={1.5}>
                         <MdLayers size={16} />
                         <Text fontSize="xs" fontWeight="bold">
-                            {t('layerTray.title', { defaultValue: '图层' })}
+                            {t('layerTray.title')}
                         </Text>
                         <Badge fontSize="2xs" borderRadius="full" px={1.5}>
                             {param.svgs.length}
                         </Badge>
                     </HStack>
                     <IconButton
-                        aria-label={
-                            isOpen
-                                ? t('layerTray.collapse', { defaultValue: '收起图层' })
-                                : t('layerTray.expand', { defaultValue: '展开图层' })
-                        }
+                        aria-label={isOpen ? t('layerTray.collapse') : t('layerTray.expand')}
                         icon={
                             isOpen ? (
                                 <MdExpandLess size={16} />
@@ -449,14 +443,12 @@ export const LayerTray = (props: { mode?: 'edit' | 'interact' } = {}) => {
                             <VStack spacing={2} align="stretch">
                                 <ComplexSvgNotice count={svgNodeCount} limit={MAX_EDITABLE_SVG_NODE_COUNT} />
                                 <Button size="xs" colorScheme="purple" onClick={handleConvertLegacyToPattern}>
-                                    {t('layerTray.convertToPattern', { defaultValue: '转为整体图案节点以恢复编辑' })}
+                                    {t('layerTray.convertToPattern')}
                                 </Button>
                             </VStack>
                         ) : param.svgs.length === 0 ? (
                             <Text fontSize="xs" color={mutedColor} textAlign="center" py={4} px={2}>
-                                {t('layerTray.empty', {
-                                    defaultValue: '还没有图形，点击左侧工具在画布上拖拽绘制吧',
-                                })}
+                                {t('layerTray.empty')}
                             </Text>
                         ) : (
                             <VStack spacing={0.5} align="stretch">

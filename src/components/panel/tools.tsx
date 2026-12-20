@@ -43,15 +43,15 @@ const TOOL_SHORTCUTS: Partial<Record<SvgsType, string>> = {
     [SvgsType.Text]: 'T',
 };
 
-const TOOL_LABELS: Record<SvgsType, { key: string; fallback: string }> = {
-    [SvgsType.Rect]: { key: 'panel.tools.rect', fallback: '矩形' },
-    [SvgsType.Circle]: { key: 'panel.tools.circle', fallback: '圆形' },
-    [SvgsType.Polygon]: { key: 'panel.tools.polygon', fallback: '多边形' },
-    [SvgsType.Path]: { key: 'panel.tools.path', fallback: '线条' },
-    [SvgsType.Text]: { key: 'panel.tools.text', fallback: '文字' },
-    [SvgsType.Pattern]: { key: 'panel.tools.pattern', fallback: '图案' },
-    [SvgsType.G]: { key: 'panel.tools.group', fallback: '组合' },
-    [SvgsType.Any]: { key: 'panel.tools.any', fallback: '自定义' },
+const TOOL_LABELS: Record<SvgsType, string> = {
+    [SvgsType.Rect]: 'panel.tools.rect',
+    [SvgsType.Circle]: 'panel.tools.circle',
+    [SvgsType.Polygon]: 'panel.tools.polygon',
+    [SvgsType.Path]: 'panel.tools.path',
+    [SvgsType.Text]: 'panel.tools.text',
+    [SvgsType.Pattern]: 'panel.tools.pattern',
+    [SvgsType.G]: 'panel.tools.group',
+    [SvgsType.Any]: 'panel.tools.any',
 };
 
 const IconCell = (props: { children: React.ReactNode; isExpanded: boolean }) => (
@@ -72,9 +72,9 @@ export const ToolsPanel = () => {
     const handleSelectShape = (type: SvgsType) => dispatch(setMode(mode === `svgs-${type}` ? 'free' : `svgs-${type}`));
     const handleSmoothPathClick = () => dispatch(setMode(mode === 'draw-smooth-path' ? 'free' : 'draw-smooth-path'));
 
-    const selectLabel = t('panel.tools.select', { defaultValue: '选择 (V)' });
-    const marqueeSelectLabel = t('panel.tools.multiSelect', { defaultValue: '框选多选' });
-    const smoothPathLabel = t('panel.tools.smoothPath', { defaultValue: '平滑路径' });
+    const selectLabel = t('panel.tools.select');
+    const marqueeSelectLabel = t('panel.tools.multiSelect');
+    const smoothPathLabel = t('panel.tools.smoothPath');
 
     return (
         <Flex
@@ -94,9 +94,7 @@ export const ToolsPanel = () => {
             className="tools"
         >
             <Tooltip
-                label={
-                    isExpanded ? t('panel.tools.showLess') : t('panel.tools.expand', { defaultValue: '展开工具名称' })
-                }
+                label={isExpanded ? t('panel.tools.showLess') : t('panel.tools.expand')}
                 placement="right"
                 isDisabled={isExpanded}
             >
@@ -133,7 +131,7 @@ export const ToolsPanel = () => {
                     </IconCell>
                     {isExpanded && (
                         <Text pr={3} noOfLines={1}>
-                            {t('panel.tools.selectShort', { defaultValue: '选择' })}
+                            {t('panel.tools.selectShort')}
                         </Text>
                     )}
                 </Button>
@@ -163,8 +161,7 @@ export const ToolsPanel = () => {
             {/* Core shape & pattern tools */}
             <Flex direction="column" overflowY="auto" overflowX="hidden" className="tools">
                 {TOOL_ORDER.map(type => {
-                    const labelInfo = TOOL_LABELS[type];
-                    const name = t(labelInfo.key, { defaultValue: labelInfo.fallback });
+                    const name = t(TOOL_LABELS[type]);
                     const shortcut = TOOL_SHORTCUTS[type];
                     const tooltipText = shortcut ? `${name} (${shortcut})` : name;
                     const active = mode === `svgs-${type}`;

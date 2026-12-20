@@ -170,10 +170,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
             }
 
             toast({
-                title: t('publishWorkspace.pickedWorkToast', {
-                    id: pickedId,
-                    defaultValue: `已关联画廊作品 #${pickedId}，可直接提交更新`,
-                }),
+                title: t('publishWorkspace.pickedWorkToast', { id: pickedId }),
                 status: 'info',
                 duration: 4000,
                 isClosable: true,
@@ -221,13 +218,8 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
             }
             toast({
                 title: isUpdateMode
-                    ? t('publishWorkspace.updateSuccess', {
-                          id: galleryDraft.id,
-                          defaultValue: `作品 #${galleryDraft.id} 更新成功！`,
-                      })
-                    : t('publishWorkspace.publishSuccess', {
-                          defaultValue: '已成功发布到画廊！',
-                      }),
+                    ? t('publishWorkspace.updateSuccess', { id: galleryDraft.id })
+                    : t('publishWorkspace.publishSuccess'),
                 status: 'success',
                 duration: 6000,
                 isClosable: true,
@@ -241,16 +233,14 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
         try {
             await navigator.clipboard.writeText(exportedCode);
             toast({
-                title: t('publishWorkspace.copiedToast', {
-                    defaultValue: '已复制作品导出代码，可直接粘贴到 RMP 中使用',
-                }),
+                title: t('publishWorkspace.copiedToast'),
                 status: 'success',
                 duration: 3000,
                 isClosable: true,
             });
         } catch {
             toast({
-                title: t('publishWorkspace.copyFailedToast', { defaultValue: '复制失败，请展开下方代码框手动复制' }),
+                title: t('publishWorkspace.copyFailedToast'),
                 status: 'warning',
                 duration: 4000,
                 isClosable: true,
@@ -323,29 +313,17 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
     const validationHintText = (() => {
         switch (publishValidation.reason) {
             case 'notLoggedIn':
-                return t('publishWorkspace.needLoginHint', {
-                    defaultValue: '请先登录 Rail Map Toolkit 账号后再发布或更新画廊作品',
-                });
+                return t('publishWorkspace.needLoginHint');
             case 'hasErrors':
-                return t('publishWorkspace.fixErrorsFirst', {
-                    defaultValue: '请先修复上方配置问题后再发布到画廊',
-                });
+                return t('publishWorkspace.fixErrorsFirst');
             case 'emptyCanvas':
-                return t('publishWorkspace.emptyCanvasHint', {
-                    defaultValue: '画布为空，请先返回「编辑」页面绘制或上传图形',
-                });
+                return t('publishWorkspace.emptyCanvasHint');
             case 'missingEnName':
-                return t('publishWorkspace.needEnNameHint', {
-                    defaultValue: '请至少填写包含英文字母或数字的英文名称（English）',
-                });
+                return t('publishWorkspace.needEnNameHint');
             case 'missingEnDesc':
-                return t('publishWorkspace.needEnDescHint', {
-                    defaultValue: '填写多语言描述时，需要同时提供英文描述（English）',
-                });
+                return t('publishWorkspace.needEnDescHint');
             case 'invalidId':
-                return t('publishWorkspace.needWorkIdHint', {
-                    defaultValue: '请从画廊选择或输入有效的待更新作品 ID',
-                });
+                return t('publishWorkspace.needWorkIdHint');
             default:
                 return undefined;
         }
@@ -409,9 +387,9 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                     <ButtonGroup size="xs" isAttached variant="outline">
                         {(
                             [
-                                ['white', t('publishWorkspace.bgWhite', { defaultValue: '浅底' })],
-                                ['grid', t('publishWorkspace.bgGrid', { defaultValue: '网格' })],
-                                ['dark', t('publishWorkspace.bgDark', { defaultValue: '深底' })],
+                                ['white', t('publishWorkspace.bgWhite')],
+                                ['grid', t('publishWorkspace.bgGrid')],
+                                ['dark', t('publishWorkspace.bgDark')],
                             ] as const
                         ).map(([modeKey, label]) => (
                             <Button
@@ -558,22 +536,13 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                             <Box>
                                 <AlertTitle fontSize="sm">
                                     {isRmpImportMode
-                                        ? t('publishWorkspace.rmpImportReadyTitle', {
-                                              defaultValue: '检查通过，可以导入到 RMP',
-                                          })
-                                        : t('publishWorkspace.readyTitle', {
-                                              defaultValue: '检查通过，可以导出或发布',
-                                          })}
+                                        ? t('publishWorkspace.rmpImportReadyTitle')
+                                        : t('publishWorkspace.readyTitle')}
                                 </AlertTitle>
                                 <AlertDescription fontSize="xs">
                                     {isRmpImportMode
-                                        ? t('publishWorkspace.rmpImportReadyDesc', {
-                                              defaultValue: '调整名称或变换参数后，点击下方按钮即可直接导入到 RMP。',
-                                          })
-                                        : t('publishWorkspace.readyDesc', {
-                                              defaultValue:
-                                                  '所有图形与变量均可正常渲染，可直接发布到画廊或导出到 RMP。',
-                                          })}
+                                        ? t('publishWorkspace.rmpImportReadyDesc')
+                                        : t('publishWorkspace.readyDesc')}
                                 </AlertDescription>
                             </Box>
                         </Alert>
@@ -582,10 +551,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                             <AlertIcon mt={0.5} />
                             <VStack align="stretch" spacing={1} flex="1">
                                 <AlertTitle fontSize="sm">
-                                    {t('publishWorkspace.errorTitle', {
-                                        count: errorList.length,
-                                        defaultValue: `发现 ${errorList.length} 处配置问题，请先修复`,
-                                    })}
+                                    {t('publishWorkspace.errorTitle', { count: errorList.length })}
                                 </AlertTitle>
                                 {errorList.map(([id, msg]) => (
                                     <HStack key={id} justify="space-between" fontSize="xs">
@@ -597,7 +563,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                                 colorScheme="red"
                                                 onClick={() => handleJumpToError(id)}
                                             >
-                                                {t('publishWorkspace.fixNow', { defaultValue: '去修复' })}
+                                                {t('publishWorkspace.fixNow')}
                                             </Button>
                                         )}
                                     </HStack>
@@ -618,11 +584,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                         >
                             <HStack justify="space-between" mb={2.5} flexWrap="wrap" gap={1.5}>
                                 <HStack spacing={1.5}>
-                                    <Heading size="xs">
-                                        {t('publishWorkspace.gallerySectionTitle', {
-                                            defaultValue: '发布与更新画廊作品',
-                                        })}
-                                    </Heading>
+                                    <Heading size="xs">{t('publishWorkspace.gallerySectionTitle')}</Heading>
                                     {isUpdateMode && galleryDraft.id > 0 && (
                                         <Badge colorScheme="teal" fontSize="2xs" borderRadius="full">
                                             #{galleryDraft.id}
@@ -630,7 +592,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                     )}
                                     {lastPublishedId && lastPublishedId === galleryDraft.id && (
                                         <Badge colorScheme="green" fontSize="2xs" borderRadius="full">
-                                            {t('publishWorkspace.syncedBadge', { defaultValue: '已同步' })}
+                                            {t('publishWorkspace.syncedBadge')}
                                         </Badge>
                                     )}
                                 </HStack>
@@ -643,7 +605,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                         onClick={() => dispatch(setGalleryDraft({ id: -1 }))}
                                         data-testid="gallery-mode-new"
                                     >
-                                        {t('publishWorkspace.modeNew', { defaultValue: '发布新作品' })}
+                                        {t('publishWorkspace.modeNew')}
                                     </Button>
                                     <Button
                                         variant={isUpdateMode ? 'solid' : 'outline'}
@@ -655,7 +617,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                         }}
                                         data-testid="gallery-mode-update"
                                     >
-                                        {t('publishWorkspace.modeUpdate', { defaultValue: '更新已有作品' })}
+                                        {t('publishWorkspace.modeUpdate')}
                                     </Button>
                                 </ButtonGroup>
                             </HStack>
@@ -703,7 +665,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                                 }}
                                                 data-testid="gallery-pick-existing-btn"
                                             >
-                                                {t('publishWorkspace.pickFromGallery', { defaultValue: '从画廊选择' })}
+                                                {t('publishWorkspace.pickFromGallery')}
                                             </Button>
                                         </HStack>
                                     </Box>
@@ -727,18 +689,14 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                                     colorScheme="blue"
                                                     onClick={() => updateNameLang('en', param.label)}
                                                 >
-                                                    {t('publishWorkspace.useProjectName', {
-                                                        defaultValue: '填入作品名',
-                                                    })}
+                                                    {t('publishWorkspace.useProjectName')}
                                                 </Button>
                                             )}
                                     </HStack>
                                     <MultiLangEntryCard
                                         inputType="input"
                                         testIdPrefix="gallery-name"
-                                        placeholder={t('publishWorkspace.namePlaceholder', {
-                                            defaultValue: '作品名称（英文必填）',
-                                        })}
+                                        placeholder={t('publishWorkspace.namePlaceholder')}
                                         translations={Object.entries(galleryDraft.name) as Array<[string, string]>}
                                         onUpdate={updateNameLang}
                                         onLangSwitch={switchNameLang}
@@ -754,9 +712,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                     <MultiLangEntryCard
                                         inputType="textarea"
                                         testIdPrefix="gallery-desc"
-                                        placeholder={t('publishWorkspace.descPlaceholder', {
-                                            defaultValue: '简要介绍用途、适用线路或可调变量（可选）',
-                                        })}
+                                        placeholder={t('publishWorkspace.descPlaceholder')}
                                         translations={Object.entries(galleryDraft.desc) as Array<[string, string]>}
                                         onUpdate={updateDescLang}
                                         onLangSwitch={switchDescLang}
@@ -783,14 +739,9 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                 >
                                     {isUpdateMode
                                         ? galleryDraft.id > 0
-                                            ? t('publishWorkspace.submitUpdateBtn', {
-                                                  id: galleryDraft.id,
-                                                  defaultValue: `提交修改（更新画廊作品 #${galleryDraft.id}）`,
-                                              })
-                                            : t('publishWorkspace.modeUpdate', { defaultValue: '更新已有作品' })
-                                        : t('publishWorkspace.submitNewBtn', {
-                                              defaultValue: '发布新作品到画廊',
-                                          })}
+                                            ? t('publishWorkspace.submitUpdateBtn', { id: galleryDraft.id })
+                                            : t('publishWorkspace.modeUpdate')
+                                        : t('publishWorkspace.submitNewBtn')}
                                 </Button>
                             </VStack>
                         </Box>
@@ -799,12 +750,12 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                     {/* Basic info & Global transform tuning */}
                     <Box p={3} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={panelBg}>
                         <Heading size="xs" mb={2.5}>
-                            {t('publishWorkspace.basicInfo', { defaultValue: '作品信息' })}
+                            {t('publishWorkspace.basicInfo')}
                         </Heading>
                         <VStack align="stretch" spacing={2.5}>
                             <Box>
                                 <Text fontSize="xs" mb={1} fontWeight="medium">
-                                    {t('inspector.project.name', { defaultValue: '作品名称' })}
+                                    {t('inspector.project.name')}
                                 </Text>
                                 <Input
                                     size="sm"
@@ -815,7 +766,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                             </Box>
                             <Box>
                                 <Text fontSize="xs" mb={1} fontWeight="medium">
-                                    {t('inspector.project.purpose', { defaultValue: '组件用途' })}
+                                    {t('inspector.project.purpose')}
                                 </Text>
                                 <Select
                                     size="sm"
@@ -823,14 +774,8 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                     value={param.type}
                                     onChange={e => dispatch(setType(e.target.value as 'MiscNode' | 'Station'))}
                                 >
-                                    <option value="Station">
-                                        {t('inspector.project.typeStation', {
-                                            defaultValue: '车站节点（可自动连接线路）',
-                                        })}
-                                    </option>
-                                    <option value="MiscNode">
-                                        {t('inspector.project.typeMisc', { defaultValue: '装饰 / 标识（自由摆放）' })}
-                                    </option>
+                                    <option value="Station">{t('inspector.project.typeStation')}</option>
+                                    <option value="MiscNode">{t('inspector.project.typeMisc')}</option>
                                 </Select>
                             </Box>
                         </VStack>
@@ -839,9 +784,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                     {/* Global transform tuning */}
                     <Box p={3} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={panelBg}>
                         <HStack justify="space-between" mb={2.5}>
-                            <Heading size="xs">
-                                {t('publishWorkspace.transformTitle', { defaultValue: '成品位置与比例微调' })}
-                            </Heading>
+                            <Heading size="xs">{t('publishWorkspace.transformTitle')}</Heading>
                             <HStack spacing={1}>
                                 <Button
                                     size="xs"
@@ -850,7 +793,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                     isDisabled={param.svgs.length === 0}
                                     onClick={handleAutoCenter}
                                 >
-                                    {t('publishWorkspace.autoCenter', { defaultValue: '自动居中' })}
+                                    {t('publishWorkspace.autoCenter')}
                                 </Button>
                                 <Button
                                     size="xs"
@@ -858,7 +801,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                     leftIcon={<MdRestartAlt />}
                                     onClick={() => dispatch(setTransform(defaultTransform))}
                                 >
-                                    {t('publishWorkspace.resetTransform', { defaultValue: '重置' })}
+                                    {t('publishWorkspace.resetTransform')}
                                 </Button>
                             </HStack>
                         </HStack>
@@ -968,7 +911,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                             onClick={handleImportToRmp}
                             data-testid="rmp-app-clip-import-btn"
                         >
-                            {t('publishWorkspace.importToRmp', { defaultValue: '导入到 RMP' })}
+                            {t('publishWorkspace.importToRmp')}
                         </Button>
                     ) : (
                         <>
@@ -981,9 +924,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                     isDisabled={errorList.length > 0}
                                     onClick={() => void handleCopyCode()}
                                 >
-                                    {t('publishWorkspace.copyExportCode', {
-                                        defaultValue: '复制成品代码（导出到 RMP）',
-                                    })}
+                                    {t('publishWorkspace.copyExportCode')}
                                 </Button>
                                 <Button
                                     size="sm"
@@ -991,7 +932,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                     leftIcon={<MdDownload />}
                                     onClick={handleDownloadJson}
                                 >
-                                    {t('publishWorkspace.downloadBackup', { defaultValue: '保存本地项目文件' })}
+                                    {t('publishWorkspace.downloadBackup')}
                                 </Button>
                             </VStack>
 
@@ -1000,7 +941,7 @@ export const PublishWorkspace = (props: { mode?: 'publish' | 'rmp-import' }) => 
                                 <AccordionItem borderWidth="1px" borderColor={borderColor} borderRadius="md">
                                     <AccordionButton py={2} px={3}>
                                         <Text flex="1" textAlign="left" fontSize="xs" color={mutedColor}>
-                                            {t('publishWorkspace.viewRawCode', { defaultValue: '查看导出的成品代码' })}
+                                            {t('publishWorkspace.viewRawCode')}
                                         </Text>
                                         <AccordionIcon />
                                     </AccordionButton>

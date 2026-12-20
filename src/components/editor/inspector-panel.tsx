@@ -156,7 +156,7 @@ export const InspectorPanel = (props: {
     };
 
     const handleGroupSelected = () => {
-        const result = groupSelectedSvgs(param.svgs, selected, t('elemTypes.group', { defaultValue: '组合' }));
+        const result = groupSelectedSvgs(param.svgs, selected, t('elemTypes.group'));
         if (!result) return;
         dispatch(backupParam(param));
         dispatch(setSvgs(result.svgs));
@@ -245,12 +245,10 @@ export const InspectorPanel = (props: {
                 <VStack align="stretch" spacing={4}>
                     <Box>
                         <Heading size="sm" mb={1}>
-                            {t('inspector.project.title', { defaultValue: '作品设置' })}
+                            {t('inspector.project.title')}
                         </Heading>
                         <Text fontSize="xs" color={mutedColor}>
-                            {t('inspector.project.hint', {
-                                defaultValue: '在画布或右上角「图层」中点选一个图形，即可套用样式预设和调节参数。',
-                            })}
+                            {t('inspector.project.hint')}
                         </Text>
                     </Box>
 
@@ -265,7 +263,7 @@ export const InspectorPanel = (props: {
                     >
                         <Box>
                             <Text fontSize="xs" fontWeight="medium" mb={1}>
-                                {t('inspector.project.name', { defaultValue: '作品名称' })}
+                                {t('inspector.project.name')}
                             </Text>
                             <Input
                                 size="sm"
@@ -277,7 +275,7 @@ export const InspectorPanel = (props: {
 
                         <Box>
                             <Text fontSize="xs" fontWeight="medium" mb={1}>
-                                {t('inspector.project.purpose', { defaultValue: '组件用途' })}
+                                {t('inspector.project.purpose')}
                             </Text>
                             <Select
                                 size="sm"
@@ -285,12 +283,8 @@ export const InspectorPanel = (props: {
                                 value={param.type}
                                 onChange={e => dispatch(setType(e.target.value as 'MiscNode' | 'Station'))}
                             >
-                                <option value="Station">
-                                    {t('inspector.project.typeStation', { defaultValue: '车站节点（可自动连接线路）' })}
-                                </option>
-                                <option value="MiscNode">
-                                    {t('inspector.project.typeMisc', { defaultValue: '装饰 / 标识（自由摆放）' })}
-                                </option>
+                                <option value="Station">{t('inspector.project.typeStation')}</option>
+                                <option value="MiscNode">{t('inspector.project.typeMisc')}</option>
                             </Select>
                         </Box>
                     </VStack>
@@ -313,10 +307,8 @@ export const InspectorPanel = (props: {
                         }> = [
                             {
                                 key: 'horizontal',
-                                label: t('inspector.previewLines.horizontal', { defaultValue: '横线' }),
-                                tooltip: t('inspector.previewLines.horizontalTip', {
-                                    defaultValue: '预览水平 5px 标准线路',
-                                }),
+                                label: t('inspector.previewLines.horizontal'),
+                                tooltip: t('inspector.previewLines.horizontalTip'),
                                 x1: 4,
                                 y1: 14,
                                 x2: 32,
@@ -324,10 +316,8 @@ export const InspectorPanel = (props: {
                             },
                             {
                                 key: 'vertical',
-                                label: t('inspector.previewLines.vertical', { defaultValue: '竖线' }),
-                                tooltip: t('inspector.previewLines.verticalTip', {
-                                    defaultValue: '预览垂直 5px 标准线路',
-                                }),
+                                label: t('inspector.previewLines.vertical'),
+                                tooltip: t('inspector.previewLines.verticalTip'),
                                 x1: 18,
                                 y1: 3,
                                 x2: 18,
@@ -335,10 +325,8 @@ export const InspectorPanel = (props: {
                             },
                             {
                                 key: 'diag45',
-                                label: t('inspector.previewLines.diag45', { defaultValue: '斜 45°' }),
-                                tooltip: t('inspector.previewLines.diag45Tip', {
-                                    defaultValue: '预览 45°（左下至右上）5px 标准线路',
-                                }),
+                                label: t('inspector.previewLines.diag45'),
+                                tooltip: t('inspector.previewLines.diag45Tip'),
                                 x1: 6,
                                 y1: 24,
                                 x2: 30,
@@ -346,10 +334,8 @@ export const InspectorPanel = (props: {
                             },
                             {
                                 key: 'diag135',
-                                label: t('inspector.previewLines.diag135', { defaultValue: '反 45°' }),
-                                tooltip: t('inspector.previewLines.diag135Tip', {
-                                    defaultValue: '预览 135°（左上至右下）5px 标准线路',
-                                }),
+                                label: t('inspector.previewLines.diag135'),
+                                tooltip: t('inspector.previewLines.diag135Tip'),
                                 x1: 6,
                                 y1: 4,
                                 x2: 30,
@@ -369,7 +355,7 @@ export const InspectorPanel = (props: {
                                 <HStack justify="space-between" mb={2}>
                                     <HStack spacing={1.5}>
                                         <Text fontSize="xs" fontWeight="bold" color={mutedColor}>
-                                            {t('inspector.previewLines.title', { defaultValue: '参考线段预览' })}
+                                            {t('inspector.previewLines.title')}
                                         </Text>
                                         <Badge colorScheme="red" variant="subtle" fontSize="2xs" borderRadius="full">
                                             5px
@@ -395,8 +381,8 @@ export const InspectorPanel = (props: {
                                         data-testid="preview-lines-toggle-all"
                                     >
                                         {allOn
-                                            ? t('inspector.previewLines.clearAll', { defaultValue: '全关' })
-                                            : t('inspector.previewLines.enableAll', { defaultValue: '全开' })}
+                                            ? t('inspector.previewLines.clearAll')
+                                            : t('inspector.previewLines.enableAll')}
                                     </Button>
                                 </HStack>
 
@@ -500,7 +486,7 @@ export const InspectorPanel = (props: {
 
                     <VStack align="stretch" spacing={2}>
                         <Text fontSize="xs" fontWeight="bold" color={mutedColor}>
-                            {t('inspector.project.quickActions', { defaultValue: '快捷开始' })}
+                            {t('inspector.project.quickActions')}
                         </Text>
                         <Button
                             size="sm"
@@ -510,7 +496,7 @@ export const InspectorPanel = (props: {
                             justifyContent="flex-start"
                             onClick={onOpenSvgImport}
                         >
-                            {t('inspector.project.uploadSvg', { defaultValue: '上传本地 SVG（组件或图案）' })}
+                            {t('inspector.project.uploadSvg')}
                         </Button>
                         <Button
                             size="sm"
@@ -528,33 +514,18 @@ export const InspectorPanel = (props: {
                             justifyContent="flex-start"
                             onClick={handleResetView}
                         >
-                            {t('inspector.project.resetView', { defaultValue: '回到画布中心 (0, 0)' })}
+                            {t('inspector.project.resetView')}
                         </Button>
                     </VStack>
 
                     <Box p={3} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={cardBg}>
                         <Text fontSize="xs" fontWeight="bold" mb={1.5}>
-                            {t('inspector.tips.title', { defaultValue: '使用小贴士' })}
+                            {t('inspector.tips.title')}
                         </Text>
                         <VStack align="stretch" spacing={1} fontSize="xs" color={mutedColor}>
-                            <Text>
-                                •{' '}
-                                {t('inspector.tips.draw', {
-                                    defaultValue: '左侧选好图形后，在画布按住拖拽即可画出任意大小。',
-                                })}
-                            </Text>
-                            <Text>
-                                •{' '}
-                                {t('inspector.tips.select', {
-                                    defaultValue: '先点击选中图形，再拖动蓝色/橙色小圆点调整尺寸与圆角。',
-                                })}
-                            </Text>
-                            <Text>
-                                •{' '}
-                                {t('inspector.tips.snap', {
-                                    defaultValue: '拖动时自动触发智能对齐；按住 Alt/Option 可自由微调。',
-                                })}
-                            </Text>
+                            <Text>• {t('inspector.tips.draw')}</Text>
+                            <Text>• {t('inspector.tips.select')}</Text>
+                            <Text>• {t('inspector.tips.snap')}</Text>
                         </VStack>
                     </Box>
                 </VStack>
@@ -569,12 +540,7 @@ export const InspectorPanel = (props: {
                     return (
                         <VStack align="stretch" spacing={3}>
                             <HStack justify="space-between">
-                                <Heading size="sm">
-                                    {t('inspector.multi.title', {
-                                        count: selectedIds.length,
-                                        defaultValue: `已选中 ${selectedIds.length} 个图形`,
-                                    })}
-                                </Heading>
+                                <Heading size="sm">{t('inspector.multi.title', { count: selectedIds.length })}</Heading>
                                 <Badge colorScheme="blue">{selectedIds.length}</Badge>
                             </HStack>
 
@@ -586,47 +552,31 @@ export const InspectorPanel = (props: {
                                     onClick={handleGroupSelected}
                                     data-testid="inspector-group-btn"
                                 >
-                                    {t('contextMenu.group', { defaultValue: '组合为一组' })}
+                                    {t('contextMenu.group')}
                                 </Button>
                             )}
 
                             <Box p={3} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={cardBg}>
                                 <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                                    {t('inspector.multi.alignTitle', { defaultValue: '一键对齐' })}
+                                    {t('inspector.multi.alignTitle')}
                                 </Text>
                                 <SimpleGrid columns={3} spacing={1.5}>
                                     {(
                                         [
-                                            [
-                                                'left',
-                                                <MdAlignHorizontalLeft key="l" />,
-                                                t('inspector.multi.left', { defaultValue: '左对齐' }),
-                                            ],
+                                            ['left', <MdAlignHorizontalLeft key="l" />, t('inspector.multi.left')],
                                             [
                                                 'centerX',
                                                 <MdAlignHorizontalCenter key="cx" />,
-                                                t('inspector.multi.centerX', { defaultValue: '水平居中' }),
+                                                t('inspector.multi.centerX'),
                                             ],
-                                            [
-                                                'right',
-                                                <MdAlignHorizontalRight key="r" />,
-                                                t('inspector.multi.right', { defaultValue: '右对齐' }),
-                                            ],
-                                            [
-                                                'top',
-                                                <MdAlignVerticalTop key="t" />,
-                                                t('inspector.multi.top', { defaultValue: '顶对齐' }),
-                                            ],
+                                            ['right', <MdAlignHorizontalRight key="r" />, t('inspector.multi.right')],
+                                            ['top', <MdAlignVerticalTop key="t" />, t('inspector.multi.top')],
                                             [
                                                 'centerY',
                                                 <MdAlignVerticalCenter key="cy" />,
-                                                t('inspector.multi.centerY', { defaultValue: '垂直居中' }),
+                                                t('inspector.multi.centerY'),
                                             ],
-                                            [
-                                                'bottom',
-                                                <MdAlignVerticalBottom key="b" />,
-                                                t('inspector.multi.bottom', { defaultValue: '底对齐' }),
-                                            ],
+                                            ['bottom', <MdAlignVerticalBottom key="b" />, t('inspector.multi.bottom')],
                                         ] as Array<[AlignKind, JSX.Element, string]>
                                     ).map(([kind, icon, title]) => (
                                         <Tooltip key={kind} label={title}>
@@ -669,7 +619,7 @@ export const InspectorPanel = (props: {
                                     variant="outline"
                                     onClick={handleDeleteSelected}
                                 >
-                                    {t('layerTray.delete', { defaultValue: '删除' })}
+                                    {t('layerTray.delete')}
                                 </Button>
                             </HStack>
                         </VStack>
@@ -725,9 +675,9 @@ export const InspectorPanel = (props: {
                                 <Badge colorScheme="blue" flexShrink={0}>
                                     {children.length}
                                 </Badge>
-                                <Tooltip label={t('contextMenu.ungroup', { defaultValue: '取消组合' })}>
+                                <Tooltip label={t('contextMenu.ungroup')}>
                                     <IconButton
-                                        aria-label={t('contextMenu.ungroup', { defaultValue: '取消组合' })}
+                                        aria-label={t('contextMenu.ungroup')}
                                         icon={<MdLayersClear />}
                                         size="sm"
                                         variant="ghost"
@@ -735,9 +685,9 @@ export const InspectorPanel = (props: {
                                         data-testid="inspector-ungroup-btn"
                                     />
                                 </Tooltip>
-                                <Tooltip label={t('layerTray.delete', { defaultValue: '删除' })}>
+                                <Tooltip label={t('layerTray.delete')}>
                                     <IconButton
-                                        aria-label={t('layerTray.delete', { defaultValue: '删除' })}
+                                        aria-label={t('layerTray.delete')}
                                         icon={<MdDeleteOutline />}
                                         size="sm"
                                         variant="ghost"
@@ -758,9 +708,7 @@ export const InspectorPanel = (props: {
                             >
                                 <HStack justify="space-between" mb={1.5}>
                                     <Text fontSize="xs" fontWeight="bold" color={mutedColor}>
-                                        {t('inspector.group.membersTitle', {
-                                            defaultValue: '组内元素（点击进入单元素编辑）',
-                                        })}
+                                        {t('inspector.group.membersTitle')}
                                     </Text>
                                 </HStack>
                                 <VStack align="stretch" spacing={1}>
@@ -793,10 +741,7 @@ export const InspectorPanel = (props: {
                             </Box>
 
                             <Text fontSize="2xs" color={mutedColor}>
-                                {t('inspector.group.sharedHint', {
-                                    defaultValue:
-                                        '未点选单个元素时，修改下方属性会同步应用到组内所有对应元素；不一致的值显示为 ...，位置可在画布上整体拖拽。',
-                                })}
+                                {t('inspector.group.sharedHint')}
                             </Text>
 
                             {/* Shared property controls across group members (never writes attrs onto <g>) */}
@@ -810,40 +755,32 @@ export const InspectorPanel = (props: {
                             {children.length >= 2 && (
                                 <Box p={2.5} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={cardBg}>
                                     <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                                        {t('inspector.multi.alignTitle', { defaultValue: '组内元素对齐' })}
+                                        {t('inspector.multi.alignTitle')}
                                     </Text>
                                     <SimpleGrid columns={3} spacing={1.5}>
                                         {(
                                             [
-                                                [
-                                                    'left',
-                                                    <MdAlignHorizontalLeft key="l" />,
-                                                    t('inspector.multi.left', { defaultValue: '左对齐' }),
-                                                ],
+                                                ['left', <MdAlignHorizontalLeft key="l" />, t('inspector.multi.left')],
                                                 [
                                                     'centerX',
                                                     <MdAlignHorizontalCenter key="cx" />,
-                                                    t('inspector.multi.centerX', { defaultValue: '水平居中' }),
+                                                    t('inspector.multi.centerX'),
                                                 ],
                                                 [
                                                     'right',
                                                     <MdAlignHorizontalRight key="r" />,
-                                                    t('inspector.multi.right', { defaultValue: '右对齐' }),
+                                                    t('inspector.multi.right'),
                                                 ],
-                                                [
-                                                    'top',
-                                                    <MdAlignVerticalTop key="t" />,
-                                                    t('inspector.multi.top', { defaultValue: '顶对齐' }),
-                                                ],
+                                                ['top', <MdAlignVerticalTop key="t" />, t('inspector.multi.top')],
                                                 [
                                                     'centerY',
                                                     <MdAlignVerticalCenter key="cy" />,
-                                                    t('inspector.multi.centerY', { defaultValue: '垂直居中' }),
+                                                    t('inspector.multi.centerY'),
                                                 ],
                                                 [
                                                     'bottom',
                                                     <MdAlignVerticalBottom key="b" />,
-                                                    t('inspector.multi.bottom', { defaultValue: '底对齐' }),
+                                                    t('inspector.multi.bottom'),
                                                 ],
                                             ] as Array<[AlignKind, JSX.Element, string]>
                                         ).map(([kind, icon, title]) => (
@@ -934,8 +871,7 @@ export const InspectorPanel = (props: {
                                     data-testid="back-to-group-btn"
                                 >
                                     {t('inspector.group.backToGroup', {
-                                        name: parentGroup.label || t('elemTypes.group', { defaultValue: '组合' }),
-                                        defaultValue: `返回组合「${parentGroup.label || '组合'}」`,
+                                        name: parentGroup.label || t('elemTypes.group'),
                                     })}
                                 </Button>
                             )}
@@ -964,9 +900,9 @@ export const InspectorPanel = (props: {
                                 <Badge colorScheme={elem.isPattern ? 'purple' : 'blue'} flexShrink={0}>
                                     {typeName}
                                 </Badge>
-                                <Tooltip label={t('layerTray.delete', { defaultValue: '删除' })}>
+                                <Tooltip label={t('layerTray.delete')}>
                                     <IconButton
-                                        aria-label={t('layerTray.delete', { defaultValue: '删除' })}
+                                        aria-label={t('layerTray.delete')}
                                         icon={<MdDeleteOutline />}
                                         size="sm"
                                         variant="ghost"
@@ -979,12 +915,7 @@ export const InspectorPanel = (props: {
                             {elem.isPattern && (
                                 <Alert status="info" variant="subtle" borderRadius="md" py={2} px={3}>
                                     <AlertIcon as={MdLock} color="purple.500" />
-                                    <AlertDescription fontSize="xs">
-                                        {t('inspector.patternNotice', {
-                                            defaultValue:
-                                                '锁定图案节点：内部图形保持完整不可拆解，可直接换图案、改配色、整体缩放或旋转。',
-                                        })}
-                                    </AlertDescription>
+                                    <AlertDescription fontSize="xs">{t('inspector.patternNotice')}</AlertDescription>
                                 </Alert>
                             )}
 
@@ -1035,9 +966,7 @@ export const InspectorPanel = (props: {
                                         boundKeys={boundKeys}
                                         activeAttrKey={focusedAttrKey}
                                         hoveredAttrKey={hoveredAttrKey}
-                                        hintText={t('inspector.anatomyHint', {
-                                            defaultValue: '点击图上部位快速定位参数与变量',
-                                        })}
+                                        hintText={t('inspector.anatomyHint')}
                                         onSelectAttr={key => setFocusedAttrKey(key)}
                                         onHoverAttr={key => onHoverAttr?.(key)}
                                     />
@@ -1060,7 +989,7 @@ export const InspectorPanel = (props: {
                                     colorScheme="purple"
                                     onClick={onOpenSvgImport}
                                 >
-                                    {t('inspector.uploadCustomPattern', { defaultValue: '上传自定义 SVG 作为图案' })}
+                                    {t('inspector.uploadCustomPattern')}
                                 </Button>
                             )}
 

@@ -7,8 +7,7 @@ import { getBindingForAttr } from '../util/svg-panel';
 export interface SvgStylePreset {
     id: string;
     labelKey: string;
-    defaultLabel: string;
-    specLabel: string;
+    specLabelKey: string;
     /** Dark stage background for light/white text presets */
     darkStage?: boolean;
     /** Show a faint horizontal RMP rail line behind the preview shape */
@@ -23,8 +22,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'circle-micro-3',
             labelKey: 'presets.circle.micro3',
-            defaultLabel: '精致微站',
-            specLabel: 'R3 · 边0.5',
+            specLabelKey: 'presets.styleSpecs.circle.micro3',
             showTrackRef: true,
             attrBindings: {
                 r: lit(3),
@@ -38,8 +36,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'circle-color-ring-3',
             labelKey: 'presets.circle.colorRing3',
-            defaultLabel: '线色小圆',
-            specLabel: 'R3 · 边1',
+            specLabelKey: 'presets.styleSpecs.circle.colorRing3',
             showTrackRef: true,
             attrBindings: {
                 r: lit(3),
@@ -53,8 +50,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'circle-beijing-4',
             labelKey: 'presets.circle.beijing4',
-            defaultLabel: '标准圆站',
-            specLabel: 'R4 · 边0.5',
+            specLabelKey: 'presets.styleSpecs.circle.beijing4',
             showTrackRef: true,
             attrBindings: {
                 r: lit(4),
@@ -68,8 +64,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'circle-shanghai-5',
             labelKey: 'presets.circle.shanghai5',
-            defaultLabel: '经典圆站',
-            specLabel: 'R5 · 边1',
+            specLabelKey: 'presets.styleSpecs.circle.shanghai5',
             showTrackRef: true,
             attrBindings: {
                 r: lit(5),
@@ -83,8 +78,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'circle-dashed-4',
             labelKey: 'presets.circle.dashed4',
-            defaultLabel: '在建虚线圆',
-            specLabel: 'R4 · 虚线',
+            specLabelKey: 'presets.styleSpecs.circle.dashed4',
             showTrackRef: true,
             attrBindings: {
                 r: lit(4),
@@ -98,8 +92,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'circle-transfer-7',
             labelKey: 'presets.circle.transfer7',
-            defaultLabel: '醒目换乘圆',
-            specLabel: 'R7 · 边2',
+            specLabelKey: 'presets.styleSpecs.circle.transfer7',
             showTrackRef: true,
             attrBindings: {
                 r: lit(7),
@@ -113,8 +106,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'circle-solid-dot-3',
             labelKey: 'presets.circle.solidDot3',
-            defaultLabel: '实心色点',
-            specLabel: 'R3 · 实心',
+            specLabelKey: 'presets.styleSpecs.circle.solidDot3',
             showTrackRef: true,
             attrBindings: {
                 r: lit(3),
@@ -130,8 +122,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'rect-square-3-round',
             labelKey: 'presets.rect.square3Round',
-            defaultLabel: '微圆角方标',
-            specLabel: '3×3 · R0.5',
+            specLabelKey: 'presets.styleSpecs.rect.square3Round',
             showTrackRef: true,
             attrBindings: {
                 width: lit(3),
@@ -147,8 +138,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'rect-square-3-sharp',
             labelKey: 'presets.rect.square3Sharp',
-            defaultLabel: '直角小方标',
-            specLabel: '3×3 · 边0.5',
+            specLabelKey: 'presets.styleSpecs.rect.square3Sharp',
             showTrackRef: true,
             attrBindings: {
                 width: lit(3),
@@ -164,8 +154,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'rect-tick-bar',
             labelKey: 'presets.rect.tickBar',
-            defaultLabel: '刻度短柱',
-            specLabel: '4×8 · 实心',
+            specLabelKey: 'presets.styleSpecs.rect.tickBar',
             showTrackRef: true,
             attrBindings: {
                 width: lit(4),
@@ -181,8 +170,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'rect-capsule-int',
             labelKey: 'presets.rect.capsuleInt',
-            defaultLabel: '换乘胶囊',
-            specLabel: '15×9 · 圆角',
+            specLabelKey: 'presets.styleSpecs.rect.capsuleInt',
             showTrackRef: true,
             attrBindings: {
                 width: lit(15),
@@ -198,8 +186,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'rect-cq-square',
             labelKey: 'presets.rect.cqSquare',
-            defaultLabel: '线色圆角方站',
-            specLabel: '12×12 · R2',
+            specLabelKey: 'presets.styleSpecs.rect.cqSquare',
             showTrackRef: true,
             attrBindings: {
                 width: lit(12),
@@ -215,8 +202,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'rect-tokyo-badge',
             labelKey: 'presets.rect.tokyoBadge',
-            defaultLabel: '竖式编号牌',
-            specLabel: '10×15 · R2',
+            specLabelKey: 'presets.styleSpecs.rect.tokyoBadge',
             showTrackRef: true,
             attrBindings: {
                 width: lit(10),
@@ -232,8 +218,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'rect-mrt-pill',
             labelKey: 'presets.rect.mrtPill',
-            defaultLabel: '异形椭圆牌',
-            specLabel: '18×10 · 实心',
+            specLabelKey: 'presets.styleSpecs.rect.mrtPill',
             showTrackRef: true,
             attrBindings: {
                 width: lit(18),
@@ -249,8 +234,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'rect-jr-black',
             labelKey: 'presets.rect.jrBlack',
-            defaultLabel: '重点黑胶囊',
-            specLabel: '18×9 · 枢纽',
+            specLabelKey: 'presets.styleSpecs.rect.jrBlack',
             showTrackRef: true,
             attrBindings: {
                 width: lit(18),
@@ -268,8 +252,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'polygon-hex-outline',
             labelKey: 'presets.polygon.hexOutline',
-            defaultLabel: '细框六边形',
-            specLabel: '白底 · 边0.5',
+            specLabelKey: 'presets.styleSpecs.polygon.hexOutline',
             showTrackRef: true,
             attrBindings: {
                 points: lit('-3,-5 3,-5 6,0 3,5 -3,5 -6,0'),
@@ -282,8 +265,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'polygon-diamond',
             labelKey: 'presets.polygon.diamond',
-            defaultLabel: '线色菱形站',
-            specLabel: '菱形 · 边1',
+            specLabelKey: 'presets.styleSpecs.polygon.diamond',
             showTrackRef: true,
             attrBindings: {
                 points: lit('0,-5 5,0 0,5 -5,0'),
@@ -296,8 +278,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'polygon-arrow',
             labelKey: 'presets.polygon.arrow',
-            defaultLabel: '方向三角',
-            specLabel: '实心箭头',
+            specLabelKey: 'presets.styleSpecs.polygon.arrow',
             showTrackRef: true,
             attrBindings: {
                 points: lit('-4,-3.5 5,0 -4,3.5'),
@@ -310,8 +291,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'polygon-hex-solid',
             labelKey: 'presets.polygon.hexSolid',
-            defaultLabel: '实心六边形',
-            specLabel: '实心 · 白边',
+            specLabelKey: 'presets.styleSpecs.polygon.hexSolid',
             showTrackRef: true,
             attrBindings: {
                 points: lit('-3,-5 3,-5 6,0 3,5 -3,5 -6,0'),
@@ -326,8 +306,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'path-thin',
             labelKey: 'presets.path.thin',
-            defaultLabel: '细辅助线',
-            specLabel: '粗0.5 · 圆头',
+            specLabelKey: 'presets.styleSpecs.path.thin',
             attrBindings: {
                 fill: lit('none'),
                 stroke: lit('#000000'),
@@ -340,8 +319,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'path-main-line',
             labelKey: 'presets.path.mainLine',
-            defaultLabel: '标准正线',
-            specLabel: '粗5 · 圆头',
+            specLabelKey: 'presets.styleSpecs.path.mainLine',
             attrBindings: {
                 fill: lit('none'),
                 stroke: lit('#C23A30'),
@@ -354,8 +332,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'path-dashed',
             labelKey: 'presets.path.dashed',
-            defaultLabel: '在建虚线',
-            specLabel: '粗1.5 · 虚线',
+            specLabelKey: 'presets.styleSpecs.path.dashed',
             attrBindings: {
                 fill: lit('none'),
                 stroke: lit('#000000'),
@@ -368,8 +345,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'path-rail-bold',
             labelKey: 'presets.path.railBold',
-            defaultLabel: '市域粗线',
-            specLabel: '粗3 · 平头',
+            specLabelKey: 'presets.styleSpecs.path.railBold',
             attrBindings: {
                 fill: lit('none'),
                 stroke: lit('#393332'),
@@ -384,8 +360,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'text-zh-main',
             labelKey: 'presets.text.zhMain',
-            defaultLabel: '中文主站名',
-            specLabel: '12号 · 居中',
+            specLabelKey: 'presets.styleSpecs.text.zhMain',
             attrBindings: {
                 className: lit('rmp-name__zh'),
                 'font-size': lit(12),
@@ -399,8 +374,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'text-en-sub',
             labelKey: 'presets.text.enSub',
-            defaultLabel: '英文副站名',
-            specLabel: '6.5号 · 居中',
+            specLabelKey: 'presets.styleSpecs.text.enSub',
             attrBindings: {
                 className: lit('rmp-name__en'),
                 'font-size': lit(6.5),
@@ -414,8 +388,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'text-badge-white',
             labelKey: 'presets.text.badgeWhite',
-            defaultLabel: '站牌白字编号',
-            specLabel: '7号 · 粗体白',
+            specLabelKey: 'presets.styleSpecs.text.badgeWhite',
             darkStage: true,
             attrBindings: {
                 className: lit('rmp-name__tokyo_en'),
@@ -430,8 +403,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'text-mtr-zh',
             labelKey: 'presets.text.mtrZh',
-            defaultLabel: '港铁风格中文',
-            specLabel: '10号 · 港铁',
+            specLabelKey: 'presets.styleSpecs.text.mtrZh',
             attrBindings: {
                 className: lit('rmp-name__mtr__zh'),
                 'font-size': lit(10),
@@ -445,8 +417,7 @@ export const SVG_STYLE_PRESETS: Record<string, SvgStylePreset[]> = {
         {
             id: 'text-jr-ja',
             labelKey: 'presets.text.jrJa',
-            defaultLabel: '日系轨交字体',
-            specLabel: '10号 · JR',
+            specLabelKey: 'presets.styleSpecs.text.jrJa',
             attrBindings: {
                 className: lit('rmp-name__jreast_ja'),
                 'font-size': lit(10),

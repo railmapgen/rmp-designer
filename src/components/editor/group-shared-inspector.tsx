@@ -7,10 +7,10 @@ import type { SvgsElem } from '../../constants/constants';
 import { getSharedAttrSummary } from '../../util/group-ops';
 
 const LINE_STYLE_PRESETS = [
-    { id: 'solid', label: '实线', dasharray: '' },
-    { id: 'dash', label: '虚线', dasharray: '4 2' },
-    { id: 'dot', label: '点线', dasharray: '1 2' },
-    { id: 'dashdot', label: '点划线', dasharray: '5 2 1 2' },
+    { id: 'solid', labelKey: 'inspector.lineStyles.solid', dasharray: '' },
+    { id: 'dash', labelKey: 'inspector.lineStyles.dash', dasharray: '4 2' },
+    { id: 'dot', labelKey: 'inspector.lineStyles.dot', dasharray: '1 2' },
+    { id: 'dashdot', labelKey: 'inspector.lineStyles.dashdot', dasharray: '5 2 1 2' },
 ];
 
 const SharedColorControl = (props: {
@@ -97,9 +97,7 @@ const SharedColorControl = (props: {
                     h="28px"
                     bg={bg}
                     value={isMixed ? '' : isNone ? '' : summary.value}
-                    placeholder={
-                        isMixed ? '...' : t('inspector.transparentPlaceholder', { defaultValue: '透明 / 无颜色' })
-                    }
+                    placeholder={isMixed ? '...' : t('inspector.transparentPlaceholder')}
                     onChange={e => onApply(attrKey, createLiteralAttrBinding(e.target.value.trim() || 'none'))}
                     data-testid={`shared-input-${attrKey}`}
                 />
@@ -109,7 +107,7 @@ const SharedColorControl = (props: {
                     variant="outline"
                     onClick={() => onApply(attrKey, createLiteralAttrBinding('none'))}
                 >
-                    {t('inspector.noColor', { defaultValue: '无' })}
+                    {t('inspector.noColor')}
                 </Button>
             </HStack>
         </Box>
@@ -210,19 +208,19 @@ export const GroupSharedInspector = (props: {
             {/* Shared Appearance (loops over all applicable members, never modifies <g>) */}
             <Box p={2.5} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={sectionBg}>
                 <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                    {t('inspector.sections.appearance', { defaultValue: '颜色与外观' })}
+                    {t('inspector.sections.appearance')}
                 </Text>
                 <VStack align="stretch" spacing={2.5}>
                     <SharedColorControl
                         attrKey="fill"
-                        label={t('inspector.fields.fill', { defaultValue: '填充颜色' })}
+                        label={t('inspector.fields.fill')}
                         members={members}
                         components={components}
                         onApply={onApplyAttr}
                     />
                     <SharedColorControl
                         attrKey="stroke"
-                        label={t('inspector.fields.stroke', { defaultValue: '边框颜色' })}
+                        label={t('inspector.fields.stroke')}
                         members={members}
                         components={components}
                         onApply={onApplyAttr}
@@ -230,7 +228,7 @@ export const GroupSharedInspector = (props: {
                     <SimpleGrid columns={2} spacing={2}>
                         <SharedNumberControl
                             attrKey="stroke-width"
-                            label={t('inspector.fields.strokeWidth', { defaultValue: '边框粗细' })}
+                            label={t('inspector.fields.strokeWidth')}
                             step={0.5}
                             min={0}
                             members={members}
@@ -239,7 +237,7 @@ export const GroupSharedInspector = (props: {
                         />
                         <SharedNumberControl
                             attrKey="opacity"
-                            label={t('inspector.fields.opacity', { defaultValue: '不透明度' })}
+                            label={t('inspector.fields.opacity')}
                             step={0.1}
                             min={0}
                             max={1}
@@ -253,7 +251,7 @@ export const GroupSharedInspector = (props: {
                         <Box>
                             <HStack justify="space-between" mb={1}>
                                 <Text fontSize="2xs" color={mutedColor}>
-                                    {t('inspector.fields.lineStyle', { defaultValue: '边框样式' })}
+                                    {t('inspector.fields.lineStyle')}
                                 </Text>
                                 {dashSummary.state === 'mixed' && (
                                     <Badge fontSize="2xs" colorScheme="orange" variant="subtle">
@@ -273,7 +271,7 @@ export const GroupSharedInspector = (props: {
                                             variant={active ? 'solid' : 'outline'}
                                             colorScheme={active ? 'blue' : undefined}
                                             bg={active ? undefined : bg}
-                                            title={preset.label}
+                                            title={t(preset.labelKey)}
                                             onClick={() =>
                                                 onApplyAttr(
                                                     'stroke-dasharray',
@@ -305,12 +303,12 @@ export const GroupSharedInspector = (props: {
             {hasGeometryShared && (
                 <Box p={2.5} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={sectionBg}>
                     <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                        {t('inspector.sections.shapeSize', { defaultValue: '形状与尺寸' })}
+                        {t('inspector.sections.shapeSize')}
                     </Text>
                     <SimpleGrid columns={2} spacing={2}>
                         <SharedNumberControl
                             attrKey="r"
-                            label={t('inspector.fields.radius', { defaultValue: '半径大小' })}
+                            label={t('inspector.fields.radius')}
                             step={0.5}
                             min={0.5}
                             members={members}
@@ -319,7 +317,7 @@ export const GroupSharedInspector = (props: {
                         />
                         <SharedNumberControl
                             attrKey="width"
-                            label={t('inspector.fields.width', { defaultValue: '宽度' })}
+                            label={t('inspector.fields.width')}
                             step={0.5}
                             min={0.5}
                             members={members}
@@ -328,7 +326,7 @@ export const GroupSharedInspector = (props: {
                         />
                         <SharedNumberControl
                             attrKey="height"
-                            label={t('inspector.fields.height', { defaultValue: '高度' })}
+                            label={t('inspector.fields.height')}
                             step={0.5}
                             min={0.5}
                             members={members}
@@ -337,7 +335,7 @@ export const GroupSharedInspector = (props: {
                         />
                         <SharedNumberControl
                             attrKey="rx"
-                            label={t('inspector.fields.rx', { defaultValue: '水平圆角' })}
+                            label={t('inspector.fields.rx')}
                             step={0.5}
                             min={0}
                             members={members}
@@ -346,7 +344,7 @@ export const GroupSharedInspector = (props: {
                         />
                         <SharedNumberControl
                             attrKey="ry"
-                            label={t('inspector.fields.ry', { defaultValue: '垂直圆角' })}
+                            label={t('inspector.fields.ry')}
                             step={0.5}
                             min={0}
                             members={members}
@@ -355,7 +353,7 @@ export const GroupSharedInspector = (props: {
                         />
                         <SharedNumberControl
                             attrKey="font-size"
-                            label={t('inspector.fields.fontSize', { defaultValue: '字号' })}
+                            label={t('inspector.fields.fontSize')}
                             step={0.5}
                             min={2}
                             members={members}

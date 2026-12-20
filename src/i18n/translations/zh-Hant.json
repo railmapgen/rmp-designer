@@ -515,6 +515,58 @@
                 "stroke": "环框颜色",
                 "fill": "内部填充"
             }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "經典循環雙箭",
+            "csmetroInt": "雙色對向箭頭",
+            "kunming2": "膠囊內雙箭",
+            "kunming3": "三色圓弧箭",
+            "wuhan2": "上下對稱轉乘",
+            "wuhan3": "三向渦旋轉乘",
+            "hzmetro2": "雙色環+斜箭",
+            "hzmetro3": "三色環+三角箭",
+            "concentricRing": "出站轉乘/城際",
+            "directionArrow": "行駛方向標"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · 邊0.5",
+                "colorRing3": "R3 · 邊1",
+                "beijing4": "R4 · 邊0.5",
+                "shanghai5": "R5 · 邊1",
+                "dashed4": "R4 · 虛線",
+                "transfer7": "R7 · 邊2",
+                "solidDot3": "R3 · 實心"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0.5",
+                "square3Sharp": "3×3 · 邊0.5",
+                "tickBar": "4×8 · 實心",
+                "capsuleInt": "15×9 · 圓角",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · 實心",
+                "jrBlack": "18×9 · 樞紐"
+            },
+            "polygon": {
+                "hexOutline": "白底 · 邊0.5",
+                "diamond": "菱形 · 邊1",
+                "arrow": "實心箭頭",
+                "hexSolid": "實心 · 白邊"
+            },
+            "path": {
+                "thin": "粗0.5 · 圓頭",
+                "mainLine": "粗5 · 圓頭",
+                "dashed": "粗1.5 · 虛線",
+                "railBold": "粗3 · 平頭"
+            },
+            "text": {
+                "zhMain": "12號 · 置中",
+                "enSub": "6.5號 · 置中",
+                "badgeWhite": "7號 · 粗體白",
+                "mtrZh": "10號 · 港鐵",
+                "jrJa": "10號 · JR"
+            }
         }
     },
     "inspector": {
@@ -556,7 +608,9 @@
             "stroke": "邊框顏色",
             "strokeWidth": "邊框粗細",
             "lineStyle": "邊框樣式",
-            "opacity": "不透明度"
+            "opacity": "不透明度",
+            "positionXY": "位置 X / Y",
+            "textColor": "文字顏色"
         },
         "project": {
             "title": "作品設定",
@@ -603,6 +657,31 @@
             "membersTitle": "組內元素",
             "sharedHint": "未點選單個元素時，修改下方屬性會同步套用到組內所有對應元素；不一致的值顯示為 ...，位置可在畫布上整體拖曳。",
             "backToGroup": "返回組合「{{name}}」"
+        },
+        "lineStyles": {
+            "solid": "實線",
+            "dash": "虛線",
+            "shortDash": "細虛線",
+            "longDash": "長虛線",
+            "dot": "點線",
+            "dashdot": "點劃線"
+        },
+        "align": {
+            "left": "靠左對齊",
+            "center": "置中",
+            "right": "靠右對齊"
+        },
+        "fontStyles": {
+            "zh": "中文黑體 (RMP)",
+            "en": "英文標準 (RMP)",
+            "mtrZh": "港鐵中文",
+            "mtrEn": "港鐵英文",
+            "tokyoEn": "東京地鐵字母數字",
+            "jreastJa": "JR 東日本日文",
+            "jreastEn": "JR 東日本英文",
+            "mrt": "新加坡 MRT",
+            "tube": "倫敦地鐵",
+            "berlin": "柏林軌交"
         }
     },
     "importSvg": {
@@ -662,7 +741,15 @@
         "anatomyHint": "點擊圖上部位直接繫結變數",
         "anatomyCurrent": "目前",
         "mobileTabVars": "變數",
-        "mobileTabBindings": "屬性繫結"
+        "mobileTabBindings": "屬性繫結",
+        "quickOps": {
+            "round": "取整",
+            "if": "如果 ? :"
+        },
+        "boundVarCount": "{{count}}變數",
+        "defaultOptionA": "選項 A",
+        "defaultOptionB": "選項 B",
+        "defaultSampleText": "範例文字"
     },
     "publishWorkspace": {
         "bgWhite": "淺底",
@@ -707,5 +794,10 @@
     "contextMenu": {
         "group": "組合",
         "ungroup": "取消組合"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "邊寬 {{value}}"
+        }
     }
 }

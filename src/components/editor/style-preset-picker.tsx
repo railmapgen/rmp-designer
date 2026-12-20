@@ -160,14 +160,15 @@ export const StylePresetPicker = (props: {
         return (
             <Box mb={4}>
                 <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2} letterSpacing="0.02em">
-                    {t('presets.patternSectionTitle', { defaultValue: '内置换乘与标识图案（点击切换）' })}
+                    {t('presets.patternSectionTitle')}
                 </Text>
                 <SimpleGrid columns={2} spacing={2}>
                     {PATTERN_PRESETS.map(preset => {
                         const isActive = elem.patternPresetId === preset.id;
-                        const label = t(preset.labelKey, { defaultValue: preset.defaultLabel });
+                        const label = t(preset.labelKey);
+                        const specLabel = t(preset.specLabelKey);
                         return (
-                            <Tooltip key={preset.id} label={`${label} · ${preset.specLabel}`} openDelay={400}>
+                            <Tooltip key={preset.id} label={`${label} · ${specLabel}`} openDelay={400}>
                                 <Box
                                     as="button"
                                     type="button"
@@ -191,7 +192,7 @@ export const StylePresetPicker = (props: {
                                             {label}
                                         </Text>
                                         <Text fontSize="2xs" color={mutedColor} noOfLines={1}>
-                                            {preset.specLabel}
+                                            {specLabel}
                                         </Text>
                                     </Box>
                                     {isActive && (
@@ -216,14 +217,15 @@ export const StylePresetPicker = (props: {
     return (
         <Box mb={4}>
             <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2} letterSpacing="0.02em">
-                {t('presets.styleSectionTitle', { defaultValue: '一键样式预设（点击应用尺寸与样式）' })}
+                {t('presets.styleSectionTitle')}
             </Text>
             <SimpleGrid columns={2} spacing={2}>
                 {presets.map(preset => {
                     const isActive = matchedId === preset.id;
-                    const label = t(preset.labelKey, { defaultValue: preset.defaultLabel });
+                    const label = t(preset.labelKey);
+                    const specLabel = t(preset.specLabelKey);
                     return (
-                        <Tooltip key={preset.id} label={`${label} (${preset.specLabel})`} openDelay={400}>
+                        <Tooltip key={preset.id} label={`${label} (${specLabel})`} openDelay={400}>
                             <Box
                                 as="button"
                                 type="button"
@@ -253,7 +255,7 @@ export const StylePresetPicker = (props: {
                                         {label}
                                     </Text>
                                     <Text fontSize="2xs" color={mutedColor} noOfLines={1}>
-                                        {preset.specLabel}
+                                        {specLabel}
                                     </Text>
                                 </Box>
                                 {isActive && (

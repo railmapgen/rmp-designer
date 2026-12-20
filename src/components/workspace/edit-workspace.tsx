@@ -56,8 +56,8 @@ export const EditWorkspace = () => {
     const mobileInspectorLabel = locatedSingle
         ? `${locatedSingle.elem.label || getFriendlyElemTypeName(locatedSingle.elem, t)}`
         : selectedIds.length > 1
-          ? t('inspector.multi.title', { count: selectedIds.length, defaultValue: `已选 ${selectedIds.length} 项` })
-          : t('editWorkspace.openInspector', { defaultValue: '属性与预设' });
+          ? t('inspector.multi.title', { count: selectedIds.length })
+          : t('editWorkspace.openInspector');
 
     return (
         <Flex direction="row" flex="1" minH={0} height="100%" overflow="hidden" data-testid="edit-workspace">
@@ -91,7 +91,7 @@ export const EditWorkspace = () => {
                     >
                         <HStack spacing={1.5} flexWrap="wrap" justify="center">
                             <Text fontSize="xs" color={mutedColor}>
-                                {t('editWorkspace.emptyHint', { defaultValue: '快速开始：' })}
+                                {t('editWorkspace.emptyHint')}
                             </Text>
                             <Button
                                 size="xs"
@@ -99,7 +99,7 @@ export const EditWorkspace = () => {
                                 variant="outline"
                                 onClick={() => dispatch(setMode(`svgs-${SvgsType.Circle}`))}
                             >
-                                {t('editWorkspace.drawCircle', { defaultValue: '画一个车站圆' })}
+                                {t('editWorkspace.drawCircle')}
                             </Button>
                             <Button
                                 size="xs"
@@ -108,7 +108,7 @@ export const EditWorkspace = () => {
                                 leftIcon={<MdAutoFixHigh />}
                                 onClick={() => dispatch(setMode(`svgs-${SvgsType.Pattern}`))}
                             >
-                                {t('editWorkspace.addPattern', { defaultValue: '放一个换乘图案' })}
+                                {t('editWorkspace.addPattern')}
                             </Button>
                             <Button
                                 size="xs"
@@ -116,7 +116,7 @@ export const EditWorkspace = () => {
                                 leftIcon={<MdUploadFile />}
                                 onClick={() => setIsImportSvgOpen(true)}
                             >
-                                {t('editWorkspace.uploadSvg', { defaultValue: '上传 SVG' })}
+                                {t('editWorkspace.uploadSvg')}
                             </Button>
                         </HStack>
                     </Box>
@@ -145,19 +145,14 @@ export const EditWorkspace = () => {
                         </Text>
                         {selectedIds.length > 0 && (
                             <Badge ml={1.5} fontSize="2xs" borderRadius="full" colorScheme="whiteAlpha">
-                                {t('editWorkspace.editBadge', { defaultValue: '编辑' })}
+                                {t('editWorkspace.editBadge')}
                             </Badge>
                         )}
                     </Button>
                 )}
 
                 {/* Bottom-right floating Smart Snap toggle */}
-                <Tooltip
-                    label={t('editWorkspace.snapTooltip', {
-                        defaultValue: '拖动时自动对齐边缘、中心与等距位置（按住 Alt/Option 可临时关闭）',
-                    })}
-                    placement="top"
-                >
+                <Tooltip label={t('editWorkspace.snapTooltip')} placement="top">
                     <Button
                         position="absolute"
                         bottom={3}
@@ -176,11 +171,11 @@ export const EditWorkspace = () => {
                     >
                         {isMobile
                             ? snapEnabled
-                                ? t('editWorkspace.snapShortOn', { defaultValue: '吸附' })
-                                : t('editWorkspace.snapShortOff', { defaultValue: '未吸附' })
+                                ? t('editWorkspace.snapShortOn')
+                                : t('editWorkspace.snapShortOff')
                             : snapEnabled
-                              ? t('editWorkspace.snapOn', { defaultValue: '智能吸附：开' })
-                              : t('editWorkspace.snapOff', { defaultValue: '智能吸附：关' })}
+                              ? t('editWorkspace.snapOn')
+                              : t('editWorkspace.snapOff')}
                     </Button>
                 </Tooltip>
             </Box>

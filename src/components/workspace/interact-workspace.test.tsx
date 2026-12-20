@@ -71,17 +71,17 @@ describe('InteractWorkspace UI refinements', () => {
         await userEvent.click(settingsBtn);
 
         expect(screen.getByTestId('option-values-editor')).toBeInTheDocument();
-        expect(screen.getByTestId('option-value-input-0')).toHaveValue('选项 A');
-        expect(screen.getByTestId('option-value-input-1')).toHaveValue('选项 B');
+        expect(screen.getByTestId('option-value-input-0')).toHaveValue('Option A');
+        expect(screen.getByTestId('option-value-input-1')).toHaveValue('Option B');
 
         // Add a new option row via the full-width + button
         await userEvent.click(screen.getByTestId('option-value-add-btn'));
         const newInput = screen.getByTestId('option-value-input-2');
-        await userEvent.type(newInput, '选项 C');
-        expect(store.getState().param.components[0].constraints?.options).toEqual(['选项 A', '选项 B', '选项 C']);
+        await userEvent.type(newInput, 'Option C');
+        expect(store.getState().param.components[0].constraints?.options).toEqual(['Option A', 'Option B', 'Option C']);
 
         // Delete the second option row
         await userEvent.click(screen.getByTestId('option-value-delete-1'));
-        expect(store.getState().param.components[0].constraints?.options).toEqual(['选项 A', '选项 C']);
+        expect(store.getState().param.components[0].constraints?.options).toEqual(['Option A', 'Option C']);
     });
 });

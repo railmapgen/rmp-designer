@@ -440,7 +440,7 @@ export const ShapeAnatomyDiagram = (props: ShapeAnatomyDiagramProps) => {
                     </g>
 
                     {/* Position center dot */}
-                    {renderHotspotDot('x', 120, 48, '位置 X / Y', BLUE)}
+                    {renderHotspotDot('x', 120, 48, t('inspector.fields.positionXY'), BLUE)}
                     {/* Stroke-width indicator at bottom */}
                     <line
                         x1="120"
@@ -451,11 +451,11 @@ export const ShapeAnatomyDiagram = (props: ShapeAnatomyDiagramProps) => {
                         strokeWidth="1.6"
                         strokeDasharray="2 2"
                     />
-                    {renderHotspotDot('stroke-width', 120, 86, '边框粗细', TEAL)}
+                    {renderHotspotDot('stroke-width', 120, 86, t('inspector.fields.strokeWidth'), TEAL)}
                     {/* Fill hotspot on left interior */}
-                    {renderHotspotDot('fill', 104, 48, '填充颜色', BLUE)}
+                    {renderHotspotDot('fill', 104, 48, t('inspector.fields.fill'), BLUE)}
                     {/* Border color hotspot on top */}
-                    {renderHotspotDot('stroke', 120, 20, '边框颜色', TEAL)}
+                    {renderHotspotDot('stroke', 120, 20, t('inspector.fields.stroke'), TEAL)}
                 </svg>
             );
         }
@@ -571,13 +571,13 @@ export const ShapeAnatomyDiagram = (props: ShapeAnatomyDiagramProps) => {
                             stroke={hotspotColor('rx', ORANGE)}
                             strokeWidth="3"
                         />
-                        {renderHotspotDot('rx', 82, 36, '圆角大小', ORANGE)}
+                        {renderHotspotDot('rx', 82, 36, t('inspector.fields.cornerRadius'), ORANGE)}
                     </g>
 
                     {/* Fill center dot */}
-                    {renderHotspotDot('fill', 120, 51, '填充颜色', BLUE)}
+                    {renderHotspotDot('fill', 120, 51, t('inspector.fields.fill'), BLUE)}
                     {/* Position origin dot at top-left */}
-                    {renderHotspotDot('x', 70, 26, '位置 X / Y', BLUE)}
+                    {renderHotspotDot('x', 70, 26, t('inspector.fields.positionXY'), BLUE)}
                     {/* Stroke-width dot at bottom */}
                     <line
                         x1="120"
@@ -588,7 +588,7 @@ export const ShapeAnatomyDiagram = (props: ShapeAnatomyDiagramProps) => {
                         strokeWidth="1.5"
                         strokeDasharray="2 2"
                     />
-                    {renderHotspotDot('stroke-width', 120, 88, '边框粗细', TEAL)}
+                    {renderHotspotDot('stroke-width', 120, 88, t('inspector.fields.strokeWidth'), TEAL)}
                 </svg>
             );
         }
@@ -638,8 +638,8 @@ export const ShapeAnatomyDiagram = (props: ShapeAnatomyDiagramProps) => {
                         </text>
                     </g>
 
-                    {renderHotspotDot('x', 120, 62, '位置 X / Y', BLUE)}
-                    {renderHotspotDot('fill', 58, 46, '文字颜色', ORANGE)}
+                    {renderHotspotDot('x', 120, 62, t('inspector.fields.positionXY'), BLUE)}
+                    {renderHotspotDot('fill', 58, 46, t('inspector.fields.textColor'), ORANGE)}
                 </svg>
             );
         }
@@ -657,10 +657,10 @@ export const ShapeAnatomyDiagram = (props: ShapeAnatomyDiagramProps) => {
                     onMouseEnter={() => onHoverAttr('fill')}
                     onMouseLeave={() => onHoverAttr(undefined)}
                 />
-                {renderHotspotDot('fill', 120, 44, '填充颜色', BLUE)}
-                {renderHotspotDot('stroke', 144, 18, '边框颜色', TEAL)}
-                {renderHotspotDot('stroke-width', 120, 70, '边框粗细', TEAL)}
-                {renderHotspotDot('x', 76, 44, '位置 X / Y', BLUE)}
+                {renderHotspotDot('fill', 120, 44, t('inspector.fields.fill'), BLUE)}
+                {renderHotspotDot('stroke', 144, 18, t('inspector.fields.stroke'), TEAL)}
+                {renderHotspotDot('stroke-width', 120, 70, t('inspector.fields.strokeWidth'), TEAL)}
+                {renderHotspotDot('x', 76, 44, t('inspector.fields.positionXY'), BLUE)}
             </svg>
         );
     };
@@ -688,19 +688,19 @@ export const ShapeAnatomyDiagram = (props: ShapeAnatomyDiagramProps) => {
                 color={subtleInk}
             >
                 <Text noOfLines={1} minW={0}>
-                    {hintText ?? t('interactWorkspace.anatomyHint', { defaultValue: '点击图上部位直接绑定变量' })}
+                    {hintText ?? t('interactWorkspace.anatomyHint')}
                 </Text>
                 <HStack spacing={2} flexShrink={0}>
-                    <Tooltip label={t('interactWorkspace.boundBadge', { defaultValue: '变量' })}>
+                    <Tooltip label={t('interactWorkspace.boundBadge')}>
                         <HStack spacing={1}>
                             <Box w="7px" h="7px" borderRadius="full" bg={PURPLE} />
-                            <Text>{t('interactWorkspace.boundBadge', { defaultValue: '变量' })}</Text>
+                            <Text>{t('interactWorkspace.boundBadge')}</Text>
                         </HStack>
                     </Tooltip>
-                    <Tooltip label={t('interactWorkspace.anatomyCurrent', { defaultValue: '当前' })}>
+                    <Tooltip label={t('interactWorkspace.anatomyCurrent')}>
                         <HStack spacing={1}>
                             <Box w="7px" h="7px" borderRadius="full" bg={ORANGE} />
-                            <Text>{t('interactWorkspace.anatomyCurrent', { defaultValue: '当前' })}</Text>
+                            <Text>{t('interactWorkspace.anatomyCurrent')}</Text>
                         </HStack>
                     </Tooltip>
                 </HStack>

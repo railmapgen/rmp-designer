@@ -2,12 +2,12 @@ import { createLiteralAttrBinding, type AttrBinding } from './attr-binding';
 import type { Components } from './components';
 import type { Id, SvgsElem } from './constants';
 import { compileAttrRecord, evaluateAttrBinding } from '../util/attr-binding';
+import i18n from '../i18n/config';
 import { nanoid } from '../util/helper';
 
 export interface PatternColorSlot {
     id: string;
     labelKey: string;
-    defaultLabel: string;
     defaultColor: string;
     /** Target child indices and attribute key ('fill' or 'stroke') updated by this slot */
     targets: Array<{ childPath: number[]; attr: 'fill' | 'stroke' }>;
@@ -16,9 +16,8 @@ export interface PatternColorSlot {
 export interface PatternPreset {
     id: string;
     labelKey: string;
-    defaultLabel: string;
     category: 'interchange' | 'marker';
-    specLabel: string;
+    specLabelKey: string;
     colorSlots: PatternColorSlot[];
     buildChildren: (colors: Record<string, AttrBinding>, components: Components[]) => SvgsElem[];
 }
@@ -47,14 +46,12 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-bjsubway-int',
         labelKey: 'presets.pattern.bjsubwayInt',
-        defaultLabel: '北京双向换乘',
         category: 'interchange',
-        specLabel: '经典循环双箭',
+        specLabelKey: 'presets.patternSpecs.bjsubwayInt',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.primary',
-                defaultLabel: '箭头颜色',
                 defaultColor: '#000000',
                 targets: [{ childPath: [0], attr: 'fill' }],
             },
@@ -76,21 +73,18 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-csmetro-int',
         labelKey: 'presets.pattern.csmetroInt',
-        defaultLabel: '长沙双色循环',
         category: 'interchange',
-        specLabel: '双色对向箭头',
+        specLabelKey: 'presets.patternSpecs.csmetroInt',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.line1',
-                defaultLabel: '主线路色',
                 defaultColor: '#E4002B',
                 targets: [{ childPath: [0, 0], attr: 'fill' }],
             },
             {
                 id: 'secondary',
                 labelKey: 'presets.pattern.slots.line2',
-                defaultLabel: '副线路色',
                 defaultColor: '#0072BC',
                 targets: [{ childPath: [0, 1], attr: 'fill' }],
             },
@@ -127,21 +121,18 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-kunming-2',
         labelKey: 'presets.pattern.kunming2',
-        defaultLabel: '昆明双线回环',
         category: 'interchange',
-        specLabel: '胶囊内双箭',
+        specLabelKey: 'presets.patternSpecs.kunming2',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.line1',
-                defaultLabel: '左线路色',
                 defaultColor: '#EA3222',
                 targets: [{ childPath: [0, 0], attr: 'fill' }],
             },
             {
                 id: 'secondary',
                 labelKey: 'presets.pattern.slots.line2',
-                defaultLabel: '右线路色',
                 defaultColor: '#03619E',
                 targets: [{ childPath: [0, 1], attr: 'fill' }],
             },
@@ -180,28 +171,24 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-kunming-3',
         labelKey: 'presets.pattern.kunming3',
-        defaultLabel: '昆明三线环绕',
         category: 'interchange',
-        specLabel: '三色圆弧箭',
+        specLabelKey: 'presets.patternSpecs.kunming3',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.line1',
-                defaultLabel: '线路色 1',
                 defaultColor: '#EA3222',
                 targets: [{ childPath: [0, 0], attr: 'fill' }],
             },
             {
                 id: 'secondary',
                 labelKey: 'presets.pattern.slots.line2',
-                defaultLabel: '线路色 2',
                 defaultColor: '#03619E',
                 targets: [{ childPath: [0, 1], attr: 'fill' }],
             },
             {
                 id: 'tertiary',
                 labelKey: 'presets.pattern.slots.line3',
-                defaultLabel: '线路色 3',
                 defaultColor: '#009645',
                 targets: [{ childPath: [0, 2], attr: 'fill' }],
             },
@@ -253,14 +240,12 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-wuhan-2',
         labelKey: 'presets.pattern.wuhan2',
-        defaultLabel: '武汉竖向双箭',
         category: 'interchange',
-        specLabel: '上下对称换乘',
+        specLabelKey: 'presets.patternSpecs.wuhan2',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.primary',
-                defaultLabel: '图案颜色',
                 defaultColor: '#0066A3',
                 targets: [
                     { childPath: [0, 0], attr: 'fill' },
@@ -302,14 +287,12 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-wuhan-3',
         labelKey: 'presets.pattern.wuhan3',
-        defaultLabel: '武汉三线涡旋',
         category: 'interchange',
-        specLabel: '三向涡旋换乘',
+        specLabelKey: 'presets.patternSpecs.wuhan3',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.primary',
-                defaultLabel: '图案颜色',
                 defaultColor: '#0066A3',
                 targets: [
                     { childPath: [0, 0], attr: 'fill' },
@@ -362,14 +345,12 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-hzmetro-2',
         labelKey: 'presets.pattern.hzmetro2',
-        defaultLabel: '杭州双线交叉',
         category: 'interchange',
-        specLabel: '双色环+斜箭',
+        specLabelKey: 'presets.patternSpecs.hzmetro2',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.line1',
-                defaultLabel: '主线路色',
                 defaultColor: '#E4002B',
                 targets: [
                     { childPath: [0, 1], attr: 'fill' },
@@ -379,7 +360,6 @@ export const PATTERN_PRESETS: PatternPreset[] = [
             {
                 id: 'secondary',
                 labelKey: 'presets.pattern.slots.line2',
-                defaultLabel: '副线路色',
                 defaultColor: '#0072BC',
                 targets: [
                     { childPath: [0, 2], attr: 'fill' },
@@ -453,14 +433,12 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-hzmetro-3',
         labelKey: 'presets.pattern.hzmetro3',
-        defaultLabel: '杭州三线环抱',
         category: 'interchange',
-        specLabel: '三色环+三角箭',
+        specLabelKey: 'presets.patternSpecs.hzmetro3',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.line1',
-                defaultLabel: '线路色 1',
                 defaultColor: '#E4002B',
                 targets: [
                     { childPath: [0, 1], attr: 'fill' },
@@ -470,7 +448,6 @@ export const PATTERN_PRESETS: PatternPreset[] = [
             {
                 id: 'secondary',
                 labelKey: 'presets.pattern.slots.line2',
-                defaultLabel: '线路色 2',
                 defaultColor: '#0072BC',
                 targets: [
                     { childPath: [0, 2], attr: 'fill' },
@@ -480,7 +457,6 @@ export const PATTERN_PRESETS: PatternPreset[] = [
             {
                 id: 'tertiary',
                 labelKey: 'presets.pattern.slots.line3',
-                defaultLabel: '线路色 3',
                 defaultColor: '#009645',
                 targets: [
                     { childPath: [0, 3], attr: 'fill' },
@@ -574,14 +550,12 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-concentric-ring',
         labelKey: 'presets.pattern.concentricRing',
-        defaultLabel: '同心换乘双环',
         category: 'marker',
-        specLabel: '出站换乘/城际',
+        specLabelKey: 'presets.patternSpecs.concentricRing',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.stroke',
-                defaultLabel: '环框颜色',
                 defaultColor: '#393332',
                 targets: [
                     { childPath: [0], attr: 'stroke' },
@@ -591,7 +565,6 @@ export const PATTERN_PRESETS: PatternPreset[] = [
             {
                 id: 'secondary',
                 labelKey: 'presets.pattern.slots.fill',
-                defaultLabel: '内部填充',
                 defaultColor: '#FFFFFF',
                 targets: [
                     { childPath: [0], attr: 'fill' },
@@ -627,14 +600,12 @@ export const PATTERN_PRESETS: PatternPreset[] = [
     {
         id: 'rmp-direction-arrow',
         labelKey: 'presets.pattern.directionArrow',
-        defaultLabel: '单向运行箭头',
         category: 'marker',
-        specLabel: '行驶方向标',
+        specLabelKey: 'presets.patternSpecs.directionArrow',
         colorSlots: [
             {
                 id: 'primary',
                 labelKey: 'presets.pattern.slots.primary',
-                defaultLabel: '箭头颜色',
                 defaultColor: '#E4002B',
                 targets: [{ childPath: [0], attr: 'fill' }],
             },
@@ -705,7 +676,7 @@ export const createPatternElemFromPreset = (
     return {
         id: options?.id ?? (`id_${nanoid(10)}` as Id),
         type: 'g',
-        label: options?.label ?? preset.defaultLabel,
+        label: options?.label ?? i18n.t(preset.labelKey),
         isPattern: true,
         patternPresetId: preset.id,
         attrs: compileAttrRecord({}, attrBindings, components),
@@ -718,14 +689,14 @@ export const applyPatternPresetToElem = (elem: SvgsElem, presetId: string, compo
     const preset = getPatternPresetById(presetId);
     if (!preset) return elem;
     const prevPreset = getPatternPresetById(elem.patternPresetId);
-    const shouldUpdateLabel = !elem.label || (prevPreset && elem.label === prevPreset.defaultLabel);
+    const shouldUpdateLabel = !elem.label || (prevPreset && elem.label === i18n.t(prevPreset.labelKey));
     const defaultColors: Record<string, AttrBinding> = Object.fromEntries(
         preset.colorSlots.map(slot => [slot.id, lit(slot.defaultColor)])
     );
     return {
         ...elem,
         type: 'g',
-        label: shouldUpdateLabel ? preset.defaultLabel : elem.label,
+        label: shouldUpdateLabel ? i18n.t(preset.labelKey) : elem.label,
         isPattern: true,
         patternPresetId: preset.id,
         children: preset.buildChildren(defaultColors, components),

@@ -515,6 +515,58 @@
                 "stroke": "Ring Colour",
                 "fill": "Inner Fill"
             }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "定番の循環双矢印",
+            "csmetroInt": "2色の対向矢印",
+            "kunming2": "カプセル内双矢印",
+            "kunming3": "3色の円弧矢印",
+            "wuhan2": "上下対称の乗換",
+            "wuhan3": "3方向の渦巻乗換",
+            "hzmetro2": "2色リング+斜め矢印",
+            "hzmetro3": "3色リング+三角矢印",
+            "concentricRing": "改札外乗換/都市間",
+            "directionArrow": "進行方向マーク"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · 線幅0.5",
+                "colorRing3": "R3 · 線幅1",
+                "beijing4": "R4 · 線幅0.5",
+                "shanghai5": "R5 · 線幅1",
+                "dashed4": "R4 · 破線",
+                "transfer7": "R7 · 線幅2",
+                "solidDot3": "R3 · 塗り"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0.5",
+                "square3Sharp": "3×3 · 線幅0.5",
+                "tickBar": "4×8 · 塗り",
+                "capsuleInt": "15×9 · 角丸",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · 塗り",
+                "jrBlack": "18×9 · ハブ"
+            },
+            "polygon": {
+                "hexOutline": "白地 · 線幅0.5",
+                "diamond": "ひし形 · 線幅1",
+                "arrow": "塗り矢印",
+                "hexSolid": "塗り · 白枠"
+            },
+            "path": {
+                "thin": "幅0.5 · 丸端",
+                "mainLine": "幅5 · 丸端",
+                "dashed": "幅1.5 · 破線",
+                "railBold": "幅3 · 平端"
+            },
+            "text": {
+                "zhMain": "12px · 中央",
+                "enSub": "6.5px · 中央",
+                "badgeWhite": "7px · 太字白",
+                "mtrZh": "10px · MTR",
+                "jrJa": "10px · JR"
+            }
         }
     },
     "inspector": {
@@ -556,7 +608,9 @@
             "stroke": "Border Colour",
             "strokeWidth": "Border Width",
             "lineStyle": "Border Style",
-            "opacity": "Opacity"
+            "opacity": "Opacity",
+            "positionXY": "位置 X / Y",
+            "textColor": "文字色"
         },
         "project": {
             "title": "Design Overview",
@@ -603,6 +657,31 @@
             "membersTitle": "グループ内の要素",
             "sharedHint": "個別選択しない場合、下の設定はグループ内の対象要素すべてに反映されます。値が異なる項目は「...」と表示されます。",
             "backToGroup": "グループ「{{name}}」に戻る"
+        },
+        "lineStyles": {
+            "solid": "実線",
+            "dash": "破線",
+            "shortDash": "細かい破線",
+            "longDash": "長い破線",
+            "dot": "点線",
+            "dashdot": "一点鎖線"
+        },
+        "align": {
+            "left": "左揃え",
+            "center": "中央揃え",
+            "right": "右揃え"
+        },
+        "fontStyles": {
+            "zh": "中国語ゴシック (RMP)",
+            "en": "英語標準 (RMP)",
+            "mtrZh": "MTR 中国語",
+            "mtrEn": "MTR 英語",
+            "tokyoEn": "東京メトロ英数字",
+            "jreastJa": "JR東日本 日本語",
+            "jreastEn": "JR東日本 英語",
+            "mrt": "シンガポール MRT",
+            "tube": "ロンドン地下鉄",
+            "berlin": "ベルリン交通"
         }
     },
     "importSvg": {
@@ -662,7 +741,15 @@
         "anatomyHint": "上のパーツをクリックして紐付け",
         "anatomyCurrent": "選択中",
         "mobileTabVars": "変数",
-        "mobileTabBindings": "属性バインド"
+        "mobileTabBindings": "属性バインド",
+        "quickOps": {
+            "round": "四捨五入",
+            "if": "条件 ? :"
+        },
+        "boundVarCount": "{{count}}変数",
+        "defaultOptionA": "オプション A",
+        "defaultOptionB": "オプション B",
+        "defaultSampleText": "サンプル文字"
     },
     "publishWorkspace": {
         "bgWhite": "明色",
@@ -707,5 +794,10 @@
     "contextMenu": {
         "group": "グループ化",
         "ungroup": "グループ解除"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "線幅 {{value}}"
+        }
     }
 }

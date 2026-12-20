@@ -1,4 +1,5 @@
 import type { AttrBinding } from '../constants/attr-binding';
+import i18n from '../i18n/config';
 import type { Components } from '../constants/components';
 import type { Id, SvgsElem } from '../constants/constants';
 import { evaluateAttrBinding } from './attr-binding';
@@ -97,7 +98,7 @@ export const canUngroupSelected = (svgs: SvgsElem[], selected: Set<Id>): boolean
 export const groupSelectedSvgs = (
     svgs: SvgsElem[],
     selected: Set<Id>,
-    label = '组合'
+    label: string = i18n.t('elemTypes.group')
 ): { svgs: SvgsElem[]; groupId: Id } | undefined => {
     if (!canGroupSelected(svgs, selected)) return undefined;
 

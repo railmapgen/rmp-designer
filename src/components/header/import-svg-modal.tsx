@@ -272,7 +272,7 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
         }
         if (parsedInfo.empty || parsedInfo.invalid) {
             toast({
-                title: t('importSvg.invalidSvg', { defaultValue: '请先选择或粘贴有效的 SVG 图形' }),
+                title: t('importSvg.invalidSvg'),
                 status: 'warning',
                 duration: 4000,
                 isClosable: true,
@@ -281,9 +281,7 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
         }
         if (importMode === 'component' && exceedsComponentLimit) {
             toast({
-                title: t('importSvg.exceedLimitTitle', {
-                    defaultValue: '超过 100 个可编辑模块上限，请改用「以图案上传」',
-                }),
+                title: t('importSvg.exceedLimitTitle'),
                 status: 'warning',
                 duration: 5000,
                 isClosable: true,
@@ -317,16 +315,14 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
         <Modal isOpen={isOpen} onClose={onClose} size="xl" scrollBehavior="inside">
             <ModalOverlay />
             <ModalContent>
-                <ModalHeader>{t('importSvg.title', { defaultValue: '上传 SVG 图形' })}</ModalHeader>
+                <ModalHeader>{t('importSvg.title')}</ModalHeader>
                 <ModalCloseButton />
 
                 <ModalBody>
                     <VStack align="stretch" spacing={4}>
                         <HStack justify="space-between">
                             <Text fontSize="sm" color={mutedColor}>
-                                {t('importSvg.subtitle', {
-                                    defaultValue: '选择本地 .svg 文件，或直接在下方粘贴 SVG 内容',
-                                })}
+                                {t('importSvg.subtitle')}
                             </Text>
                             <input
                                 ref={fileInputRef}
@@ -342,16 +338,14 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                                 colorScheme="blue"
                                 onClick={() => fileInputRef.current?.click()}
                             >
-                                {t('importSvg.chooseFile', { defaultValue: '选择 SVG 文件' })}
+                                {t('importSvg.chooseFile')}
                             </Button>
                         </HStack>
 
                         <Textarea
                             value={svgString}
                             onChange={e => setSvgString(e.target.value)}
-                            placeholder={t('importSvg.placeholder', {
-                                defaultValue: '点击上方按钮上传 .svg 文件，或在此粘贴 <svg>...</svg>',
-                            })}
+                            placeholder={t('importSvg.placeholder')}
                             rows={4}
                             fontSize="xs"
                             fontFamily="monospace"
@@ -367,11 +361,7 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                         {!parsedInfo.empty && !parsedInfo.hasBase64 && parsedInfo.invalid && (
                             <Alert status="warning" borderRadius="md">
                                 <AlertIcon />
-                                <AlertDescription fontSize="sm">
-                                    {t('importSvg.parseFailed', {
-                                        defaultValue: '未能识别为有效的矢量 SVG 图形，请检查文件内容。',
-                                    })}
-                                </AlertDescription>
+                                <AlertDescription fontSize="sm">{t('importSvg.parseFailed')}</AlertDescription>
                             </Alert>
                         )}
 
@@ -379,21 +369,12 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                             <Box borderWidth="1px" borderRadius="md" p={3} bg={previewBg}>
                                 <HStack justify="space-between" mb={2}>
                                     <Text fontSize="xs" fontWeight="semibold">
-                                        {t('importSvg.detectedSummary', {
-                                            count: parsedInfo.nodeCount,
-                                            defaultValue: `已识别到 ${parsedInfo.nodeCount} 个图形模块`,
-                                        })}
+                                        {t('importSvg.detectedSummary', { count: parsedInfo.nodeCount })}
                                     </Text>
                                     <Badge colorScheme={exceedsComponentLimit ? 'orange' : 'green'}>
                                         {exceedsComponentLimit
-                                            ? t('importSvg.overLimitBadge', {
-                                                  limit: MAX_EDITABLE_SVG_NODE_COUNT,
-                                                  defaultValue: `超过 ${MAX_EDITABLE_SVG_NODE_COUNT} 模块限制`,
-                                              })
-                                            : t('importSvg.withinLimitBadge', {
-                                                  limit: MAX_EDITABLE_SVG_NODE_COUNT,
-                                                  defaultValue: `≤ ${MAX_EDITABLE_SVG_NODE_COUNT} 模块，可拆解编辑`,
-                                              })}
+                                            ? t('importSvg.overLimitBadge', { limit: MAX_EDITABLE_SVG_NODE_COUNT })
+                                            : t('importSvg.withinLimitBadge', { limit: MAX_EDITABLE_SVG_NODE_COUNT })}
                                     </Badge>
                                 </HStack>
                                 <Input
@@ -401,9 +382,7 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                                     bg={cardBg}
                                     value={patternName}
                                     onChange={e => setPatternName(e.target.value)}
-                                    placeholder={t('importSvg.namePlaceholder', {
-                                        defaultValue: '给这个图形起个名字（可选）',
-                                    })}
+                                    placeholder={t('importSvg.namePlaceholder')}
                                 />
                             </Box>
                         )}
@@ -411,7 +390,7 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                         {/* Dual-mode choice cards */}
                         <Box>
                             <Text fontSize="sm" fontWeight="semibold" mb={2}>
-                                {t('importSvg.modeTitle', { defaultValue: '选择导入方式' })}
+                                {t('importSvg.modeTitle')}
                             </Text>
                             <SimpleGrid columns={{ base: 1, sm: 2 }} spacing={3}>
                                 <Box
@@ -433,13 +412,10 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                                     <HStack mb={1}>
                                         <MdExtension />
                                         <Text fontWeight="bold" fontSize="sm">
-                                            {t('importSvg.modeComponentTitle', { defaultValue: '以组件上传' })}
+                                            {t('importSvg.modeComponentTitle')}
                                         </Text>
                                         <Badge colorScheme={exceedsComponentLimit ? 'red' : 'blue'} fontSize="2xs">
-                                            {t('importSvg.modeComponentBadge', {
-                                                limit: MAX_EDITABLE_SVG_NODE_COUNT,
-                                                defaultValue: `≤${MAX_EDITABLE_SVG_NODE_COUNT}模块`,
-                                            })}
+                                            {t('importSvg.modeComponentBadge', { limit: MAX_EDITABLE_SVG_NODE_COUNT })}
                                         </Badge>
                                     </HStack>
                                     <Text fontSize="xs" color={mutedColor}>
@@ -447,12 +423,8 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                                             ? t('importSvg.modeComponentBlocked', {
                                                   count: parsedInfo.nodeCount,
                                                   limit: MAX_EDITABLE_SVG_NODE_COUNT,
-                                                  defaultValue: `当前含 ${parsedInfo.nodeCount} 个模块，超过 ${MAX_EDITABLE_SVG_NODE_COUNT} 上限，请改用「以图案上传」。`,
                                               })
-                                            : t('importSvg.modeComponentDesc', {
-                                                  defaultValue:
-                                                      '拆分为独立可编辑图形，可以逐个修改颜色、大小、圆角和关联变量。',
-                                              })}
+                                            : t('importSvg.modeComponentDesc')}
                                     </Text>
                                 </Box>
 
@@ -472,17 +444,14 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                                     <HStack mb={1}>
                                         <MdLock />
                                         <Text fontWeight="bold" fontSize="sm">
-                                            {t('importSvg.modePatternTitle', { defaultValue: '以图案上传' })}
+                                            {t('importSvg.modePatternTitle')}
                                         </Text>
                                         <Badge colorScheme="purple" fontSize="2xs">
-                                            {t('importSvg.modePatternBadge', { defaultValue: '整体图案' })}
+                                            {t('importSvg.modePatternBadge')}
                                         </Badge>
                                     </HStack>
                                     <Text fontSize="xs" color={mutedColor}>
-                                        {t('importSvg.modePatternDesc', {
-                                            defaultValue:
-                                                '作为单个锁定图案节点导入，恒不可拆解内部，支持整体移动、缩放与旋转，不受数量限制。',
-                                        })}
+                                        {t('importSvg.modePatternDesc')}
                                     </Text>
                                 </Box>
                             </SimpleGrid>
@@ -491,7 +460,7 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                         {param.svgs.length > 0 && (
                             <Flex align="center" justify="space-between" pt={1}>
                                 <Text fontSize="sm" fontWeight="medium">
-                                    {t('importSvg.placementLabel', { defaultValue: '放入位置' })}
+                                    {t('importSvg.placementLabel')}
                                 </Text>
                                 <RadioGroup
                                     value={placement}
@@ -499,12 +468,8 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                                     size="sm"
                                 >
                                     <Stack direction="row" spacing={4}>
-                                        <Radio value="append">
-                                            {t('importSvg.placementAppend', { defaultValue: '添加到当前画布' })}
-                                        </Radio>
-                                        <Radio value="replace">
-                                            {t('importSvg.placementReplace', { defaultValue: '替换当前画布' })}
-                                        </Radio>
+                                        <Radio value="append">{t('importSvg.placementAppend')}</Radio>
+                                        <Radio value="replace">{t('importSvg.placementReplace')}</Radio>
                                     </Stack>
                                 </RadioGroup>
                             </Flex>
@@ -525,7 +490,7 @@ export const ImportFromSvg = (props: ImportFromSvgProps) => {
                             (importMode === 'component' && exceedsComponentLimit)
                         }
                     >
-                        {t('importSvg.confirm', { defaultValue: '确认导入' })}
+                        {t('importSvg.confirm')}
                     </Button>
                 </ModalFooter>
             </ModalContent>
