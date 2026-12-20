@@ -35,6 +35,7 @@ import {
 } from 'react-icons/md';
 import type { Components } from '../../constants/components';
 import { getCompositePresetById, isLockedContainerElem } from '../../constants/composite-presets';
+import { getCompositePresetUiById } from '../svgs/composite';
 import type { Id, SvgsElem } from '../../constants/constants';
 import { getPatternSlotBindings } from '../../constants/pattern-presets';
 import { useRootDispatch, useRootSelector } from '../../redux';
@@ -87,8 +88,8 @@ export const getFriendlyElemTypeName = (elem: SvgsElem, t: (key: string, opts?: 
 export const ElemTypeIcon = (props: { elem: SvgsElem }) => {
     const { elem } = props;
     if (elem.isPattern) return <MdLock size={14} />;
-    const compositePreset = getCompositePresetById(elem.compositePresetId);
-    if (compositePreset) {
+    const compositePresetUi = getCompositePresetUiById(elem.compositePresetId);
+    if (compositePresetUi) {
         return (
             <Box
                 w="16px"
@@ -98,7 +99,7 @@ export const ElemTypeIcon = (props: { elem: SvgsElem }) => {
                 justifyContent="center"
                 sx={{ '& > svg': { width: '16px', height: '16px' } }}
             >
-                {compositePreset.icon}
+                {compositePresetUi.icon}
             </Box>
         );
     }

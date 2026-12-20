@@ -1,5 +1,6 @@
 import { COMPOSITE_PRESETS } from '../../../constants/composite-presets';
 import { SvgsType, type Svgs } from '../../../constants/svgs';
+import { getCompositePresetUiById } from '../composite';
 import rectSvgs from './rect';
 import circleSvgs from './circle';
 import pathSvgs from './path';
@@ -10,14 +11,20 @@ import gSvgs from './g';
 import anySvgs from './any';
 
 const compositeSvgs = Object.fromEntries(
-    COMPOSITE_PRESETS.map(preset => [
-        preset.toolType,
-        {
-            icon: preset.icon,
-            defaultAttrBindings: {},
-            displayName: preset.defaultLabel,
-        } satisfies Svgs,
-    ])
+    COMPOSITE_PRESETS.map(preset => {
+        const ui = getCompositePresetUiById(preset.id);
+        if (!ui) {
+            throw new Error(`Missing composite UI registration for preset "${preset.id}"`);
+        }
+        return [
+            preset.toolType,
+            {
+                icon: ui.icon,
+                defaultAttrBindings: {},
+                displayName: preset.defaultLabel,
+            } satisfies Svgs,
+        ];
+    })
 ) as Record<SvgsType.StationName, Svgs>;
 
 const svgs: Record<SvgsType, Svgs> = {

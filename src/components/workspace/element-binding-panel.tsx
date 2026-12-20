@@ -24,6 +24,7 @@ import { MdCalculate, MdLink, MdLinkOff } from 'react-icons/md';
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
 import type { Components } from '../../constants/components';
 import { getCompositePresetById, isLockedContainerElem } from '../../constants/composite-presets';
+import { getCompositePresetUiById } from '../svgs/composite';
 import type { Id, SvgsElem } from '../../constants/constants';
 import {
     getPatternSlotBindings,
@@ -683,6 +684,7 @@ export const ElementBindingPanel = (props: {
     if (!located) return null;
     const { elem, path } = located;
     const compositePreset = getCompositePresetById(elem.compositePresetId);
+    const compositePresetUi = getCompositePresetUiById(elem.compositePresetId);
     const typeName = getFriendlyElemTypeName(elem, t);
     const accentScheme = elem.isPattern ? 'purple' : compositePreset?.badgeColorScheme ?? 'blue';
     const boundCount = countBoundAttrsOnElem(elem, components);
@@ -809,8 +811,8 @@ export const ElementBindingPanel = (props: {
 
             {/* Scrollable Body: Interactive Visual Anatomy Diagram + Edit-style Grouped Sections */}
             <Box flex="1" overflowY="auto" p={3}>
-                {compositePreset?.InteractComponent ? (
-                    <compositePreset.InteractComponent
+                {compositePresetUi?.InteractComponent ? (
+                    <compositePresetUi.InteractComponent
                         elem={elem}
                         components={components}
                         onReplaceElem={nextElem => commitElem(() => nextElem)}

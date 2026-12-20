@@ -1,4 +1,3 @@
-import type React from 'react';
 import type { Components } from '../components';
 import type { Id, SvgsElem } from '../constants';
 import type { SvgsType } from '../svgs';
@@ -17,13 +16,6 @@ export interface CompositeCreateResult {
     addedComponents: Components[];
 }
 
-export interface CompositeInspectorProps {
-    elem: SvgsElem;
-    components: Components[];
-    onReplaceElem: (nextElem: SvgsElem) => void;
-    onUpdateComponents: (nextComponents: Components[]) => void;
-}
-
 export interface CompositePresetDefinition {
     /** Unique identifier stored in SvgsElem.compositePresetId */
     id: string;
@@ -32,8 +24,6 @@ export interface CompositePresetDefinition {
     /** i18n key and fallback label used in the toolbar, layer tray, and inspector badge */
     labelKey: string;
     defaultLabel: string;
-    /** 24x24 icon rendered in the toolbar and layer tray */
-    icon: JSX.Element;
     /** Chakra UI colorScheme for badges and icon accents */
     badgeColorScheme?: string;
     /** When true, internal children stay locked to this composite root on canvas and in LayerTray */
@@ -51,10 +41,4 @@ export interface CompositePresetDefinition {
     getDragCapability?: (elem: SvgsElem, components: Components[]) => CompositeDragCapability;
     /** Commit a canvas drag delta (dx, dy) into an updated SvgsElem */
     applyDragDelta?: (elem: SvgsElem, dx: number, dy: number, components: Components[]) => SvgsElem;
-    /** Custom inspector UI rendered in Edit workspace when this composite is selected */
-    InspectorComponent: React.ComponentType<CompositeInspectorProps>;
-    /** Optional summary UI rendered in Interact workspace when this composite is selected */
-    InteractComponent?: React.ComponentType<CompositeInspectorProps>;
-    /** Optional ghost preview rendered on canvas while placing the tool */
-    renderPlacementPreview?: (geom: { start: { x: number; y: number } }, zoomScale: number) => React.ReactNode;
 }

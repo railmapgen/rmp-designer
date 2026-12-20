@@ -37,6 +37,7 @@ import {
 } from '../util/helper';
 import { useWindowSize } from '../util/hook';
 import { CreateSvgs } from './svgs/createSvgs';
+import { getCompositePresetUiByToolType } from './svgs/composite';
 import svgs from './svgs/module/svgs';
 import { updateTransformString } from '../util/parse';
 import { useSvgClipboardActions } from '../util/use-svg-clipboard';
@@ -1298,9 +1299,9 @@ export default function SvgWrapper(props: {
         const strokeW = 1.2 * zoomScale;
         const pixelFontSize = 11;
 
-        const compositePreset = getCompositePresetByToolType(drawingDraft.type);
-        if (compositePreset?.renderPlacementPreview) {
-            return <g pointerEvents="none">{compositePreset.renderPlacementPreview(geom, zoomScale)}</g>;
+        const compositePresetUi = getCompositePresetUiByToolType(drawingDraft.type);
+        if (compositePresetUi?.renderPlacementPreview) {
+            return <g pointerEvents="none">{compositePresetUi.renderPlacementPreview(geom, zoomScale)}</g>;
         }
 
         let shapeNode: React.ReactNode = null;

@@ -39,6 +39,7 @@ import {
 } from 'react-icons/md';
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
 import { getCompositePresetById } from '../../constants/composite-presets';
+import { getCompositePresetUiById } from '../svgs/composite';
 import type { Id, SvgsElem } from '../../constants/constants';
 import { applyPatternPresetToElem, getPatternSlotBindings } from '../../constants/pattern-presets';
 import { applyStylePresetToElem, type SvgStylePreset } from '../../constants/svg-style-presets';
@@ -816,6 +817,7 @@ export const InspectorPanel = (props: {
                     const { elem, path } = locatedSingle;
                     const parentGroup = findParentGroup(param.svgs, elem.id);
                     const compositePreset = getCompositePresetById(elem.compositePresetId);
+                    const compositePresetUi = getCompositePresetUiById(elem.compositePresetId);
                     const typeName = getFriendlyElemTypeName(elem, t);
                     const accentScheme = elem.isPattern ? 'purple' : compositePreset?.badgeColorScheme ?? 'blue';
                     const isSmoothPath =
@@ -921,10 +923,10 @@ export const InspectorPanel = (props: {
                                 </Tooltip>
                             </HStack>
 
-                            {compositePreset ? (
+                            {compositePresetUi ? (
                                 <>
                                     <Divider />
-                                    <compositePreset.InspectorComponent
+                                    <compositePresetUi.InspectorComponent
                                         elem={elem}
                                         components={components}
                                         onReplaceElem={nextElem => commitElem(() => nextElem)}
