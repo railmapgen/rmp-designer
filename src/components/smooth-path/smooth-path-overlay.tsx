@@ -14,7 +14,7 @@ interface SmoothPathOverlayProps {
     handlers: SmoothPathOverlayHandlers;
 }
 
-export const SmoothPathOverlay = (props: SmoothPathOverlayProps) => {
+export const SmoothPathOverlay = React.memo(function SmoothPathOverlay(props: SmoothPathOverlayProps) {
     const { selectedSmoothPath, handleSize, handleSelection, handlers } = props;
     if (!selectedSmoothPath) return null;
 
@@ -113,4 +113,4 @@ export const SmoothPathOverlay = (props: SmoothPathOverlayProps) => {
             })}
         </g>
     );
-};
+});

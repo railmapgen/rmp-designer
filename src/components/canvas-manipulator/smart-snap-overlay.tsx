@@ -40,7 +40,7 @@ const renderArrowHead = (
     );
 };
 
-export const SmartSnapOverlay = (props: SmartSnapOverlayProps) => {
+export const SmartSnapOverlay = React.memo(function SmartSnapOverlay(props: SmartSnapOverlayProps) {
     const { guides, svgViewBoxZoom } = props;
     if (guides.length === 0) return null;
 
@@ -209,4 +209,4 @@ export const SmartSnapOverlay = (props: SmartSnapOverlayProps) => {
             })}
         </g>
     );
-};
+});

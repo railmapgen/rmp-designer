@@ -14,7 +14,7 @@ export const ZoomPopover = () => {
     const { t } = useTranslation();
     const [isOpen, setIsOpen] = React.useState(false);
 
-    const { svgViewBoxZoom } = useRootSelector(state => state.runtime);
+    const svgViewBoxZoom = useRootSelector(state => state.runtime.svgViewBoxZoom);
     const dispatch = useRootDispatch();
 
     const zoomPercent = Math.round((100 / Math.max(5, svgViewBoxZoom)) * 100);

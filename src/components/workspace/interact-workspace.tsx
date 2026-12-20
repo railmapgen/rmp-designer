@@ -288,9 +288,7 @@ export const InteractWorkspace = () => {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const {
-        paletteAppClip: { output },
-    } = useRootSelector(state => state.runtime);
+    const output = useRootSelector(state => state.runtime.paletteAppClip.output);
 
     const [expandedConfigIds, setExpandedConfigIds] = React.useState<Set<string>>(() => new Set());
     const [hoveredAttrKey, setHoveredAttrKey] = React.useState<string>();
