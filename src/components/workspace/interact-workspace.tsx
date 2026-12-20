@@ -79,16 +79,6 @@ const bindingReferencesTokens = (binding: AttrBinding, tokens: Set<string>): boo
     if (binding.kind === 'formula' || binding.kind === 'legacy') {
         return Array.from(tokens).some(tok => binding.expression.includes(tok));
     }
-    if (binding.kind === 'conditional') {
-        const leftMatch = binding.if.left.source === 'variable' && tokens.has(binding.if.left.componentId);
-        const rightMatch = binding.if.right?.source === 'variable' && tokens.has(binding.if.right.componentId);
-        return (
-            leftMatch ||
-            Boolean(rightMatch) ||
-            bindingReferencesTokens(binding.then, tokens) ||
-            bindingReferencesTokens(binding.else, tokens)
-        );
-    }
     return false;
 };
 

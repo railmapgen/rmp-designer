@@ -4,11 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { AttrBinding, AttrLiteralValue } from '../../../constants/attr-binding';
 import type { Components } from '../../../constants/components';
 import type { SvgPanelVariableOption } from '../../../constants/svg-panel-options';
-import {
-    conditionalBindingToFormulaText,
-    isSvgPointsTemplateExpression,
-    resolveVariableToken,
-} from '../../../util/attr-binding';
+import { isSvgPointsTemplateExpression, resolveVariableToken } from '../../../util/attr-binding';
 import { getAttrControl } from '../../../util/svg-attr-metadata';
 import { ExpressionBlockInput, ExpressionBlockInputHandle, setPaletteDragText } from './expression-block-input';
 import { stringifyValue } from '../../../util/svg-panel';
@@ -38,8 +34,7 @@ const getBindingToken = (binding: { componentId: string; path?: string }, compon
 const bindingToEditorText = (binding: AttrBinding, components: Components[]): string => {
     if (binding.kind === 'literal') return stringifyValue(binding.value);
     if (binding.kind === 'variable') return `{${getBindingToken(binding, components)}}`;
-    if (binding.kind === 'formula' || binding.kind === 'legacy') return binding.expression;
-    return conditionalBindingToFormulaText(binding, components);
+    return binding.expression;
 };
 
 const isFormulaText = (value: string) =>

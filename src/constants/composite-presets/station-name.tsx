@@ -54,43 +54,31 @@ const roundHalf = (value: number): number => round2(Math.round(value * 2) / 2);
 
 const lit = (value: string | number): AttrBinding => createLiteralAttrBinding(value);
 
-const buildAxisConditional = (
-    componentId: string,
+const formatFormulaLiteral = (value: string | number): string =>
+    typeof value === 'number' ? String(value) : JSON.stringify(value);
+
+const buildAxisFormula = (
+    varToken: string,
     firstVal: string,
     firstResult: string | number,
     secondVal: string,
     secondResult: string | number,
     fallbackResult: string | number
 ): AttrBinding => ({
-    kind: 'conditional',
-    if: {
-        left: { source: 'variable', componentId },
-        operator: 'eq',
-        right: { source: 'literal', value: firstVal },
-    },
-    then: lit(firstResult),
-    else: {
-        kind: 'conditional',
-        if: {
-            left: { source: 'variable', componentId },
-            operator: 'eq',
-            right: { source: 'literal', value: secondVal },
-        },
-        then: lit(secondResult),
-        else: lit(fallbackResult),
-    },
+    kind: 'formula',
+    expression: `({${varToken}} == ${JSON.stringify(firstVal)} ? ${formatFormulaLiteral(firstResult)} : ({${varToken}} == ${JSON.stringify(secondVal)} ? ${formatFormulaLiteral(secondResult)} : ${formatFormulaLiteral(fallbackResult)}))`,
 });
 
-const extractConditionalVariableId = (binding: AttrBinding | undefined): string | undefined => {
-    if (!binding || binding.kind !== 'conditional') return undefined;
-    return binding.if.left.source === 'variable' ? binding.if.left.componentId : undefined;
+const extractFormulaVariableId = (binding: AttrBinding | undefined, components: Components[]): string | undefined => {
+    if (!binding || binding.kind !== 'formula') return undefined;
+    const tokenMatch = binding.expression.match(/\{([^{}]+)\}/);
+    if (!tokenMatch) return undefined;
+    const token = tokenMatch[1].trim();
+    return components.find(c => c.id === token || c.label === token || c.name === token)?.id ?? token;
 };
 
-const extractLiteralNumber = (binding: AttrBinding | undefined): number | undefined => {
-    if (!binding || binding.kind !== 'literal') return undefined;
-    const n = Number(binding.value);
-    return Number.isFinite(n) ? n : undefined;
-};
+const getVarToken = (compId: string, components: Components[], fallbackLabel: string): string =>
+    components.find(c => c.id === compId || c.label === compId)?.label ?? fallbackLabel;
 
 const extractLiteralString = (binding: AttrBinding | undefined): string | undefined => {
     if (!binding || binding.kind !== 'literal') return undefined;
@@ -216,11 +204,14 @@ const computeSymmetricYCoords = (offsetY: number, zhFontSize: number, enFontSize
 const buildTextLineBindings = (
     line: 'ch' | 'en',
     state: StationNameState,
+    components: Components[],
     existingBindings?: Record<string, AttrBinding>
 ): Record<string, AttrBinding> => {
     const safeOffsetX = Math.max(0, roundHalf(state.offsetX));
     const ys = computeSymmetricYCoords(state.offsetY, state.zhFontSize, state.enFontSize);
     const isCh = line === 'ch';
+    const offsetXToken = getVarToken(state.offsetXCompId, components, 'nameOffsetX');
+    const offsetYToken = getVarToken(state.offsetYCompId, components, 'nameOffsetY');
 
     const textBinding: AttrBinding =
         existingBindings?._rmp_children_text ??
@@ -235,11 +226,11 @@ const buildTextLineBindings = (
     return {
         ...(existingBindings ?? {}),
         _rmp_children_text: textBinding,
-        x: buildAxisConditional(state.offsetXCompId, 'left', -safeOffsetX, 'right', safeOffsetX, 0),
+        x: buildAxisFormula(offsetXToken, 'left', -safeOffsetX, 'right', safeOffsetX, 0),
         y: isCh
-            ? buildAxisConditional(state.offsetYCompId, 'top', ys.chTop, 'bottom', ys.chBottom, ys.chMiddle)
-            : buildAxisConditional(state.offsetYCompId, 'top', ys.enTop, 'bottom', ys.enBottom, ys.enMiddle),
-        'text-anchor': buildAxisConditional(state.offsetXCompId, 'left', 'end', 'right', 'start', 'middle'),
+            ? buildAxisFormula(offsetYToken, 'top', ys.chTop, 'bottom', ys.chBottom, ys.chMiddle)
+            : buildAxisFormula(offsetYToken, 'top', ys.enTop, 'bottom', ys.enBottom, ys.enMiddle),
+        'text-anchor': buildAxisFormula(offsetXToken, 'left', 'end', 'right', 'start', 'middle'),
         'dominant-baseline': lit('central'),
         className: lit(isCh ? state.zhFontClass : state.enFontClass),
         'font-size': lit(isCh ? state.zhFontSize : state.enFontSize),
@@ -269,32 +260,34 @@ export const readStationNameState = (elem: SvgsElem, components: Components[]): 
     const yBindingCh = textCh?.attrBindings?.y;
 
     const offsetXCompId =
-        extractConditionalVariableId(xBinding) ??
+        extractFormulaVariableId(xBinding, components) ??
         components.find(c => c.label === 'nameOffsetX')?.id ??
         'component_nameOffsetX';
     const offsetYCompId =
-        extractConditionalVariableId(yBindingCh) ??
+        extractFormulaVariableId(yBindingCh, components) ??
         components.find(c => c.label === 'nameOffsetY')?.id ??
         'component_nameOffsetY';
 
-    let offsetX = DEFAULT_STATION_NAME_OFFSET_X;
-    if (xBinding?.kind === 'conditional') {
-        const rightVal = xBinding.else.kind === 'conditional' ? extractLiteralNumber(xBinding.else.then) : undefined;
-        const leftVal = extractLiteralNumber(xBinding.then);
-        if (rightVal !== undefined) {
-            offsetX = Math.max(0, roundHalf(Math.abs(rightVal)));
-        } else if (leftVal !== undefined) {
-            offsetX = Math.max(0, roundHalf(Math.abs(leftVal)));
-        }
-    }
+    const evalWithAxisOverride = (
+        binding: AttrBinding | undefined,
+        compId: string,
+        overrideVal: string
+    ): number | undefined => {
+        if (!binding) return undefined;
+        const overridden = components.map(c =>
+            c.id === compId || c.label === compId ? { ...c, value: overrideVal } : c
+        );
+        const evaluated = evaluateAttrBinding(binding, { components: overridden });
+        const n = Number(evaluated.value);
+        return !evaluated.error && Number.isFinite(n) ? n : undefined;
+    };
 
-    let offsetY = DEFAULT_STATION_NAME_OFFSET_Y;
-    if (yBindingCh?.kind === 'conditional' && yBindingCh.else.kind === 'conditional') {
-        const chBottom = extractLiteralNumber(yBindingCh.else.then);
-        if (chBottom !== undefined) {
-            offsetY = Math.max(0, roundHalf(chBottom - zhFontSize / 2));
-        }
-    }
+    const rightVal = evalWithAxisOverride(xBinding, offsetXCompId, 'right');
+    const offsetX = rightVal !== undefined ? Math.max(0, roundHalf(Math.abs(rightVal))) : DEFAULT_STATION_NAME_OFFSET_X;
+
+    const chBottom = evalWithAxisOverride(yBindingCh, offsetYCompId, 'bottom');
+    const offsetY =
+        chBottom !== undefined ? Math.max(0, roundHalf(chBottom - zhFontSize / 2)) : DEFAULT_STATION_NAME_OFFSET_Y;
 
     const textChBinding = textCh?.attrBindings?._rmp_children_text;
     const textEnBinding = textEn?.attrBindings?._rmp_children_text;
@@ -332,8 +325,8 @@ export const applyStationNameState = (
 
     const prevCh = elem.children?.[0];
     const prevEn = elem.children?.[1];
-    const chBindings = buildTextLineBindings('ch', next, prevCh?.attrBindings);
-    const enBindings = buildTextLineBindings('en', next, prevEn?.attrBindings);
+    const chBindings = buildTextLineBindings('ch', next, components, prevCh?.attrBindings);
+    const enBindings = buildTextLineBindings('en', next, components, prevEn?.attrBindings);
 
     const nextCh: SvgsElem = {
         id: prevCh?.id ?? (`id_${nanoid(10)}` as Id),
@@ -754,8 +747,8 @@ export const stationNameCompositePreset: CompositePresetDefinition = {
             textEnCompId: ensured.textEnComp.id,
         };
 
-        const chBindings = buildTextLineBindings('ch', state);
-        const enBindings = buildTextLineBindings('en', state);
+        const chBindings = buildTextLineBindings('ch', state, ensured.nextComponents);
+        const enBindings = buildTextLineBindings('en', state, ensured.nextComponents);
 
         const textChElem: SvgsElem = {
             id: `id_${nanoid(10)}`,

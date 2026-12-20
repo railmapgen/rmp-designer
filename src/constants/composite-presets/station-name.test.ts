@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Components } from '../components';
 import { defaultParam, type Param } from '../constants';
 import { SvgsType } from '../svgs';
-import { conditionalBindingToFormulaText, evaluateAttrBinding, evaluateSvgAttrs } from '../../util/attr-binding';
+import { evaluateAttrBinding, evaluateSvgAttrs } from '../../util/attr-binding';
 import { isUserGroup } from '../../util/group-ops';
 import { normalizeParamForDesigner, stringifyParam } from '../../util/save';
 import { countSvgNodes } from '../../util/svg-node-count';
@@ -311,18 +311,19 @@ describe('composite presets registry and station-name preset', () => {
         });
     });
 
-    it('formats conditional bindings into expr-eval compatible formula strings', () => {
+    it('emits standard expr-eval ternary formula bindings for x, y, and text-anchor', () => {
         const created = stationNameCompositePreset.create(0, 0, []);
         const xBinding = created.elem.children![0].attrBindings!.x;
-        const formulaText = conditionalBindingToFormulaText(xBinding, created.nextComponents);
-        expect(formulaText).toContain('{nameOffsetX}');
-        expect(formulaText).toContain('==');
-        expect(formulaText).not.toContain('===');
+        expect(xBinding.kind).toBe('formula');
+        if (xBinding.kind === 'formula') {
+            expect(xBinding.expression).toContain('{nameOffsetX}');
+            expect(xBinding.expression).toContain('==');
+            expect(xBinding.expression).not.toContain('===');
+        }
 
-        const evalResult = evaluateAttrBinding(
-            { kind: 'formula', expression: formulaText },
-            { components: withLiveOffsets(created.nextComponents, 'left', 'top') }
-        );
+        const evalResult = evaluateAttrBinding(xBinding, {
+            components: withLiveOffsets(created.nextComponents, 'left', 'top'),
+        });
         expect(evalResult.error).toBeUndefined();
         expect(evalResult.value).toBe(-DEFAULT_STATION_NAME_OFFSET_X);
     });

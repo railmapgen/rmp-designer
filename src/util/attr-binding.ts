@@ -1,6 +1,6 @@
 import { Parser } from 'expr-eval';
 import i18n from '../i18n/config';
-import { AttrBinding, AttrCondition, AttrConditionOperand, AttrLiteralValue } from '../constants/attr-binding';
+import { AttrBinding } from '../constants/attr-binding';
 import type { Components } from '../constants/components';
 import { isTheme, normalizeTheme } from '../constants/constants';
 import type { Theme } from '../constants/constants';
@@ -29,13 +29,6 @@ export const normalizeAttrBindingForAttr = (attrKey: string, binding: AttrBindin
     if (attrKey !== 'points') return binding;
     if (binding.kind === 'formula' || binding.kind === 'legacy') {
         return isSvgPointsValue(binding.expression) ? { kind: 'literal', value: binding.expression } : binding;
-    }
-    if (binding.kind === 'conditional') {
-        return {
-            ...binding,
-            then: normalizeAttrBindingForAttr(attrKey, binding.then),
-            else: normalizeAttrBindingForAttr(attrKey, binding.else),
-        };
     }
     return binding;
 };
@@ -261,48 +254,6 @@ const normalizeMathFunctionsForLegacy = (expression: string): string =>
         expression[offset - 1] === '.' ? match : `Math.${name}(`
     );
 
-const evaluateOperand = (operand: AttrConditionOperand, context: AttrEvaluationContext): AttrEvaluationResult => {
-    if (operand.source === 'literal') return { value: operand.value };
-    return resolveVariableBinding(operand, context.components);
-};
-
-const compareNumbers = (left: unknown, right: unknown, compare: (left: number, right: number) => boolean): boolean => {
-    const leftNumber = Number(left);
-    const rightNumber = Number(right);
-    if (Number.isNaN(leftNumber) || Number.isNaN(rightNumber)) return false;
-    return compare(leftNumber, rightNumber);
-};
-
-export const evaluateCondition = (condition: AttrCondition, context: AttrEvaluationContext): AttrEvaluationResult => {
-    const left = evaluateOperand(condition.left, context);
-    if (left.error) return left;
-    const right = condition.right ? evaluateOperand(condition.right, context) : { value: undefined };
-    if (right.error) return right;
-
-    switch (condition.operator) {
-        case 'eq':
-            return { value: left.value === right.value };
-        case 'ne':
-            return { value: left.value !== right.value };
-        case 'gt':
-            return { value: compareNumbers(left.value, right.value, (l, r) => l > r) };
-        case 'gte':
-            return { value: compareNumbers(left.value, right.value, (l, r) => l >= r) };
-        case 'lt':
-            return { value: compareNumbers(left.value, right.value, (l, r) => l < r) };
-        case 'lte':
-            return { value: compareNumbers(left.value, right.value, (l, r) => l <= r) };
-        case 'contains':
-            return { value: String(left.value ?? '').includes(String(right.value ?? '')) };
-        case 'empty':
-            return { value: left.value === undefined || left.value === null || left.value === '' };
-        case 'notEmpty':
-            return { value: !(left.value === undefined || left.value === null || left.value === '') };
-        default:
-            return { error: i18n.t('validation.operator', { operator: condition.operator }) };
-    }
-};
-
 const evaluateLegacyExpression = (expression: string, components: Components[]): AttrEvaluationResult => {
     try {
         const variableNames = components.map(component => component.label);
@@ -346,54 +297,14 @@ export const evaluateAttrBinding = (binding: AttrBinding, context: AttrEvaluatio
             const expression = parseFormulaExpression(normalized.expression || '0');
             return { value: expression.evaluate(normalized.scope as any) };
         }
-        if (binding.kind === 'conditional') {
-            const condition = evaluateCondition(binding.if, context);
-            if (condition.error) return condition;
-            return evaluateAttrBinding(condition.value ? binding.then : binding.else, context);
-        }
         return evaluateLegacyExpression(binding.expression, context.components);
     } catch (e) {
         return { error: e instanceof Error ? e.message : i18n.t('validation.binding') };
     }
 };
 
-const jsLiteral = (value: AttrLiteralValue): string =>
-    typeof value === 'object' ? JSON.stringify(value) : JSON.stringify(String(value));
-
 const findComponentForCompile = (componentId: string, components: Components[]) =>
     components.find(component => component.id === componentId || component.label === componentId);
-
-const operandToJsExpression = (operand: AttrConditionOperand, components: Components[]): string =>
-    operand.source === 'literal'
-        ? jsLiteral(operand.value)
-        : variableToLegacyExpression(operand.componentId, operand.path, components);
-
-const conditionToJsExpression = (condition: AttrCondition, components: Components[]): string => {
-    const left = operandToJsExpression(condition.left, components);
-    const right = condition.right ? operandToJsExpression(condition.right, components) : 'undefined';
-    switch (condition.operator) {
-        case 'eq':
-            return `(${left} === ${right})`;
-        case 'ne':
-            return `(${left} !== ${right})`;
-        case 'gt':
-            return `(Number(${left}) > Number(${right}))`;
-        case 'gte':
-            return `(Number(${left}) >= Number(${right}))`;
-        case 'lt':
-            return `(Number(${left}) < Number(${right}))`;
-        case 'lte':
-            return `(Number(${left}) <= Number(${right}))`;
-        case 'contains':
-            return `(String(${left}).includes(String(${right})))`;
-        case 'empty':
-            return `(${left} === undefined || ${left} === null || ${left} === "")`;
-        case 'notEmpty':
-            return `!(${left} === undefined || ${left} === null || ${left} === "")`;
-        default:
-            return 'false';
-    }
-};
 
 const variableToLegacyExpression = (
     componentId: string,
@@ -439,19 +350,6 @@ const formulaToLegacyExpression = (expression: string, components: Components[])
     return normalizeFormulaExpressionForLegacy(expression, components) || 'undefined';
 };
 
-const bindingToJsExpression = (binding: AttrBinding, components: Components[]): string => {
-    if (binding.kind === 'literal') return jsLiteral(binding.value);
-    if (binding.kind === 'variable') return variableToLegacyExpression(binding.componentId, binding.path, components);
-    if (binding.kind === 'formula') return formulaToLegacyExpression(binding.expression, components);
-    if (binding.kind === 'conditional') {
-        return `(${conditionToJsExpression(binding.if, components)} ? ${bindingToJsExpression(
-            binding.then,
-            components
-        )} : ${bindingToJsExpression(binding.else, components)})`;
-    }
-    return binding.expression || 'undefined';
-};
-
 export const compileAttrBindingToLegacyAttr = (binding: AttrBinding, components: Components[]): string => {
     if (binding.kind === 'literal') {
         if (typeof binding.value === 'object') return `3${JSON.stringify(binding.value)}`;
@@ -467,7 +365,6 @@ export const compileAttrBindingToLegacyAttr = (binding: AttrBinding, components:
         return `2${component.label}`;
     }
     if (binding.kind === 'formula') return `3${formulaToLegacyExpression(binding.expression, components)}`;
-    if (binding.kind === 'conditional') return `3${bindingToJsExpression(binding, components)}`;
     return `3${binding.expression || 'undefined'}`;
 };
 
@@ -548,70 +445,5 @@ export const normalizeAttrBindingForExport = (binding: AttrBinding, components: 
     if (binding.kind === 'formula') {
         return { ...binding, expression: normalizeFormulaTokensForExport(binding.expression, components) };
     }
-    if (binding.kind === 'conditional') {
-        return {
-            ...binding,
-            then: normalizeAttrBindingForExport(binding.then, components),
-            else: normalizeAttrBindingForExport(binding.else, components),
-        };
-    }
     return binding;
-};
-
-const formatTokenForFormula = (componentId: string, path: string | undefined, components: Components[]): string => {
-    const component = findComponentForCompile(componentId, components);
-    if (!component) return `{${componentId}}`;
-    if (component.type === 'color') {
-        return `{${component.label}.${path === 'text' ? 'text' : 'hex'}}`;
-    }
-    return `{${component.label}}`;
-};
-
-const formatLiteralForFormula = (value: AttrLiteralValue): string => {
-    if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-    return JSON.stringify(value);
-};
-
-const formatOperandForFormula = (operand: AttrConditionOperand, components: Components[]): string =>
-    operand.source === 'literal'
-        ? formatLiteralForFormula(operand.value)
-        : formatTokenForFormula(operand.componentId, operand.path, components);
-
-const formatConditionForFormula = (condition: AttrCondition, components: Components[]): string => {
-    const left = formatOperandForFormula(condition.left, components);
-    const right = condition.right ? formatOperandForFormula(condition.right, components) : '""';
-    switch (condition.operator) {
-        case 'eq':
-            return `${left} == ${right}`;
-        case 'ne':
-            return `${left} != ${right}`;
-        case 'gt':
-            return `${left} > ${right}`;
-        case 'gte':
-            return `${left} >= ${right}`;
-        case 'lt':
-            return `${left} < ${right}`;
-        case 'lte':
-            return `${left} <= ${right}`;
-        case 'empty':
-            return `${left} == ""`;
-        case 'notEmpty':
-            return `${left} != ""`;
-        default:
-            return `${left} == ${right}`;
-    }
-};
-
-/**
- * Formats a structured `conditional` AttrBinding as an `expr-eval`-compatible formula string
- * using `{variable}` tokens and `==` operators so it displays nicely and remains editable.
- */
-export const conditionalBindingToFormulaText = (binding: AttrBinding, components: Components[]): string => {
-    if (binding.kind === 'literal') return formatLiteralForFormula(binding.value);
-    if (binding.kind === 'variable') return formatTokenForFormula(binding.componentId, binding.path, components);
-    if (binding.kind === 'formula' || binding.kind === 'legacy') return binding.expression;
-    return `(${formatConditionForFormula(binding.if, components)} ? ${conditionalBindingToFormulaText(
-        binding.then,
-        components
-    )} : ${conditionalBindingToFormulaText(binding.else, components)})`;
 };

@@ -34,7 +34,7 @@ import type { SvgPanelVariableOption } from '../../constants/svg-panel-options';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { setComponents, setSvgs } from '../../redux/param/param-slice';
 import { backupParam, removeGlobalAlert, setSelected } from '../../redux/runtime/runtime-slice';
-import { conditionalBindingToFormulaText, evaluateAttrBinding } from '../../util/attr-binding';
+import { evaluateAttrBinding } from '../../util/attr-binding';
 import { getDefaultAttrBinding } from '../../util/svg-attr-metadata';
 import {
     createVariableOptions,
@@ -251,8 +251,7 @@ const getBindingToken = (binding: { componentId: string; path?: string }, compon
 const bindingToEditorText = (binding: AttrBinding, components: Components[]): string => {
     if (binding.kind === 'literal') return stringifyValue(binding.value);
     if (binding.kind === 'variable') return `{${getBindingToken(binding, components)}}`;
-    if (binding.kind === 'formula' || binding.kind === 'legacy') return binding.expression;
-    return conditionalBindingToFormulaText(binding, components);
+    return binding.expression;
 };
 
 const SIMPLE_CALC_OPS: Array<{ id: string; label?: string; labelKey?: string; text: string }> = [

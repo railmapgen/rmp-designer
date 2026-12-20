@@ -73,19 +73,8 @@ describe('attr binding evaluator', () => {
         ).toEqual(2);
         expect(evaluateAttrBinding({ kind: 'formula', expression: 'abs(-{Width})' }, { components }).value).toEqual(12);
         expect(
-            evaluateAttrBinding(
-                {
-                    kind: 'conditional',
-                    if: {
-                        left: { source: 'variable', componentId: 'component_width' },
-                        operator: 'gt',
-                        right: { source: 'literal', value: 10 },
-                    },
-                    then: { kind: 'literal', value: 'large' },
-                    else: { kind: 'literal', value: 'small' },
-                },
-                { components }
-            ).value
+            evaluateAttrBinding({ kind: 'formula', expression: '({Width} > 10 ? "large" : "small")' }, { components })
+                .value
         ).toEqual('large');
         expect(evaluateAttrBinding({ kind: 'legacy', expression: 'widthValue + 1' }, { components }).value).toEqual(13);
     });
@@ -132,19 +121,10 @@ describe('attr binding compiler', () => {
         ).toEqual('3Math.round(widthValue / 5)');
         expect(
             compileAttrBindingToLegacyAttr(
-                {
-                    kind: 'conditional',
-                    if: {
-                        left: { source: 'variable', componentId: 'component_width' },
-                        operator: 'gte',
-                        right: { source: 'literal', value: 12 },
-                    },
-                    then: { kind: 'literal', value: '#000000' },
-                    else: { kind: 'literal', value: '#ffffff' },
-                },
+                { kind: 'formula', expression: '({Width} >= 12 ? "#000000" : "#ffffff")' },
                 components
             )
-        ).toEqual('3((Number(widthValue) >= Number("12")) ? "#000000" : "#ffffff")');
+        ).toEqual('3(widthValue >= 12 ? "#000000" : "#ffffff")');
     });
 
     it('converts legacy attrs into structured bindings', () => {
