@@ -14,3 +14,13 @@ global.fetch = vi.fn().mockImplementation((...args: any[]) => {
 });
 
 global.TextEncoder = TextEncoder;
+
+if (typeof window !== 'undefined' && typeof window.ResizeObserver === 'undefined') {
+    class ResizeObserverStub {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    }
+    (window as any).ResizeObserver = ResizeObserverStub;
+    (global as any).ResizeObserver = ResizeObserverStub;
+}

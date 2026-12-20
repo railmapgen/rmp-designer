@@ -51,7 +51,7 @@ interface SmoothPathCreateOptions {
 
 const MIN_PATH_LENGTH = 4;
 const MIN_WIDTH = 0.5;
-const DEFAULT_WIDTH = 8;
+const DEFAULT_WIDTH = 2;
 const DEFAULT_SMOOTHING = 0.65;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -152,8 +152,8 @@ const normalizeWidthStops = (widthStops: SmoothPathWidthStop[] | undefined, fall
     return safeStops.length > 0
         ? safeStops
         : [
-              { id: 'width_start', t: 0, width: fallbackWidth * 0.7 },
-              { id: 'width_mid', t: 0.5, width: fallbackWidth * 1.35 },
+              { id: 'width_start', t: 0, width: fallbackWidth },
+              { id: 'width_mid', t: 0.5, width: fallbackWidth },
               { id: 'width_end', t: 1, width: fallbackWidth },
           ];
 };

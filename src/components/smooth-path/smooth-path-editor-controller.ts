@@ -1,6 +1,7 @@
 import type { Components } from '../../constants/components';
 import type { Id, Param, SvgsElem } from '../../constants/constants';
 import { evaluateSvgAttrs } from '../../util/attr-binding';
+import { getScreenToSvgScale } from '../../util/helper';
 import {
     addWidthStop,
     applySmoothPathModelToSvgElem,
@@ -106,7 +107,7 @@ export class SmoothPathEditorController {
     }
 
     getHandleSize(): SmoothPathHandleSize {
-        const screenToSvgScale = this.svgViewBoxZoom / 100;
+        const screenToSvgScale = getScreenToSvgScale(this.svgViewBoxZoom);
         return {
             hitStrokeWidth: 16 * screenToSvgScale,
             guideStrokeWidth: 1.5 * screenToSvgScale,

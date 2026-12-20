@@ -1,12 +1,27 @@
 import { PayloadAction, createSlice } from '@reduxjs/toolkit';
-import { Id, Param, RuntimeActive, RuntimeMode, Theme } from '../../constants/constants';
+import { DesignerPage, Id, Param, RuntimeActive, RuntimeMode, Theme } from '../../constants/constants';
+import { createDefaultGalleryDraft, type GalleryPublishDraft } from '../../util/gallery-publish';
+
+export interface PreviewLinesState {
+    horizontal: boolean;
+    vertical: boolean;
+    diag45: boolean;
+    diag135: boolean;
+}
+
+export const DEFAULT_SVG_VIEWBOX_ZOOM = 20;
 
 /**
  * RuntimeState contains all the data that do not require any persistence.
  * All of them can be initiated with default value.
  */
 interface RuntimeState {
+    activePage: DesignerPage;
     selected: Set<Id>;
+    hoveredId?: Id;
+    snapEnabled: boolean;
+    previewLines: PreviewLinesState;
+    galleryDraft: GalleryPublishDraft;
     active: RuntimeActive;
     mode: RuntimeMode;
     svgViewBoxZoom: number;
@@ -28,13 +43,23 @@ interface RuntimeState {
 }
 
 const initialState: RuntimeState = {
+    activePage: 'edit',
     selected: new Set<Id>(),
+    hoveredId: undefined,
+    snapEnabled: true,
+    previewLines: {
+        horizontal: false,
+        vertical: false,
+        diag45: false,
+        diag135: false,
+    },
+    galleryDraft: createDefaultGalleryDraft(),
     active: undefined,
     mode: 'free',
-    svgViewBoxZoom: 100,
+    svgViewBoxZoom: DEFAULT_SVG_VIEWBOX_ZOOM,
     svgViewBoxMin: {
-        x: -500,
-        y: -250,
+        x: -100,
+        y: -80,
     },
     svgCursorPosition: undefined,
     paletteAppClip: {
@@ -50,6 +75,27 @@ const runtimeSlice = createSlice({
     name: 'runtime',
     initialState,
     reducers: {
+        setActivePage: (state, action: PayloadAction<DesignerPage>) => {
+            state.activePage = action.payload;
+        },
+        setHoveredId: (state, action: PayloadAction<Id | undefined>) => {
+            state.hoveredId = action.payload;
+        },
+        setSnapEnabled: (state, action: PayloadAction<boolean>) => {
+            state.snapEnabled = action.payload;
+        },
+        togglePreviewLine: (state, action: PayloadAction<keyof PreviewLinesState>) => {
+            state.previewLines[action.payload] = !state.previewLines[action.payload];
+        },
+        setPreviewLines: (state, action: PayloadAction<Partial<PreviewLinesState>>) => {
+            state.previewLines = { ...state.previewLines, ...action.payload };
+        },
+        setGalleryDraft: (state, action: PayloadAction<Partial<GalleryPublishDraft>>) => {
+            state.galleryDraft = { ...state.galleryDraft, ...action.payload };
+        },
+        resetGalleryDraft: state => {
+            state.galleryDraft = createDefaultGalleryDraft();
+        },
         setSelected: (state, action: PayloadAction<Set<Id>>) => {
             state.selected = action.payload;
         },
@@ -119,6 +165,13 @@ const runtimeSlice = createSlice({
 });
 
 export const {
+    setActivePage,
+    setHoveredId,
+    setSnapEnabled,
+    togglePreviewLine,
+    setPreviewLines,
+    setGalleryDraft,
+    resetGalleryDraft,
     setSelected,
     addSelected,
     removeSelected,

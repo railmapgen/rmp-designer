@@ -14,9 +14,8 @@
         },
         "import": {
             "new": "새 프로젝트",
-            "pasteSVG": "SVG 붙여넣기",
             "uploadParam": "프로젝트 업로드",
-            "uploadSVG": "SVG 업로드",
+            "uploadSVG": "SVG 가져오기",
             "gallery": "갤러리에서 가져오기"
         },
         "export": {
@@ -38,13 +37,47 @@
                 "auto": "자동",
                 "white": "밝은 색",
                 "dark": "어두운 색"
+            },
+            "shortcuts": {
+                "title": "바로 가기",
+                "keys": "키",
+                "description": "설명",
+                "v": "선택 도구.",
+                "r": "사각형 도구.",
+                "c": "원 도구.",
+                "t": "텍스트 도구.",
+                "p": "선 도구.",
+                "esc": "현재 작업을 취소하거나 선택을 해제합니다.",
+                "arrows": "캔버스를 약간 이동합니다.",
+                "shift": "다중 선택, 또는 그리기·크기 조절 시 비율과 45° 각도를 고정합니다.",
+                "alt": "드래그 중 누르고 있으면 자동 스냅이 일시적으로 비활성화됩니다.",
+                "delete": "선택한 도형 또는 꼭짓점을 삭제합니다.",
+                "group": "선택한 도형을 그룹화합니다.",
+                "ungroup": "선택한 그룹을 해제합니다.",
+                "copy": "복사",
+                "paste": "붙여넣기",
+                "undo": "실행 취소",
+                "redo": "다시 실행"
             }
-        }
+        },
+        "more": "더 보기"
     },
     "panel": {
         "tools": {
             "showLess": "간단히 보기",
-            "smoothPath": "매끄러운 경로"
+            "smoothPath": "매끄러운 경로",
+            "expand": "도구 이름 펼치기",
+            "select": "선택 (V)",
+            "selectShort": "선택",
+            "rect": "사각형",
+            "circle": "원",
+            "polygon": "다각형",
+            "path": "선",
+            "text": "텍스트",
+            "pattern": "패턴",
+            "group": "그룹",
+            "any": "사용자 지정",
+            "multiSelect": "영역 선택"
         },
         "details": {
             "header": "철도 노선도 그리기 세부 정보 패널"
@@ -339,12 +372,14 @@
             "defaultValue": "기본값",
             "options": "옵션",
             "optionsHelper": "한 줄에 옵션 하나씩 입력하세요.",
+            "addOption": "옵션 추가",
+            "optionPlaceholder": "옵션 {{index}}",
             "minimum": "최소",
             "maximum": "최대",
             "step": "간격",
             "types": {
                 "text": "한 줄 텍스트",
-                "textarea": "여러 줄 텍스트",
+                "textarea": "여러 줄",
                 "number": "숫자",
                 "switch": "스위치",
                 "color": "색상",
@@ -398,5 +433,392 @@
         "legacy": "잘못된 이전 형식의 표현식",
         "binding": "잘못된 속성 바인딩",
         "style": "\"style\"은 객체여야 합니다."
+    },
+    "nav": {
+        "edit": "편집",
+        "interact": "변수",
+        "publish": "게시"
+    },
+    "elemTypes": {
+        "rect": "사각형",
+        "circle": "원",
+        "ellipse": "타원",
+        "polygon": "다각형",
+        "polyline": "폴리라인",
+        "path": "선",
+        "smoothPath": "매끄러운 경로",
+        "line": "직선",
+        "text": "텍스트",
+        "pattern": "패턴",
+        "group": "그룹",
+        "other": "도형"
+    },
+    "layerTray": {
+        "title": "레이어",
+        "collapse": "레이어 접기",
+        "expand": "레이어 펼치기",
+        "moveUp": "앞으로 가져오기",
+        "moveDown": "뒤로 보내기",
+        "delete": "삭제",
+        "empty": "도형이 없습니다. 왼쪽에서 도구를 선택해 캔버스에 그려보세요",
+        "convertToPattern": "고정 패턴 노드로 변환"
+    },
+    "editWorkspace": {
+        "emptyHint": "빠른 시작:",
+        "drawCircle": "역 원 그리기",
+        "addPattern": "환승 패턴 배치",
+        "uploadSvg": "SVG 가져오기",
+        "snapTooltip": "드래그 시 가장자리·중심·동일 간격에 자동 스냅(Alt/Option 키로 일시 해제)",
+        "snapOn": "스마트 스냅: 켜짐",
+        "snapOff": "스마트 스냅: 꺼짐",
+        "openInspector": "속성 및 프리셋",
+        "editBadge": "편집",
+        "snapShortOn": "스냅",
+        "snapShortOff": "자유"
+    },
+    "presets": {
+        "styleSectionTitle": "스타일 프리셋",
+        "patternSectionTitle": "내장 패턴",
+        "circle": {
+            "micro3": "Micro Station",
+            "colorRing3": "Line-Colour Ring",
+            "beijing4": "Standard Circle",
+            "shanghai5": "Classic Station",
+            "dashed4": "Under Construction",
+            "transfer7": "Bold Interchange",
+            "solidDot3": "Solid Dot"
+        },
+        "rect": {
+            "square3Round": "Soft Micro Square",
+            "square3Sharp": "Sharp Micro Square",
+            "tickBar": "Station Tick",
+            "capsuleInt": "Interchange Pill",
+            "cqSquare": "Coloured Square",
+            "tokyoBadge": "Vertical Badge",
+            "mrtPill": "Rounded Pill Badge",
+            "jrBlack": "Dark Hub Capsule"
+        },
+        "polygon": {
+            "hexOutline": "Thin Hexagon",
+            "diamond": "Coloured Diamond",
+            "arrow": "Direction Triangle",
+            "hexSolid": "Solid Hexagon"
+        },
+        "path": {
+            "thin": "Fine Guide Line",
+            "mainLine": "Standard Track (5)",
+            "dashed": "Planned Dashed",
+            "railBold": "Commuter Bold"
+        },
+        "text": {
+            "zhMain": "Chinese Station Name",
+            "enSub": "English Subtitle",
+            "badgeWhite": "White Badge Code",
+            "mtrZh": "MTR Chinese",
+            "jrJa": "JR Japanese"
+        },
+        "pattern": {
+            "bjsubwayInt": "Beijing Dual Arrows",
+            "csmetroInt": "Changsha Two-Tone",
+            "kunming2": "Kunming 2-Line Loop",
+            "kunming3": "Kunming 3-Line Ring",
+            "wuhan2": "Wuhan 2-Line Arrows",
+            "wuhan3": "Wuhan 3-Line Vortex",
+            "hzmetro2": "Hangzhou 2-Line Cross",
+            "hzmetro3": "Hangzhou 3-Line Ring",
+            "concentricRing": "Concentric Ring",
+            "directionArrow": "Direction Chevron",
+            "slots": {
+                "primary": "Primary Colour",
+                "line1": "Line Colour 1",
+                "line2": "Line Colour 2",
+                "line3": "Line Colour 3",
+                "stroke": "Ring Colour",
+                "fill": "Inner Fill"
+            }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "클래식 순환 양방향 화살표",
+            "csmetroInt": "2색 대향 화살표",
+            "kunming2": "캡슐 내 양방향 화살표",
+            "kunming3": "3색 원호 화살표",
+            "wuhan2": "상하 대칭 환승",
+            "wuhan3": "3방향 소용돌이 환승",
+            "hzmetro2": "2색 링+대각선 화살표",
+            "hzmetro3": "3색 링+삼각 화살표",
+            "concentricRing": "개찰구 밖 환승/광역",
+            "directionArrow": "운행 방향 표지"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · 선 0.5",
+                "colorRing3": "R3 · 선 1",
+                "beijing4": "R4 · 선 0.5",
+                "shanghai5": "R5 · 선 1",
+                "dashed4": "R4 · 파선",
+                "transfer7": "R7 · 선 2",
+                "solidDot3": "R3 · 채움"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0.5",
+                "square3Sharp": "3×3 · 선 0.5",
+                "tickBar": "4×8 · 채움",
+                "capsuleInt": "15×9 · 둥근 모서리",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · 채움",
+                "jrBlack": "18×9 · 허브"
+            },
+            "polygon": {
+                "hexOutline": "흰 바탕 · 선 0.5",
+                "diamond": "마름모 · 선 1",
+                "arrow": "채움 화살표",
+                "hexSolid": "채움 · 흰 테두리"
+            },
+            "path": {
+                "thin": "두께 0.5 · 둥근 끝",
+                "mainLine": "두께 5 · 둥근 끝",
+                "dashed": "두께 1.5 · 파선",
+                "railBold": "두께 3 · 평평한 끝"
+            },
+            "text": {
+                "zhMain": "12px · 가운데",
+                "enSub": "6.5px · 가운데",
+                "badgeWhite": "7px · 굵은 흰색",
+                "mtrZh": "10px · MTR",
+                "jrJa": "10px · JR"
+            }
+        }
+    },
+    "inspector": {
+        "bindVariable": "Link variable",
+        "boundVariableHint": "Linked to a variable or formula — click to edit",
+        "bindVariableTitle": "Link Variable / Dynamic Value",
+        "noColor": "None",
+        "drivenByVariable": "Controlled by variable",
+        "transparentPlaceholder": "Transparent / None",
+        "unlockRadius": "Adjust horizontal & vertical corners separately",
+        "lockRadius": "Keep corners uniform",
+        "patternNotice": "Locked pattern node: internal geometry stays intact. Switch patterns, recolour, scale, or rotate as a whole.",
+        "uploadCustomPattern": "Upload Custom SVG as Pattern",
+        "sections": {
+            "geometry": "위치 및 크기",
+            "patternColors": "패턴 색상",
+            "typography": "텍스트 및 정렬",
+            "appearance": "외관",
+            "advanced": "고급 속성",
+            "shapeSize": "모양 및 크기",
+            "position": "위치"
+        },
+        "fields": {
+            "x": "Position X",
+            "y": "Position Y",
+            "width": "Width",
+            "height": "Height",
+            "cornerRadius": "Corner Radius",
+            "rx": "Radius X",
+            "ry": "Radius Y",
+            "radius": "Radius",
+            "rotate": "Rotation",
+            "scale": "Scale",
+            "textContent": "Text",
+            "fontSize": "Font Size",
+            "align": "Alignment",
+            "fontStyle": "Transit Font Style",
+            "fill": "Fill Colour",
+            "stroke": "Border Colour",
+            "strokeWidth": "Border Width",
+            "lineStyle": "Border Style",
+            "opacity": "Opacity",
+            "positionXY": "위치 X / Y",
+            "textColor": "글자 색"
+        },
+        "project": {
+            "title": "Design Overview",
+            "hint": "Select any shape on the canvas or in the Layers tray to apply presets and adjust its look.",
+            "name": "Design Name",
+            "purpose": "Component Role",
+            "typeStation": "Station (snaps to transit lines)",
+            "typeMisc": "Decoration / Badge (free placement)",
+            "quickActions": "빠른 시작",
+            "uploadSvg": "SVG 가져오기",
+            "resetView": "보기 초기화"
+        },
+        "tips": {
+            "title": "Quick Tips",
+            "draw": "Pick a shape tool on the left and drag on the canvas to draw any size.",
+            "select": "Click a shape first, then drag its blue/orange handles to resize or round corners.",
+            "snap": "Smart alignment guides appear while dragging; hold Alt/Option to move freely."
+        },
+        "multi": {
+            "title": "{{count}}개의 도형 선택됨",
+            "alignTitle": "정렬",
+            "left": "Align Left",
+            "centerX": "Align Centre Horizontally",
+            "right": "Align Right",
+            "top": "Align Top",
+            "centerY": "Align Middle Vertically",
+            "bottom": "Align Bottom"
+        },
+        "anatomyHint": "도형의 부위를 클릭하여 속성을 빠르게 찾으세요",
+        "previewLines": {
+            "title": "기준선 미리보기",
+            "enableAll": "모두 켜기",
+            "clearAll": "모두 끄기",
+            "horizontal": "가로선",
+            "horizontalTip": "수평 5px 표준 노선 미리보기",
+            "vertical": "세로선",
+            "verticalTip": "수직 5px 표준 노선 미리보기",
+            "diag45": "45° /",
+            "diag45Tip": "45° 대각선(/) 5px 표준 노선 미리보기",
+            "diag135": "45° \\",
+            "diag135Tip": "135° 대각선(\\) 5px 표준 노선 미리보기"
+        },
+        "group": {
+            "membersTitle": "그룹 구성 요소",
+            "sharedHint": "개별 요소를 선택하지 않으면 아래 속성이 그룹 내 해당 요소에 일괄 적용됩니다. 값이 다르면 \"...\"으로 표시됩니다.",
+            "backToGroup": "그룹 \"{{name}}\"(으)로 돌아가기"
+        },
+        "lineStyles": {
+            "solid": "실선",
+            "dash": "파선",
+            "shortDash": "가는 파선",
+            "longDash": "긴 파선",
+            "dot": "점선",
+            "dashdot": "일점쇄선"
+        },
+        "align": {
+            "left": "왼쪽 정렬",
+            "center": "가운데 정렬",
+            "right": "오른쪽 정렬"
+        },
+        "fontStyles": {
+            "zh": "중국어 고딕 (RMP)",
+            "en": "영어 표준 (RMP)",
+            "mtrZh": "MTR 중국어",
+            "mtrEn": "MTR 영어",
+            "tokyoEn": "도쿄 메트로 영숫자",
+            "jreastJa": "JR 동일본 일본어",
+            "jreastEn": "JR 동일본 영어",
+            "mrt": "싱가포르 MRT",
+            "tube": "런던 지하철",
+            "berlin": "베를린 철도"
+        }
+    },
+    "importSvg": {
+        "title": "SVG 가져오기",
+        "subtitle": "로컬 .svg 파일을 선택하거나 아래에 SVG 내용을 붙여넣으세요",
+        "chooseFile": "SVG 파일 선택",
+        "placeholder": "위 버튼으로 .svg 파일을 선택하거나 여기에 <svg>...</svg>를 붙여넣으세요",
+        "invalidSvg": "유효한 SVG 그래픽을 선택하거나 붙여넣으세요",
+        "parseFailed": "유효한 벡터 SVG로 인식하지 못했습니다. 파일을 확인하세요.",
+        "exceedLimitTitle": "편집 가능한 100개 요소 한도를 초과했습니다. 패턴으로 가져오세요",
+        "detectedSummary": "{{count}}개의 그래픽 요소를 감지했습니다",
+        "overLimitBadge": "{{limit}}개 한도 초과",
+        "withinLimitBadge": "≤ {{limit}}개 · 편집 가능",
+        "namePlaceholder": "이 그래픽의 이름 입력(선택)",
+        "modeTitle": "가져오기 방식",
+        "modeComponentTitle": "컴포넌트",
+        "modeComponentBadge": "≤{{limit}}개",
+        "modeComponentDesc": "개별 편집 가능한 도형으로 분할하여 색상·크기 조정 및 변수 연결이 가능합니다.",
+        "modeComponentBlocked": "{{count}}개의 요소가 포함되어 있습니다(한도 {{limit}}개). 패턴으로 가져오세요.",
+        "modePatternTitle": "패턴",
+        "modePatternBadge": "고정 패턴",
+        "modePatternDesc": "내부를 분해할 수 없는 단일 고정 패턴 노드로 가져옵니다. 개수 제한 없이 이동·확대·회전할 수 있습니다.",
+        "placementLabel": "배치 위치",
+        "placementAppend": "현재 캔버스에 추가",
+        "placementReplace": "현재 캔버스 교체",
+        "confirm": "가져오기"
+    },
+    "interactWorkspace": {
+        "previewTitle": "실시간 캔버스",
+        "previewSubtitle": "캔버스나 오른쪽 위 레이어에서 도형을 선택한 뒤 오른쪽에서 변수를 연결하세요",
+        "playgroundTitle": "실시간 미리보기",
+        "resetDefaults": "기본값 복원",
+        "noVarsPlayground": "변수를 추가하면 여기에서 실시간으로 테스트할 수 있습니다.",
+        "managerHint": "변수를 만들고 값을 조절하며 오른쪽에서 도형 속성에 연결하세요",
+        "emptyTitle": "변수 없음",
+        "emptyDesc": "위 버튼으로 변수를 추가한 뒤 오른쪽에서 도형 속성에 변수나 수식을 연결하세요.",
+        "usedIn": "연결된 도형",
+        "unusedHint": "아직 연결된 도형이 없습니다",
+        "varSettings": "설정",
+        "liveValueLabel": "현재 값",
+        "boundBadge": "변수",
+        "fixedBadge": "고정값",
+        "toggleCalc": "변수 및 수식 편집 열기",
+        "calcBtn": "변수/수식",
+        "revertFixed": "고정값으로 되돌리기",
+        "revertBtn": "연결 해제",
+        "quickBindLabel": "변수 선택:",
+        "calcPlaceholder": "아래 변수와 연산자를 선택하세요 (예: {반지름} + 2)",
+        "simpleCalcLabel": "간단한 계산(클릭하여 삽입):",
+        "otherVarsLabel": "기타 변수:",
+        "noElementsTitle": "도형 없음",
+        "noElementsDesc": "먼저 편집 탭에서 도형을 그리거나 가져온 뒤 변수를 연결하세요.",
+        "bindingPanelTitle": "속성 바인딩",
+        "boundCountBadge": "{{count}}개 연결됨",
+        "createVarFirstTip": "팁: 먼저 왼쪽에서 변수를 추가하면 고정값을 변수나 수식으로 바꿀 수 있습니다.",
+        "moreBindableAttrs": "더 많은 속성",
+        "anatomyHint": "위 도형 부위를 클릭해 연결",
+        "anatomyCurrent": "선택됨",
+        "mobileTabVars": "변수",
+        "mobileTabBindings": "속성 바인딩",
+        "quickOps": {
+            "round": "반올림",
+            "if": "조건 ? :"
+        },
+        "boundVarCount": "변수 {{count}}개",
+        "defaultOptionA": "옵션 A",
+        "defaultOptionB": "옵션 B",
+        "defaultSampleText": "예시 텍스트"
+    },
+    "publishWorkspace": {
+        "bgWhite": "밝게",
+        "bgGrid": "격자",
+        "bgDark": "어둡게",
+        "readyTitle": "검사 통과",
+        "readyDesc": "모든 도형과 변수가 정상 렌더링됩니다. RMP로 내보내거나 갤러리에 게시할 수 있습니다.",
+        "errorTitle": "{{count}}개의 문제",
+        "fixNow": "수정",
+        "basicInfo": "작품 정보",
+        "transformTitle": "위치 및 변형",
+        "resetTransform": "초기화",
+        "copyExportCode": "내보내기 코드 복사",
+        "downloadBackup": "프로젝트 파일 저장",
+        "viewRawCode": "내보내기 코드",
+        "copiedToast": "내보내기 코드를 복사했습니다. RMP에 바로 붙여넣으세요",
+        "copyFailedToast": "복사에 실패했습니다. 아래 코드 상자에서 직접 복사하세요",
+        "autoCenter": "자동 중앙",
+        "gallerySectionTitle": "갤러리",
+        "syncedBadge": "동기화됨",
+        "modeNew": "새 작품",
+        "modeUpdate": "업데이트",
+        "pickFromGallery": "갤러리에서 선택",
+        "useProjectName": "작품명 채우기",
+        "namePlaceholder": "작품 이름(영어 필수)",
+        "descPlaceholder": "용도나 조절 가능한 변수를 입력하세요(선택)",
+        "submitNewBtn": "갤러리에 게시",
+        "submitUpdateBtn": "작품 #{{id}} 업데이트",
+        "publishSuccess": "갤러리에 성공적으로 게시되었습니다!",
+        "updateSuccess": "작품 #{{id}} 수정이 완료되었습니다!",
+        "pickedWorkToast": "갤러리 작품 #{{id}}이(가) 연결되었습니다. 바로 수정 사항을 제출할 수 있습니다.",
+        "needLoginHint": "갤러리 게시 및 수정을 위해 Rail Map Toolkit 계정에 먼저 로그인하세요.",
+        "fixErrorsFirst": "게시하기 전에 위의 설정 오류를 먼저 해결하세요.",
+        "emptyCanvasHint": "캔버스가 비어 있습니다. 편집 탭에서 도형을 먼저 추가하세요.",
+        "needEnNameHint": "영문자 또는 숫자가 포함된 영어 이름(English)을 입력하세요.",
+        "needEnDescHint": "다국어 설명을 입력할 때 영어 설명(English)도 함께 입력해야 합니다.",
+        "needWorkIdHint": "수정할 작품 ID를 입력하거나 갤러리에서 선택하세요.",
+        "importToRmp": "RMP로 가져오기",
+        "rmpImportReadyTitle": "가져오기 준비 완료",
+        "rmpImportReadyDesc": "이름이나 변형 값을 조정한 후 아래 버튼을 눌러 RMP로 바로 전송하세요."
+    },
+    "contextMenu": {
+        "group": "그룹화",
+        "ungroup": "그룹 해제"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "선 두께 {{value}}"
+        }
     }
 }

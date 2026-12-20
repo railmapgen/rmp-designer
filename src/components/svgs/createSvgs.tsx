@@ -12,10 +12,36 @@ export interface CreateSvgsProps {
     components: Components[];
     prefix: Id[];
     isEditable?: boolean;
+    /** True when rendered inside a locked pattern node; keeps pointer events bubbling to the pattern root */
+    insidePattern?: boolean;
     handlePointerDown: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
     handlePointerMove: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
     handlePointerUp: (id: Id, path: Id[], e: React.PointerEvent<SVGElement>) => void;
 }
+
+const svgAttrNameOverrides: Record<string, string> = {
+    class: 'className',
+    'xlink:href': 'xlinkHref',
+    'xml:space': 'xmlSpace',
+    'xmlns:xlink': 'xmlnsXlink',
+};
+
+const normalizeSvgAttrsForReact = (attrs: Record<string, unknown>): Record<string, unknown> => {
+    const out: Record<string, unknown> = {};
+    Object.entries(attrs).forEach(([key, val]) => {
+        if (key === '_rmp_children_text') return;
+        if (key in svgAttrNameOverrides) {
+            out[svgAttrNameOverrides[key]] = val;
+        } else if (key.startsWith('aria-') || key.startsWith('data-')) {
+            out[key] = val;
+        } else if (key.includes('-')) {
+            out[key.replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase())] = val;
+        } else {
+            out[key] = val;
+        }
+    });
+    return out;
+};
 
 const CreateSvgsComponent = (props: CreateSvgsProps) => {
     const { t } = useTranslation();
@@ -24,11 +50,12 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
         components,
         prefix,
         isEditable = true,
+        insidePattern = false,
         handlePointerUp,
         handlePointerMove,
         handlePointerDown,
     } = props;
-    const { id, type, attrs } = svgsElem;
+    const { id, type, attrs, isPattern } = svgsElem;
     const dispatch = useRootDispatch();
     const hasGlobalAlert = useRootSelector(state => state.runtime.globalAlerts.has(id));
     const isSelected = useRootSelector(state => state.runtime.selected.has(id));
@@ -62,15 +89,17 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
         }
     }, [dispatch, error, hasGlobalAlert, id]);
 
+    const childInsidePattern = insidePattern || Boolean(isPattern);
     const Children =
         supportsChildren(type) && svgsElem.children
             ? svgsElem.children.map((s, i) => (
                   <CreateSvgs
-                      key={i}
+                      key={s.id ?? i}
                       svgsElem={s}
                       components={components}
                       prefix={currentPath}
-                      isEditable={isEditable}
+                      isEditable={childInsidePattern ? false : isEditable}
+                      insidePattern={childInsidePattern}
                       handlePointerDown={handlePointerDown}
                       handlePointerMove={handlePointerMove}
                       handlePointerUp={handlePointerUp}
@@ -79,29 +108,35 @@ const CreateSvgsComponent = (props: CreateSvgsProps) => {
             : '_rmp_children_text' in newAttrs
               ? [newAttrs._rmp_children_text as React.ReactNode]
               : [];
+
+    const interactiveSelf = isEditable && !insidePattern;
     const newStyle =
         'style' in newAttrs && typeof newAttrs.style === 'object'
-            ? { ...(newAttrs.style as object), cursor: isEditable ? 'move' : 'default' }
-            : { cursor: isEditable ? 'move' : 'default' };
+            ? { ...(newAttrs.style as object), cursor: interactiveSelf ? 'move' : insidePattern ? 'move' : 'default' }
+            : { cursor: interactiveSelf || insidePattern ? 'move' : 'default' };
+
+    const reactAttrs = React.useMemo(() => normalizeSvgAttrsForReact(newAttrs), [newAttrs]);
+
     return (
         <g
             id={`g_${id}`}
             key={`g_${id}`}
             transform={`translate(${newAttrs.x ?? 0}, ${newAttrs.y ?? 0})`}
-            opacity={isEditable && !isSelected && hasSelected ? 0.5 : 1}
-            pointerEvents={isEditable ? undefined : 'none'}
+            opacity={!insidePattern && isEditable && !isSelected && hasSelected ? 0.55 : 1}
+            pointerEvents={!isEditable && !insidePattern ? 'none' : undefined}
         >
             {React.createElement(
                 type,
                 {
-                    ...newAttrs,
+                    ...reactAttrs,
                     id: id,
                     key: id,
                     x: 0,
                     y: 0,
-                    onPointerDown: isEditable ? onPointerDown : undefined,
-                    onPointerMove: isEditable ? onPointerMove : undefined,
-                    onPointerUp: isEditable ? onPointerUp : undefined,
+                    onPointerDown: interactiveSelf ? onPointerDown : undefined,
+                    onPointerMove: interactiveSelf ? onPointerMove : undefined,
+                    onPointerUp: interactiveSelf ? onPointerUp : undefined,
+                    onPointerCancel: interactiveSelf ? onPointerUp : undefined,
                     style: newStyle,
                 },
                 ...Children

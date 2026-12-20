@@ -14,9 +14,8 @@
         },
         "import": {
             "new": "新規計画",
-            "pasteSVG": "SVG を貼付",
             "uploadParam": "計画を送信",
-            "uploadSVG": "SVG を送信",
+            "uploadSVG": "SVG を読み込む",
             "gallery": "画廊から読み込む"
         },
         "export": {
@@ -38,13 +37,47 @@
                 "auto": "自動",
                 "white": "明色",
                 "dark": "暗色"
+            },
+            "shortcuts": {
+                "title": "短縮操作",
+                "keys": "押鍵",
+                "description": "説明",
+                "v": "選択ツール。",
+                "r": "長方形ツール。",
+                "c": "円ツール。",
+                "t": "文字ツール。",
+                "p": "線ツール。",
+                "esc": "現在の操作を取り消す、または選択を解除します。",
+                "arrows": "描画領域を少し移動します。",
+                "shift": "複数選択、または描画・拡大縮小時に縦横比や 45° 角度を固定します。",
+                "alt": "ドラッグ中に押し続けるとスマートスナップが一時的に無効化されます。",
+                "delete": "選択した図形または頂点を削除します。",
+                "group": "選択した図形をグループ化します。",
+                "ungroup": "選択したグループのグループ化を解除します。",
+                "copy": "コピー",
+                "paste": "貼り付け",
+                "undo": "元に戻す",
+                "redo": "やり直す"
             }
-        }
+        },
+        "more": "その他の操作"
     },
     "panel": {
         "tools": {
             "showLess": "折り畳む",
-            "smoothPath": "平滑曲線"
+            "smoothPath": "平滑曲線",
+            "expand": "ツール名を展開",
+            "select": "選択 (V)",
+            "selectShort": "選択",
+            "rect": "長方形",
+            "circle": "円",
+            "polygon": "多角形",
+            "path": "線",
+            "text": "文字",
+            "pattern": "パターン",
+            "group": "グループ",
+            "any": "カスタム",
+            "multiSelect": "範囲選択"
         },
         "details": {
             "header": "地下鉄路線図画家詳細欄"
@@ -339,14 +372,16 @@
             "defaultValue": "既定値",
             "options": "選択肢",
             "optionsHelper": "1 行に 1 つの選択肢を入力してください。",
+            "addOption": "選択肢を追加",
+            "optionPlaceholder": "選択肢 {{index}}",
             "minimum": "最小",
             "maximum": "最大",
             "step": "刻み",
             "types": {
                 "text": "単行文字",
-                "textarea": "複数行文字",
+                "textarea": "複数行",
                 "number": "数値",
-                "switch": "切替器",
+                "switch": "切替",
                 "color": "色",
                 "option": "選択肢"
             },
@@ -398,5 +433,392 @@
         "legacy": "従来形式の式が無効です",
         "binding": "属性の関連付けが無効です",
         "style": "\"style\" は対象である必要があります。"
+    },
+    "nav": {
+        "edit": "編集",
+        "interact": "変数",
+        "publish": "公開"
+    },
+    "elemTypes": {
+        "rect": "長方形",
+        "circle": "円",
+        "ellipse": "楕円",
+        "polygon": "多角形",
+        "polyline": "折れ線",
+        "path": "線",
+        "smoothPath": "平滑曲線",
+        "line": "直線",
+        "text": "文字",
+        "pattern": "パターン",
+        "group": "グループ",
+        "other": "図形"
+    },
+    "layerTray": {
+        "title": "レイヤー",
+        "collapse": "レイヤーを折り畳む",
+        "expand": "レイヤーを展開",
+        "moveUp": "前面へ移動",
+        "moveDown": "背面へ移動",
+        "delete": "削除",
+        "empty": "まだ図形がありません。左のツールを選んでキャンバスに描いてください",
+        "convertToPattern": "固定パターンに変換して編集を再開"
+    },
+    "editWorkspace": {
+        "emptyHint": "クイックスタート：",
+        "drawCircle": "駅円を描く",
+        "addPattern": "乗換パターンを配置",
+        "uploadSvg": "SVG を読み込む",
+        "snapTooltip": "ドラッグ時に端・中央・等間隔へ自動スナップ（Alt/Option キーで一時解除）",
+        "snapOn": "スマートスナップ：オン",
+        "snapOff": "スマートスナップ：オフ",
+        "openInspector": "属性とプリセット",
+        "editBadge": "編集",
+        "snapShortOn": "スナップ",
+        "snapShortOff": "自由"
+    },
+    "presets": {
+        "styleSectionTitle": "スタイルプリセット",
+        "patternSectionTitle": "内蔵パターン",
+        "circle": {
+            "micro3": "Micro Station",
+            "colorRing3": "Line-Colour Ring",
+            "beijing4": "Standard Circle",
+            "shanghai5": "Classic Station",
+            "dashed4": "Under Construction",
+            "transfer7": "Bold Interchange",
+            "solidDot3": "Solid Dot"
+        },
+        "rect": {
+            "square3Round": "Soft Micro Square",
+            "square3Sharp": "Sharp Micro Square",
+            "tickBar": "Station Tick",
+            "capsuleInt": "Interchange Pill",
+            "cqSquare": "Coloured Square",
+            "tokyoBadge": "Vertical Badge",
+            "mrtPill": "Rounded Pill Badge",
+            "jrBlack": "Dark Hub Capsule"
+        },
+        "polygon": {
+            "hexOutline": "Thin Hexagon",
+            "diamond": "Coloured Diamond",
+            "arrow": "Direction Triangle",
+            "hexSolid": "Solid Hexagon"
+        },
+        "path": {
+            "thin": "Fine Guide Line",
+            "mainLine": "Standard Track (5)",
+            "dashed": "Planned Dashed",
+            "railBold": "Commuter Bold"
+        },
+        "text": {
+            "zhMain": "Chinese Station Name",
+            "enSub": "English Subtitle",
+            "badgeWhite": "White Badge Code",
+            "mtrZh": "MTR Chinese",
+            "jrJa": "JR Japanese"
+        },
+        "pattern": {
+            "bjsubwayInt": "Beijing Dual Arrows",
+            "csmetroInt": "Changsha Two-Tone",
+            "kunming2": "Kunming 2-Line Loop",
+            "kunming3": "Kunming 3-Line Ring",
+            "wuhan2": "Wuhan 2-Line Arrows",
+            "wuhan3": "Wuhan 3-Line Vortex",
+            "hzmetro2": "Hangzhou 2-Line Cross",
+            "hzmetro3": "Hangzhou 3-Line Ring",
+            "concentricRing": "Concentric Ring",
+            "directionArrow": "Direction Chevron",
+            "slots": {
+                "primary": "Primary Colour",
+                "line1": "Line Colour 1",
+                "line2": "Line Colour 2",
+                "line3": "Line Colour 3",
+                "stroke": "Ring Colour",
+                "fill": "Inner Fill"
+            }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "定番の循環双矢印",
+            "csmetroInt": "2色の対向矢印",
+            "kunming2": "カプセル内双矢印",
+            "kunming3": "3色の円弧矢印",
+            "wuhan2": "上下対称の乗換",
+            "wuhan3": "3方向の渦巻乗換",
+            "hzmetro2": "2色リング+斜め矢印",
+            "hzmetro3": "3色リング+三角矢印",
+            "concentricRing": "改札外乗換/都市間",
+            "directionArrow": "進行方向マーク"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · 線幅0.5",
+                "colorRing3": "R3 · 線幅1",
+                "beijing4": "R4 · 線幅0.5",
+                "shanghai5": "R5 · 線幅1",
+                "dashed4": "R4 · 破線",
+                "transfer7": "R7 · 線幅2",
+                "solidDot3": "R3 · 塗り"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0.5",
+                "square3Sharp": "3×3 · 線幅0.5",
+                "tickBar": "4×8 · 塗り",
+                "capsuleInt": "15×9 · 角丸",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · 塗り",
+                "jrBlack": "18×9 · ハブ"
+            },
+            "polygon": {
+                "hexOutline": "白地 · 線幅0.5",
+                "diamond": "ひし形 · 線幅1",
+                "arrow": "塗り矢印",
+                "hexSolid": "塗り · 白枠"
+            },
+            "path": {
+                "thin": "幅0.5 · 丸端",
+                "mainLine": "幅5 · 丸端",
+                "dashed": "幅1.5 · 破線",
+                "railBold": "幅3 · 平端"
+            },
+            "text": {
+                "zhMain": "12px · 中央",
+                "enSub": "6.5px · 中央",
+                "badgeWhite": "7px · 太字白",
+                "mtrZh": "10px · MTR",
+                "jrJa": "10px · JR"
+            }
+        }
+    },
+    "inspector": {
+        "bindVariable": "Link variable",
+        "boundVariableHint": "Linked to a variable or formula — click to edit",
+        "bindVariableTitle": "Link Variable / Dynamic Value",
+        "noColor": "None",
+        "drivenByVariable": "Controlled by variable",
+        "transparentPlaceholder": "Transparent / None",
+        "unlockRadius": "Adjust horizontal & vertical corners separately",
+        "lockRadius": "Keep corners uniform",
+        "patternNotice": "Locked pattern node: internal geometry stays intact. Switch patterns, recolour, scale, or rotate as a whole.",
+        "uploadCustomPattern": "Upload Custom SVG as Pattern",
+        "sections": {
+            "geometry": "位置とサイズ",
+            "patternColors": "パターン配色",
+            "typography": "文字と配置",
+            "appearance": "外観",
+            "advanced": "詳細属性",
+            "shapeSize": "形状とサイズ",
+            "position": "位置"
+        },
+        "fields": {
+            "x": "Position X",
+            "y": "Position Y",
+            "width": "Width",
+            "height": "Height",
+            "cornerRadius": "Corner Radius",
+            "rx": "Radius X",
+            "ry": "Radius Y",
+            "radius": "Radius",
+            "rotate": "Rotation",
+            "scale": "Scale",
+            "textContent": "Text",
+            "fontSize": "Font Size",
+            "align": "Alignment",
+            "fontStyle": "Transit Font Style",
+            "fill": "Fill Colour",
+            "stroke": "Border Colour",
+            "strokeWidth": "Border Width",
+            "lineStyle": "Border Style",
+            "opacity": "Opacity",
+            "positionXY": "位置 X / Y",
+            "textColor": "文字色"
+        },
+        "project": {
+            "title": "Design Overview",
+            "hint": "Select any shape on the canvas or in the Layers tray to apply presets and adjust its look.",
+            "name": "Design Name",
+            "purpose": "Component Role",
+            "typeStation": "Station (snaps to transit lines)",
+            "typeMisc": "Decoration / Badge (free placement)",
+            "quickActions": "クイックスタート",
+            "uploadSvg": "SVG を読み込む",
+            "resetView": "表示をリセット"
+        },
+        "tips": {
+            "title": "Quick Tips",
+            "draw": "Pick a shape tool on the left and drag on the canvas to draw any size.",
+            "select": "Click a shape first, then drag its blue/orange handles to resize or round corners.",
+            "snap": "Smart alignment guides appear while dragging; hold Alt/Option to move freely."
+        },
+        "multi": {
+            "title": "{{count}} 個の図形を選択中",
+            "alignTitle": "整列",
+            "left": "Align Left",
+            "centerX": "Align Centre Horizontally",
+            "right": "Align Right",
+            "top": "Align Top",
+            "centerY": "Align Middle Vertically",
+            "bottom": "Align Bottom"
+        },
+        "anatomyHint": "図の部位をクリックしてパラメータを素早く選択",
+        "previewLines": {
+            "title": "基準線プレビュー",
+            "enableAll": "すべてオン",
+            "clearAll": "すべてオフ",
+            "horizontal": "横線",
+            "horizontalTip": "水平の 5px 標準路線をプレビュー",
+            "vertical": "縦線",
+            "verticalTip": "垂直の 5px 標準路線をプレビュー",
+            "diag45": "斜 45°",
+            "diag45Tip": "斜め 45°（／）の 5px 標準路線をプレビュー",
+            "diag135": "逆 45°",
+            "diag135Tip": "斜め 135°（＼）の 5px 標準路線をプレビュー"
+        },
+        "group": {
+            "membersTitle": "グループ内の要素",
+            "sharedHint": "個別選択しない場合、下の設定はグループ内の対象要素すべてに反映されます。値が異なる項目は「...」と表示されます。",
+            "backToGroup": "グループ「{{name}}」に戻る"
+        },
+        "lineStyles": {
+            "solid": "実線",
+            "dash": "破線",
+            "shortDash": "細かい破線",
+            "longDash": "長い破線",
+            "dot": "点線",
+            "dashdot": "一点鎖線"
+        },
+        "align": {
+            "left": "左揃え",
+            "center": "中央揃え",
+            "right": "右揃え"
+        },
+        "fontStyles": {
+            "zh": "中国語ゴシック (RMP)",
+            "en": "英語標準 (RMP)",
+            "mtrZh": "MTR 中国語",
+            "mtrEn": "MTR 英語",
+            "tokyoEn": "東京メトロ英数字",
+            "jreastJa": "JR東日本 日本語",
+            "jreastEn": "JR東日本 英語",
+            "mrt": "シンガポール MRT",
+            "tube": "ロンドン地下鉄",
+            "berlin": "ベルリン交通"
+        }
+    },
+    "importSvg": {
+        "title": "SVG を読み込む",
+        "subtitle": "ローカルの .svg ファイルを選択するか、下に SVG コードを貼り付けてください",
+        "chooseFile": "SVG ファイルを選択",
+        "placeholder": "上のボタンで .svg を選択するか、ここに <svg>...</svg> を貼り付け",
+        "invalidSvg": "有効な SVG を選択または貼り付けてください",
+        "parseFailed": "有効なベクター SVG として読み込めませんでした。ファイルを確認してください。",
+        "exceedLimitTitle": "編集可能な 100 要素の上限を超えています。パターンとして読み込んでください",
+        "detectedSummary": "{{count}} 個の図形パーツを検出しました",
+        "overLimitBadge": "{{limit}} パーツ上限超過",
+        "withinLimitBadge": "≤ {{limit}} パーツ・編集可能",
+        "namePlaceholder": "この図形の名前を入力（任意）",
+        "modeTitle": "読み込み方式",
+        "modeComponentTitle": "コンポーネント",
+        "modeComponentBadge": "≤{{limit}}パーツ",
+        "modeComponentDesc": "個別に編集可能な図形として読み込み、色・サイズ調整や変数紐付けができます。",
+        "modeComponentBlocked": "{{count}} 個のパーツが含まれています（上限 {{limit}}）。パターンとして読み込んでください。",
+        "modePatternTitle": "パターン",
+        "modePatternBadge": "固定パターン",
+        "modePatternDesc": "内部構造を保持した単一の固定パターンとして読み込みます。パーツ数上限なしで移動・拡縮・回転できます。",
+        "placementLabel": "配置方法",
+        "placementAppend": "現在のキャンバスに追加",
+        "placementReplace": "現在のキャンバスを置換",
+        "confirm": "読み込む"
+    },
+    "interactWorkspace": {
+        "previewTitle": "ライブキャンバス",
+        "previewSubtitle": "キャンバスまたは右上のレイヤーから図形を選び、右側で変数を紐付けます",
+        "playgroundTitle": "ライブプレビュー",
+        "resetDefaults": "既定値に戻す",
+        "noVarsPlayground": "変数を追加するとここでリアルタイムに試せます。",
+        "managerHint": "変数を追加して現在値を調整し、右側で図形プロパティに紐付けます",
+        "emptyTitle": "変数なし",
+        "emptyDesc": "上のボタンから変数を追加すると、右側で図形プロパティに変数を紐付けられます。",
+        "usedIn": "紐付け済み図形",
+        "unusedHint": "まだどの図形にも紐付けられていません",
+        "varSettings": "設定",
+        "liveValueLabel": "現在値",
+        "boundBadge": "変数",
+        "fixedBadge": "固定値",
+        "toggleCalc": "変数・数式エディタを開く",
+        "calcBtn": "変数/数式",
+        "revertFixed": "固定値に戻す",
+        "revertBtn": "解除",
+        "quickBindLabel": "変数を選択：",
+        "calcPlaceholder": "下の変数と演算子を選択（例：{半径} + 2）",
+        "simpleCalcLabel": "簡易計算（クリックで挿入）：",
+        "otherVarsLabel": "その他の変数：",
+        "noElementsTitle": "図形なし",
+        "noElementsDesc": "先に「編集」タブで図形を作成または読み込んでください。",
+        "bindingPanelTitle": "属性バインド",
+        "boundCountBadge": "{{count}} 件紐付け",
+        "createVarFirstTip": "ヒント：先に左側で変数を追加すると、ここで固定値を変数や数式に置き換えられます。",
+        "moreBindableAttrs": "その他の属性",
+        "anatomyHint": "上のパーツをクリックして紐付け",
+        "anatomyCurrent": "選択中",
+        "mobileTabVars": "変数",
+        "mobileTabBindings": "属性バインド",
+        "quickOps": {
+            "round": "四捨五入",
+            "if": "条件 ? :"
+        },
+        "boundVarCount": "{{count}}変数",
+        "defaultOptionA": "オプション A",
+        "defaultOptionB": "オプション B",
+        "defaultSampleText": "サンプル文字"
+    },
+    "publishWorkspace": {
+        "bgWhite": "明色",
+        "bgGrid": "格子",
+        "bgDark": "暗色",
+        "readyTitle": "チェック完了",
+        "readyDesc": "すべての図形と変数が正常に描画されます。RMP への書き出しやギャラリーへの公開が可能です。",
+        "errorTitle": "{{count}} 件の問題",
+        "fixNow": "修正する",
+        "basicInfo": "作品情報",
+        "transformTitle": "位置と変形",
+        "resetTransform": "リセット",
+        "copyExportCode": "コードをコピー",
+        "downloadBackup": "プロジェクトを保存",
+        "viewRawCode": "エクスポートコード",
+        "copiedToast": "コードをコピーしました。RMP にそのまま貼り付けられます",
+        "copyFailedToast": "コピーに失敗しました。下のコード欄から手動でコピーしてください",
+        "autoCenter": "中央揃え",
+        "gallerySectionTitle": "ギャラリー",
+        "syncedBadge": "同期済み",
+        "modeNew": "新規",
+        "modeUpdate": "更新",
+        "pickFromGallery": "ギャラリーから選択",
+        "useProjectName": "作品名を入力",
+        "namePlaceholder": "作品名（英語は必須）",
+        "descPlaceholder": "用途や調整可能な変数を記載（任意）",
+        "submitNewBtn": "ギャラリーへ公開",
+        "submitUpdateBtn": "作品 #{{id}} を更新",
+        "publishSuccess": "ギャラリーへ公開しました！",
+        "updateSuccess": "作品 #{{id}} を更新しました！",
+        "pickedWorkToast": "ギャラリー作品 #{{id}} を関連付けました。そのまま更新を送信できます。",
+        "needLoginHint": "ギャラリーへの公開・更新には Rail Map Toolkit アカウントへのログインが必要です。",
+        "fixErrorsFirst": "公開する前に上の設定エラーを修正してください。",
+        "emptyCanvasHint": "キャンバスが空です。先に「編集」タブで図形を作成してください。",
+        "needEnNameHint": "英数字を含む英語名（English）を入力してください。",
+        "needEnDescHint": "多言語の説明を入力する場合、英語（English）の説明も必要です。",
+        "needWorkIdHint": "更新する作品 ID を入力するか、ギャラリーから選択してください。",
+        "importToRmp": "RMP にインポート",
+        "rmpImportReadyTitle": "インポート準備完了",
+        "rmpImportReadyDesc": "名前や変形パラメータを調整した後、下のボタンをクリックして RMP に直接送信します。"
+    },
+    "contextMenu": {
+        "group": "グループ化",
+        "ungroup": "グループ解除"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "線幅 {{value}}"
+        }
     }
 }

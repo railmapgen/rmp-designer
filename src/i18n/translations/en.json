@@ -14,9 +14,8 @@
         },
         "import": {
             "new": "New project",
-            "pasteSVG": "Paste SVG",
             "uploadParam": "Upload project",
-            "uploadSVG": "Upload SVG",
+            "uploadSVG": "Import SVG",
             "gallery": "Import from gallery"
         },
         "export": {
@@ -38,13 +37,47 @@
                 "auto": "Auto",
                 "white": "Light",
                 "dark": "Dark"
+            },
+            "shortcuts": {
+                "title": "Shortcuts",
+                "keys": "Keys",
+                "description": "Description",
+                "v": "Select tool.",
+                "r": "Rectangle tool.",
+                "c": "Circle tool.",
+                "t": "Text tool.",
+                "p": "Line tool.",
+                "esc": "Cancel current action or clear selection.",
+                "arrows": "Move the canvas a little bit.",
+                "shift": "Multi-select, or constrain proportions and 45° angles while drawing/resizing.",
+                "alt": "Hold down while dragging to temporarily disable smart snapping.",
+                "delete": "Delete the selected shape(s) or vertex.",
+                "group": "Group selected shapes.",
+                "ungroup": "Ungroup selected group.",
+                "copy": "Copy",
+                "paste": "Paste",
+                "undo": "Undo",
+                "redo": "Redo"
             }
-        }
+        },
+        "more": "More actions"
     },
     "panel": {
         "tools": {
             "showLess": "Show less",
-            "smoothPath": "Smooth path"
+            "smoothPath": "Smooth path",
+            "expand": "Expand tool labels",
+            "select": "Select (V)",
+            "selectShort": "Select",
+            "rect": "Rectangle",
+            "circle": "Circle",
+            "polygon": "Polygon",
+            "path": "Line",
+            "text": "Text",
+            "pattern": "Pattern",
+            "group": "Group",
+            "any": "Custom",
+            "multiSelect": "Box Select"
         },
         "details": {
             "header": "Rail Map Painter details panel"
@@ -339,14 +372,16 @@
             "defaultValue": "Default value",
             "options": "Options",
             "optionsHelper": "Enter one option per line.",
+            "addOption": "Add option",
+            "optionPlaceholder": "Option {{index}}",
             "minimum": "Minimum",
             "maximum": "Maximum",
             "step": "Step",
             "types": {
-                "text": "Single-line text",
-                "textarea": "Text area",
+                "text": "Text",
+                "textarea": "Multiline",
                 "number": "Number",
-                "switch": "Boolean switch",
+                "switch": "Switch",
                 "color": "Colour",
                 "option": "Options"
             },
@@ -391,5 +426,392 @@
     "Done!": "Done",
     "Error Code": "Error code",
     "Error Message": "Error message",
-    "zoom": "Zoom"
+    "zoom": "Zoom",
+    "nav": {
+        "edit": "Edit",
+        "interact": "Interact",
+        "publish": "Publish"
+    },
+    "elemTypes": {
+        "rect": "Rectangle",
+        "circle": "Circle",
+        "ellipse": "Ellipse",
+        "polygon": "Polygon",
+        "polyline": "Polyline",
+        "path": "Line",
+        "smoothPath": "Smooth Path",
+        "line": "Line",
+        "text": "Text",
+        "pattern": "Pattern",
+        "group": "Group",
+        "other": "Shape"
+    },
+    "layerTray": {
+        "title": "Layers",
+        "collapse": "Collapse layers",
+        "expand": "Expand layers",
+        "moveUp": "Bring forward",
+        "moveDown": "Send backward",
+        "delete": "Delete",
+        "empty": "No shapes yet — pick a tool on the left and drag on the canvas",
+        "convertToPattern": "Convert to locked pattern node"
+    },
+    "editWorkspace": {
+        "emptyHint": "Quick start:",
+        "drawCircle": "Draw a station circle",
+        "addPattern": "Place an interchange pattern",
+        "uploadSvg": "Upload SVG",
+        "snapTooltip": "Snap to edges, centres, and equal spacing while dragging (hold Alt/Option to bypass)",
+        "snapOn": "Smart Snap: On",
+        "snapOff": "Smart Snap: Off",
+        "openInspector": "Properties & Presets",
+        "editBadge": "Edit",
+        "snapShortOn": "Snap",
+        "snapShortOff": "Free"
+    },
+    "presets": {
+        "styleSectionTitle": "Style Presets",
+        "patternSectionTitle": "Built-in Patterns",
+        "circle": {
+            "micro3": "Micro Station",
+            "colorRing3": "Line-Colour Ring",
+            "beijing4": "Standard Circle",
+            "shanghai5": "Classic Station",
+            "dashed4": "Under Construction",
+            "transfer7": "Bold Interchange",
+            "solidDot3": "Solid Dot"
+        },
+        "rect": {
+            "square3Round": "Soft Micro Square",
+            "square3Sharp": "Sharp Micro Square",
+            "tickBar": "Station Tick",
+            "capsuleInt": "Interchange Pill",
+            "cqSquare": "Coloured Square",
+            "tokyoBadge": "Vertical Badge",
+            "mrtPill": "Rounded Pill Badge",
+            "jrBlack": "Dark Hub Capsule"
+        },
+        "polygon": {
+            "hexOutline": "Thin Hexagon",
+            "diamond": "Coloured Diamond",
+            "arrow": "Direction Triangle",
+            "hexSolid": "Solid Hexagon"
+        },
+        "path": {
+            "thin": "Fine Guide Line",
+            "mainLine": "Standard Track (5)",
+            "dashed": "Planned Dashed",
+            "railBold": "Commuter Bold"
+        },
+        "text": {
+            "zhMain": "Chinese Station Name",
+            "enSub": "English Subtitle",
+            "badgeWhite": "White Badge Code",
+            "mtrZh": "MTR Chinese",
+            "jrJa": "JR Japanese"
+        },
+        "pattern": {
+            "bjsubwayInt": "Beijing Dual Arrows",
+            "csmetroInt": "Changsha Two-Tone",
+            "kunming2": "Kunming 2-Line Loop",
+            "kunming3": "Kunming 3-Line Ring",
+            "wuhan2": "Wuhan 2-Line Arrows",
+            "wuhan3": "Wuhan 3-Line Vortex",
+            "hzmetro2": "Hangzhou 2-Line Cross",
+            "hzmetro3": "Hangzhou 3-Line Ring",
+            "concentricRing": "Concentric Ring",
+            "directionArrow": "Direction Chevron",
+            "slots": {
+                "primary": "Primary Colour",
+                "line1": "Line Colour 1",
+                "line2": "Line Colour 2",
+                "line3": "Line Colour 3",
+                "stroke": "Ring Colour",
+                "fill": "Inner Fill"
+            }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "Classic dual loop arrows",
+            "csmetroInt": "Two-tone opposing arrows",
+            "kunming2": "Dual arrows in pill",
+            "kunming3": "Three-tone arc arrows",
+            "wuhan2": "Vertical symmetric transfer",
+            "wuhan3": "3-way vortex transfer",
+            "hzmetro2": "Two-tone ring + arrow",
+            "hzmetro3": "Three-tone ring + arrows",
+            "concentricRing": "Out-of-station / intercity",
+            "directionArrow": "Direction marker"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · Stroke 0.5",
+                "colorRing3": "R3 · Stroke 1",
+                "beijing4": "R4 · Stroke 0.5",
+                "shanghai5": "R5 · Stroke 1",
+                "dashed4": "R4 · Dashed",
+                "transfer7": "R7 · Stroke 2",
+                "solidDot3": "R3 · Solid"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0.5",
+                "square3Sharp": "3×3 · Stroke 0.5",
+                "tickBar": "4×8 · Solid",
+                "capsuleInt": "15×9 · Rounded",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · Solid",
+                "jrBlack": "18×9 · Hub"
+            },
+            "polygon": {
+                "hexOutline": "White · Stroke 0.5",
+                "diamond": "Diamond · Stroke 1",
+                "arrow": "Solid arrow",
+                "hexSolid": "Solid · White border"
+            },
+            "path": {
+                "thin": "W0.5 · Round cap",
+                "mainLine": "W5 · Round cap",
+                "dashed": "W1.5 · Dashed",
+                "railBold": "W3 · Flat cap"
+            },
+            "text": {
+                "zhMain": "12px · Centre",
+                "enSub": "6.5px · Centre",
+                "badgeWhite": "7px · Bold white",
+                "mtrZh": "10px · MTR",
+                "jrJa": "10px · JR"
+            }
+        }
+    },
+    "inspector": {
+        "bindVariable": "Link variable",
+        "boundVariableHint": "Linked to a variable or formula — click to edit",
+        "bindVariableTitle": "Link Variable / Dynamic Value",
+        "noColor": "None",
+        "drivenByVariable": "Controlled by variable",
+        "transparentPlaceholder": "Transparent / None",
+        "unlockRadius": "Adjust horizontal & vertical corners separately",
+        "lockRadius": "Keep corners uniform",
+        "patternNotice": "Locked pattern node: internal geometry stays intact. Switch patterns, recolour, scale, or rotate as a whole.",
+        "uploadCustomPattern": "Upload Custom SVG as Pattern",
+        "sections": {
+            "geometry": "Position & Size",
+            "patternColors": "Pattern Colours",
+            "typography": "Typography",
+            "appearance": "Appearance",
+            "advanced": "Advanced",
+            "shapeSize": "Shape & Size",
+            "position": "Position"
+        },
+        "fields": {
+            "x": "Position X",
+            "y": "Position Y",
+            "width": "Width",
+            "height": "Height",
+            "cornerRadius": "Corner Radius",
+            "rx": "Radius X",
+            "ry": "Radius Y",
+            "radius": "Radius",
+            "rotate": "Rotation",
+            "scale": "Scale",
+            "textContent": "Text",
+            "fontSize": "Font Size",
+            "align": "Alignment",
+            "fontStyle": "Transit Font Style",
+            "fill": "Fill Colour",
+            "stroke": "Border Colour",
+            "strokeWidth": "Border Width",
+            "lineStyle": "Border Style",
+            "opacity": "Opacity",
+            "positionXY": "Position X / Y",
+            "textColor": "Text Colour"
+        },
+        "project": {
+            "title": "Design Overview",
+            "hint": "Select any shape on the canvas or in the Layers tray to apply presets and adjust its look.",
+            "name": "Design Name",
+            "purpose": "Component Role",
+            "typeStation": "Station (snaps to transit lines)",
+            "typeMisc": "Decoration / Badge (free placement)",
+            "quickActions": "Quick Start",
+            "uploadSvg": "Import SVG",
+            "resetView": "Reset View"
+        },
+        "tips": {
+            "title": "Quick Tips",
+            "draw": "Pick a shape tool on the left and drag on the canvas to draw any size.",
+            "select": "Click a shape first, then drag its blue/orange handles to resize or round corners.",
+            "snap": "Smart alignment guides appear while dragging; hold Alt/Option to move freely."
+        },
+        "multi": {
+            "title": "{{count}} shapes selected",
+            "alignTitle": "Align",
+            "left": "Align Left",
+            "centerX": "Align Centre Horizontally",
+            "right": "Align Right",
+            "top": "Align Top",
+            "centerY": "Align Middle Vertically",
+            "bottom": "Align Bottom"
+        },
+        "anatomyHint": "Click any part on the diagram to locate its controls",
+        "previewLines": {
+            "title": "Reference Track Preview",
+            "enableAll": "All On",
+            "clearAll": "All Off",
+            "horizontal": "Horiz",
+            "horizontalTip": "Preview horizontal 5px standard track line",
+            "vertical": "Vert",
+            "verticalTip": "Preview vertical 5px standard track line",
+            "diag45": "45° /",
+            "diag45Tip": "Preview 45° diagonal (/) 5px standard track line",
+            "diag135": "45° \\",
+            "diag135Tip": "Preview 135° diagonal (\\) 5px standard track line"
+        },
+        "group": {
+            "membersTitle": "Group Members",
+            "sharedHint": "Changes below update all matching members in this group; differing values show \"...\". Drag on canvas to move together.",
+            "backToGroup": "Back to Group \"{{name}}\""
+        },
+        "lineStyles": {
+            "solid": "Solid",
+            "dash": "Dashed",
+            "shortDash": "Fine dashed",
+            "longDash": "Long dashed",
+            "dot": "Dotted",
+            "dashdot": "Dash-dot"
+        },
+        "align": {
+            "left": "Align left",
+            "center": "Align centre",
+            "right": "Align right"
+        },
+        "fontStyles": {
+            "zh": "Chinese Sans (RMP)",
+            "en": "English Standard (RMP)",
+            "mtrZh": "MTR Chinese",
+            "mtrEn": "MTR English",
+            "tokyoEn": "Tokyo Metro Alphanumeric",
+            "jreastJa": "JR East Japanese",
+            "jreastEn": "JR East English",
+            "mrt": "Singapore MRT",
+            "tube": "London Underground",
+            "berlin": "Berlin Transit"
+        }
+    },
+    "importSvg": {
+        "title": "Import SVG",
+        "subtitle": "Choose a local .svg file or paste SVG content below",
+        "chooseFile": "Choose SVG File",
+        "placeholder": "Click above to pick a .svg file, or paste <svg>...</svg> here",
+        "invalidSvg": "Please select or paste a valid SVG graphic",
+        "parseFailed": "Could not read a valid vector SVG. Please check the file.",
+        "exceedLimitTitle": "Exceeds 100-part component limit — please import as a Pattern instead",
+        "detectedSummary": "Detected {{count}} graphic parts",
+        "overLimitBadge": "Over {{limit}} parts limit",
+        "withinLimitBadge": "≤ {{limit}} parts · Editable",
+        "namePlaceholder": "Give this graphic a name (optional)",
+        "modeTitle": "Import Mode",
+        "modeComponentTitle": "As Component",
+        "modeComponentBadge": "≤{{limit}} parts",
+        "modeComponentDesc": "Splits into individually editable shapes so you can adjust colours, sizes, and link variables.",
+        "modeComponentBlocked": "Contains {{count}} parts (limit is {{limit}}). Please import as a Pattern.",
+        "modePatternTitle": "As Pattern",
+        "modePatternBadge": "Locked Pattern",
+        "modePatternDesc": "Imports as one locked pattern node (internal parts cannot be edited). Move, scale, and rotate freely with no part limit.",
+        "placementLabel": "Placement",
+        "placementAppend": "Add to current canvas",
+        "placementReplace": "Replace current canvas",
+        "confirm": "Import"
+    },
+    "interactWorkspace": {
+        "previewTitle": "Live Canvas",
+        "previewSubtitle": "Select a shape on the canvas or in Layers, then bind variables on the right",
+        "playgroundTitle": "Live Preview",
+        "resetDefaults": "Reset Defaults",
+        "noVarsPlayground": "Add variables to test them live here.",
+        "managerHint": "Create variables and tweak live values, then bind them to shape properties on the right",
+        "emptyTitle": "No Variables",
+        "emptyDesc": "Add a variable above, then bind it to shape properties or expressions on the right.",
+        "usedIn": "Linked shapes",
+        "unusedHint": "Not linked to any shape yet",
+        "varSettings": "Edit",
+        "liveValueLabel": "Live Value",
+        "boundBadge": "Variable",
+        "fixedBadge": "Fixed",
+        "toggleCalc": "Open variable & calculation editor",
+        "calcBtn": "Var / Math",
+        "revertFixed": "Revert to fixed value",
+        "revertBtn": "Unlink",
+        "quickBindLabel": "Quick link:",
+        "calcPlaceholder": "Pick variables & operators below, e.g. {Radius} + 2 or {Width} * 2",
+        "simpleCalcLabel": "Simple math (click to insert):",
+        "otherVarsLabel": "Other variables:",
+        "noElementsTitle": "No Shapes",
+        "noElementsDesc": "Draw or import shapes in the Edit tab first, then return here to bind variables.",
+        "bindingPanelTitle": "Property Bindings",
+        "boundCountBadge": "{{count}} linked",
+        "createVarFirstTip": "Tip: Add a variable on the left first to replace fixed values or use calculations.",
+        "moreBindableAttrs": "More Properties",
+        "anatomyHint": "Click any part above to link",
+        "anatomyCurrent": "Active",
+        "mobileTabVars": "Variables",
+        "mobileTabBindings": "Bindings",
+        "quickOps": {
+            "round": "Round",
+            "if": "If ? :"
+        },
+        "boundVarCount": "{{count}} vars",
+        "defaultOptionA": "Option A",
+        "defaultOptionB": "Option B",
+        "defaultSampleText": "Sample text"
+    },
+    "publishWorkspace": {
+        "bgWhite": "Light",
+        "bgGrid": "Grid",
+        "bgDark": "Dark",
+        "readyTitle": "Ready to Publish",
+        "readyDesc": "All shapes and variables render cleanly. Export to RMP or publish to the Gallery.",
+        "errorTitle": "{{count}} issue(s) found",
+        "fixNow": "Fix",
+        "basicInfo": "Design Info",
+        "transformTitle": "Transform",
+        "resetTransform": "Reset",
+        "copyExportCode": "Copy Export Code",
+        "downloadBackup": "Save Project File",
+        "viewRawCode": "Export Code",
+        "copiedToast": "Copied export code — paste it directly into RMP",
+        "copyFailedToast": "Copy failed — open the code section below to copy manually",
+        "autoCenter": "Auto-Centre",
+        "gallerySectionTitle": "Gallery",
+        "syncedBadge": "Synced",
+        "modeNew": "New",
+        "modeUpdate": "Update",
+        "pickFromGallery": "Pick from Gallery",
+        "useProjectName": "Use design name",
+        "namePlaceholder": "Work name (English required)",
+        "descPlaceholder": "Describe usage, line style, or adjustable variables (optional)",
+        "submitNewBtn": "Publish to Gallery",
+        "submitUpdateBtn": "Update Work #{{id}}",
+        "publishSuccess": "Published to Gallery successfully!",
+        "updateSuccess": "Work #{{id}} updated successfully!",
+        "pickedWorkToast": "Linked Gallery work #{{id}}. You can submit updates directly.",
+        "needLoginHint": "Sign in to your Rail Map Toolkit account before publishing or updating Gallery works.",
+        "fixErrorsFirst": "Please resolve the configuration issues above before publishing.",
+        "emptyCanvasHint": "Canvas is empty — draw or import shapes in the Edit tab first.",
+        "needEnNameHint": "Please enter an English name with letters or numbers.",
+        "needEnDescHint": "An English description is required when multilingual descriptions are provided.",
+        "needWorkIdHint": "Pick a Gallery work or enter a valid work ID to update.",
+        "importToRmp": "Import to RMP",
+        "rmpImportReadyTitle": "Ready to Import",
+        "rmpImportReadyDesc": "Adjust the name or transform below, then click the button to send it directly to RMP."
+    },
+    "contextMenu": {
+        "group": "Group",
+        "ungroup": "Ungroup"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "Stroke {{value}}"
+        }
+    }
 }

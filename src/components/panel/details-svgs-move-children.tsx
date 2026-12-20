@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useRootDispatch } from '../../redux';
 import { setSvgs } from '../../redux/param/param-slice';
 import { Param, SvgsElem } from '../../constants/constants';
+import { isUserGroup } from '../../util/group-ops';
 import { supportsChildren } from '../../util/svgTagWithChildren';
 
 export const MoveChildrenModal = (props: {
@@ -31,11 +32,18 @@ export const MoveChildrenModal = (props: {
 
     const [destPath, setDestPath] = React.useState<number[] | undefined>(undefined);
 
+    const movingIsGroup = movedElem ? isUserGroup(movedElem) : false;
+
     const dfsGetOptions = (svgs: SvgsElem[], path: number[]) => {
         return (
             <VStack p={5} width="100%">
                 {svgs.map((s, i) => {
-                    if (!supportsChildren(s.type) || [...path, i].toString() === selectedPath.toString()) {
+                    if (
+                        !supportsChildren(s.type) ||
+                        s.isPattern ||
+                        (movingIsGroup && isUserGroup(s)) ||
+                        [...path, i].toString() === selectedPath.toString()
+                    ) {
                         return;
                     }
                     return (

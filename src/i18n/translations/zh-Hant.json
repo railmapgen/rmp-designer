@@ -14,9 +14,8 @@
         },
         "import": {
             "new": "新增項目",
-            "pasteSVG": "貼上 SVG",
             "uploadParam": "上載項目",
-            "uploadSVG": "上載 SVG",
+            "uploadSVG": "匯入 SVG",
             "gallery": "從畫廊匯入"
         },
         "export": {
@@ -38,13 +37,47 @@
                 "auto": "自動",
                 "white": "淺色",
                 "dark": "深色"
+            },
+            "shortcuts": {
+                "title": "捷徑",
+                "keys": "按鍵",
+                "description": "描述",
+                "v": "選取工具。",
+                "r": "矩形工具。",
+                "c": "圓形工具。",
+                "t": "文字工具。",
+                "p": "線條工具。",
+                "esc": "取消目前操作或清除選取。",
+                "arrows": "稍微移動畫布。",
+                "shift": "多選，或在繪製／縮放時鎖定比例與 45° 角度。",
+                "alt": "拖曳時按住以臨時停用智能吸附。",
+                "delete": "刪除所選圖形或頂點。",
+                "group": "組合所選圖形。",
+                "ungroup": "取消所選組合。",
+                "copy": "複製",
+                "paste": "貼上",
+                "undo": "復原",
+                "redo": "重做"
             }
-        }
+        },
+        "more": "更多操作"
     },
     "panel": {
         "tools": {
             "showLess": "收合",
-            "smoothPath": "平滑路徑"
+            "smoothPath": "平滑路徑",
+            "expand": "展開工具名稱",
+            "select": "選取 (V)",
+            "selectShort": "選取",
+            "rect": "矩形",
+            "circle": "圓形",
+            "polygon": "多邊形",
+            "path": "線條",
+            "text": "文字",
+            "pattern": "圖案",
+            "group": "組合",
+            "any": "自訂",
+            "multiSelect": "框選多選"
         },
         "details": {
             "header": "地鐵路綫圖繪製器詳情面板"
@@ -339,6 +372,8 @@
             "defaultValue": "預設值",
             "options": "選項",
             "optionsHelper": "每行一個選項。",
+            "addOption": "新增選項",
+            "optionPlaceholder": "選項 {{index}}",
             "minimum": "最小值",
             "maximum": "最大值",
             "step": "步長",
@@ -398,5 +433,392 @@
         "style": "\"style\" 必須為物件！",
         "unknownVariable": "未知變數：{{name}}",
         "variablePath": "變數 {{name}} 不支援路徑 {{path}}"
+    },
+    "nav": {
+        "edit": "編輯",
+        "interact": "互動",
+        "publish": "發佈"
+    },
+    "elemTypes": {
+        "rect": "矩形",
+        "circle": "圓形",
+        "ellipse": "橢圓",
+        "polygon": "多邊形",
+        "polyline": "折線",
+        "path": "線條",
+        "smoothPath": "平滑路徑",
+        "line": "直線",
+        "text": "文字",
+        "pattern": "圖案",
+        "group": "組合",
+        "other": "圖形"
+    },
+    "layerTray": {
+        "title": "圖層",
+        "collapse": "收合圖層",
+        "expand": "展開圖層",
+        "moveUp": "上移一層",
+        "moveDown": "下移一層",
+        "delete": "刪除",
+        "empty": "還沒有圖形，點擊左側工具在畫布上拖曳繪製吧",
+        "convertToPattern": "轉為整體圖案節點以恢復編輯"
+    },
+    "editWorkspace": {
+        "emptyHint": "快速開始：",
+        "drawCircle": "畫一個車站圓",
+        "addPattern": "放一個轉乘圖案",
+        "uploadSvg": "匯入 SVG",
+        "snapTooltip": "拖曳時自動對齊邊緣、中心與等距位置（按住 Alt/Option 可暫時關閉）",
+        "snapOn": "智能吸附：開",
+        "snapOff": "智能吸附：關",
+        "openInspector": "屬性與預設",
+        "editBadge": "編輯",
+        "snapShortOn": "吸附",
+        "snapShortOff": "未吸附"
+    },
+    "presets": {
+        "styleSectionTitle": "樣式預設",
+        "patternSectionTitle": "內置圖案",
+        "circle": {
+            "micro3": "精致微站",
+            "colorRing3": "线色小圆",
+            "beijing4": "标准圆站",
+            "shanghai5": "经典圆站",
+            "dashed4": "在建虚线圆",
+            "transfer7": "醒目换乘圆",
+            "solidDot3": "实心色点"
+        },
+        "rect": {
+            "square3Round": "微圆角方标",
+            "square3Sharp": "直角小方标",
+            "tickBar": "刻度短柱",
+            "capsuleInt": "换乘胶囊",
+            "cqSquare": "线色圆角方站",
+            "tokyoBadge": "竖式编号牌",
+            "mrtPill": "异形椭圆牌",
+            "jrBlack": "重点黑胶囊"
+        },
+        "polygon": {
+            "hexOutline": "细框六边形",
+            "diamond": "线色菱形站",
+            "arrow": "方向三角",
+            "hexSolid": "实心六边形"
+        },
+        "path": {
+            "thin": "细辅助线",
+            "mainLine": "标准正线",
+            "dashed": "在建虚线",
+            "railBold": "市域粗线"
+        },
+        "text": {
+            "zhMain": "中文主站名",
+            "enSub": "英文副站名",
+            "badgeWhite": "站牌白字编号",
+            "mtrZh": "港铁风格中文",
+            "jrJa": "日系轨交字体"
+        },
+        "pattern": {
+            "bjsubwayInt": "北京双向换乘",
+            "csmetroInt": "长沙双色循环",
+            "kunming2": "昆明双线回环",
+            "kunming3": "昆明三线环绕",
+            "wuhan2": "武汉竖向双箭",
+            "wuhan3": "武汉三线涡旋",
+            "hzmetro2": "杭州双线交叉",
+            "hzmetro3": "杭州三线环抱",
+            "concentricRing": "同心换乘双环",
+            "directionArrow": "单向运行箭头",
+            "slots": {
+                "primary": "主颜色",
+                "line1": "线路色 1",
+                "line2": "线路色 2",
+                "line3": "线路色 3",
+                "stroke": "环框颜色",
+                "fill": "内部填充"
+            }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "經典循環雙箭",
+            "csmetroInt": "雙色對向箭頭",
+            "kunming2": "膠囊內雙箭",
+            "kunming3": "三色圓弧箭",
+            "wuhan2": "上下對稱轉乘",
+            "wuhan3": "三向渦旋轉乘",
+            "hzmetro2": "雙色環+斜箭",
+            "hzmetro3": "三色環+三角箭",
+            "concentricRing": "出站轉乘/城際",
+            "directionArrow": "行駛方向標"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · 邊0.5",
+                "colorRing3": "R3 · 邊1",
+                "beijing4": "R4 · 邊0.5",
+                "shanghai5": "R5 · 邊1",
+                "dashed4": "R4 · 虛線",
+                "transfer7": "R7 · 邊2",
+                "solidDot3": "R3 · 實心"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0.5",
+                "square3Sharp": "3×3 · 邊0.5",
+                "tickBar": "4×8 · 實心",
+                "capsuleInt": "15×9 · 圓角",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · 實心",
+                "jrBlack": "18×9 · 樞紐"
+            },
+            "polygon": {
+                "hexOutline": "白底 · 邊0.5",
+                "diamond": "菱形 · 邊1",
+                "arrow": "實心箭頭",
+                "hexSolid": "實心 · 白邊"
+            },
+            "path": {
+                "thin": "粗0.5 · 圓頭",
+                "mainLine": "粗5 · 圓頭",
+                "dashed": "粗1.5 · 虛線",
+                "railBold": "粗3 · 平頭"
+            },
+            "text": {
+                "zhMain": "12號 · 置中",
+                "enSub": "6.5號 · 置中",
+                "badgeWhite": "7號 · 粗體白",
+                "mtrZh": "10號 · 港鐵",
+                "jrJa": "10號 · JR"
+            }
+        }
+    },
+    "inspector": {
+        "bindVariable": "关联变量",
+        "boundVariableHint": "已关联变量或动态计算，点击编辑",
+        "bindVariableTitle": "关联变量 / 动态值",
+        "noColor": "无",
+        "drivenByVariable": "由变量控制",
+        "transparentPlaceholder": "透明 / 无颜色",
+        "unlockRadius": "点击分别调整左右与上下圆角",
+        "lockRadius": "点击同步统一圆角",
+        "patternNotice": "锁定图案节点：内部图形保持完整不可拆解，可直接换图案、改配色、整体缩放或旋转。",
+        "uploadCustomPattern": "上传自定义 SVG 作为图案",
+        "sections": {
+            "geometry": "位置與尺寸",
+            "patternColors": "圖案配色",
+            "typography": "文字排版",
+            "appearance": "外觀",
+            "advanced": "進階屬性",
+            "shapeSize": "形狀與尺寸",
+            "position": "位置"
+        },
+        "fields": {
+            "x": "水平位置 X",
+            "y": "垂直位置 Y",
+            "width": "闊度",
+            "height": "高度",
+            "cornerRadius": "圓角大小",
+            "rx": "水平圓角",
+            "ry": "垂直圓角",
+            "radius": "半徑大小",
+            "rotate": "旋轉角度",
+            "scale": "整體縮放",
+            "textContent": "顯示文字",
+            "fontSize": "字號",
+            "align": "水平對齊",
+            "fontStyle": "軌交字體風格",
+            "fill": "填滿顏色",
+            "stroke": "邊框顏色",
+            "strokeWidth": "邊框粗細",
+            "lineStyle": "邊框樣式",
+            "opacity": "不透明度",
+            "positionXY": "位置 X / Y",
+            "textColor": "文字顏色"
+        },
+        "project": {
+            "title": "作品設定",
+            "hint": "在畫布或右上角「圖層」中點選一個圖形，即可套用樣式預設和調節參數。",
+            "name": "作品名稱",
+            "purpose": "元件用途",
+            "typeStation": "車站節點（可自動連接路線）",
+            "typeMisc": "裝飾 / 標識（自由擺放）",
+            "quickActions": "快捷開始",
+            "uploadSvg": "匯入 SVG",
+            "resetView": "重設視圖"
+        },
+        "tips": {
+            "title": "使用小貼士",
+            "draw": "左側選好圖形後，在畫布按住拖曳即可畫出任意大小。",
+            "select": "先點擊選取圖形，再拖曳藍色/橙色小圓點調整尺寸與圓角。",
+            "snap": "拖曳時自動觸發智能對齊；按住 Alt/Option 可自由微調。"
+        },
+        "multi": {
+            "title": "已選取 {{count}} 個圖形",
+            "alignTitle": "對齊",
+            "left": "左對齊",
+            "centerX": "水平置中",
+            "right": "右對齊",
+            "top": "頂對齊",
+            "centerY": "垂直置中",
+            "bottom": "底對齊"
+        },
+        "anatomyHint": "點擊圖上部位快速定位參數與變數",
+        "previewLines": {
+            "title": "參考線段預覽",
+            "enableAll": "全開",
+            "clearAll": "全關",
+            "horizontal": "橫線",
+            "horizontalTip": "預覽水平 5px 標準路線",
+            "vertical": "豎線",
+            "verticalTip": "預覽垂直 5px 標準路線",
+            "diag45": "斜 45°",
+            "diag45Tip": "預覽 45°（左下至右上）5px 標準路線",
+            "diag135": "反 45°",
+            "diag135Tip": "預覽 135°（左上至右下）5px 標準路線"
+        },
+        "group": {
+            "membersTitle": "組內元素",
+            "sharedHint": "未點選單個元素時，修改下方屬性會同步套用到組內所有對應元素；不一致的值顯示為 ...，位置可在畫布上整體拖曳。",
+            "backToGroup": "返回組合「{{name}}」"
+        },
+        "lineStyles": {
+            "solid": "實線",
+            "dash": "虛線",
+            "shortDash": "細虛線",
+            "longDash": "長虛線",
+            "dot": "點線",
+            "dashdot": "點劃線"
+        },
+        "align": {
+            "left": "靠左對齊",
+            "center": "置中",
+            "right": "靠右對齊"
+        },
+        "fontStyles": {
+            "zh": "中文黑體 (RMP)",
+            "en": "英文標準 (RMP)",
+            "mtrZh": "港鐵中文",
+            "mtrEn": "港鐵英文",
+            "tokyoEn": "東京地鐵字母數字",
+            "jreastJa": "JR 東日本日文",
+            "jreastEn": "JR 東日本英文",
+            "mrt": "新加坡 MRT",
+            "tube": "倫敦地鐵",
+            "berlin": "柏林軌交"
+        }
+    },
+    "importSvg": {
+        "title": "匯入 SVG",
+        "subtitle": "選擇本地 .svg 檔案，或直接在下方貼上 SVG 內容",
+        "chooseFile": "選擇 SVG 檔案",
+        "placeholder": "點擊上方按鈕上載 .svg 檔案，或在此貼上 <svg>...</svg>",
+        "invalidSvg": "請先選擇或貼上有效的 SVG 圖形",
+        "parseFailed": "未能識別為有效的向量 SVG 圖形，請檢查檔案內容。",
+        "exceedLimitTitle": "超過 100 個可編輯模組上限，請改用「匯入為圖案」",
+        "detectedSummary": "已識別到 {{count}} 個圖形模組",
+        "overLimitBadge": "超過 {{limit}} 模組限制",
+        "withinLimitBadge": "≤ {{limit}} 模組，可拆解編輯",
+        "namePlaceholder": "給這個圖形起個名字（可選）",
+        "modeTitle": "匯入方式",
+        "modeComponentTitle": "匯入為元件",
+        "modeComponentBadge": "≤{{limit}}模組",
+        "modeComponentDesc": "拆分為獨立可編輯圖形，可以逐個修改顏色、大小、圓角和關聯變數。",
+        "modeComponentBlocked": "目前含 {{count}} 個模組，超過 {{limit}} 上限，請改用「匯入為圖案」。",
+        "modePatternTitle": "匯入為圖案",
+        "modePatternBadge": "整體圖案",
+        "modePatternDesc": "作為單個鎖定圖案節點匯入，不可拆解內部，支援整體移動、縮放與旋轉，不受數量限制。",
+        "placementLabel": "放入位置",
+        "placementAppend": "新增到目前畫布",
+        "placementReplace": "替換目前畫布",
+        "confirm": "確認匯入"
+    },
+    "interactWorkspace": {
+        "previewTitle": "即時畫布",
+        "previewSubtitle": "點擊畫布或右上角圖層選取圖形，在右側繫結變數",
+        "playgroundTitle": "即時預覽",
+        "resetDefaults": "恢復預設",
+        "noVarsPlayground": "新增變數後，即可在這裏即時預覽效果。",
+        "managerHint": "新建變數並調節即時值預覽，在右側繫結圖形屬性",
+        "emptyTitle": "暫無變數",
+        "emptyDesc": "點擊上方按鈕新增變數後，即可在右側將圖形屬性繫結為變數或運算式。",
+        "usedIn": "已關聯圖形",
+        "unusedHint": "暫未關聯到任何圖形",
+        "varSettings": "設定",
+        "liveValueLabel": "即時值",
+        "boundBadge": "變數",
+        "fixedBadge": "固定值",
+        "toggleCalc": "展開變數與計算編輯",
+        "calcBtn": "變數/計算",
+        "revertFixed": "還原為固定值",
+        "revertBtn": "解綁",
+        "quickBindLabel": "點選變數：",
+        "calcPlaceholder": "點選下方變數與運算子，例如：{半徑} + 2 或 {闊度} * 2",
+        "simpleCalcLabel": "簡單計算（點擊插入）：",
+        "otherVarsLabel": "其他可用變數：",
+        "noElementsTitle": "暫無圖形",
+        "noElementsDesc": "請先在「編輯」頁面繪製或匯入圖形，再回到這裏繫結變數。",
+        "bindingPanelTitle": "屬性繫結",
+        "boundCountBadge": "已繫結 {{count}} 項",
+        "createVarFirstTip": "提示：先在左側新建變數，即可在這裏替換固定值或做簡單計算。",
+        "moreBindableAttrs": "更多屬性",
+        "anatomyHint": "點擊圖上部位直接繫結變數",
+        "anatomyCurrent": "目前",
+        "mobileTabVars": "變數",
+        "mobileTabBindings": "屬性繫結",
+        "quickOps": {
+            "round": "取整",
+            "if": "如果 ? :"
+        },
+        "boundVarCount": "{{count}}變數",
+        "defaultOptionA": "選項 A",
+        "defaultOptionB": "選項 B",
+        "defaultSampleText": "範例文字"
+    },
+    "publishWorkspace": {
+        "bgWhite": "淺底",
+        "bgGrid": "網格",
+        "bgDark": "深底",
+        "readyTitle": "檢查通過",
+        "readyDesc": "所有圖形與變數均可正常渲染，可直接匯出到 RMP 或發佈到畫廊。",
+        "errorTitle": "發現 {{count}} 處問題",
+        "fixNow": "去修復",
+        "basicInfo": "作品資訊",
+        "transformTitle": "位置與變換",
+        "resetTransform": "重設",
+        "copyExportCode": "複製匯出代碼",
+        "downloadBackup": "儲存項目檔案",
+        "viewRawCode": "匯出代碼",
+        "copiedToast": "已複製作品匯出代碼，可直接貼上到 RMP 中使用",
+        "copyFailedToast": "複製失敗，請展開下方代碼框手動複製",
+        "autoCenter": "自動置中",
+        "gallerySectionTitle": "發佈到畫廊",
+        "syncedBadge": "已同步",
+        "modeNew": "新作品",
+        "modeUpdate": "更新已有",
+        "pickFromGallery": "從畫廊選擇",
+        "useProjectName": "填入作品名",
+        "namePlaceholder": "作品名稱（英文必填）",
+        "descPlaceholder": "簡要介紹用途、適用路線或可調變數（可選）",
+        "submitNewBtn": "發佈到畫廊",
+        "submitUpdateBtn": "更新作品 #{{id}}",
+        "publishSuccess": "已成功發佈到畫廊！",
+        "updateSuccess": "作品 #{{id}} 更新成功！",
+        "pickedWorkToast": "已關聯畫廊作品 #{{id}}，可直接提交更新",
+        "needLoginHint": "請先登入 Rail Map Toolkit 帳號後再發佈或更新畫廊作品",
+        "fixErrorsFirst": "請先修復上方設定問題後再發佈到畫廊",
+        "emptyCanvasHint": "畫布為空，請先返回「編輯」頁面繪製或匯入圖形",
+        "needEnNameHint": "請至少填寫包含英文字母或數字的英文名稱（English）",
+        "needEnDescHint": "填寫多語言描述時，需要同時提供英文描述（English）",
+        "needWorkIdHint": "請從畫廊選擇或輸入有效的待更新作品 ID",
+        "importToRmp": "匯入到 RMP",
+        "rmpImportReadyTitle": "準備就緒",
+        "rmpImportReadyDesc": "調整名稱或變換參數後，點擊下方按鈕即可直接匯入到 RMP。"
+    },
+    "contextMenu": {
+        "group": "組合",
+        "ungroup": "取消組合"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "邊寬 {{value}}"
+        }
     }
 }
