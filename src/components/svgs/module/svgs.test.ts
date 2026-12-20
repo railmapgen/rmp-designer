@@ -1,5 +1,7 @@
+import { COMPOSITE_PRESETS } from '../../../constants/composite-presets';
 import { SvgsType } from '../../../constants/svgs';
 import { compileAttrRecord } from '../../../util/attr-binding';
+import { getCompositePresetUiById, getCompositePresetUiByToolType } from '../composite';
 import svgs from './svgs';
 
 describe('svg module defaults', () => {
@@ -18,5 +20,17 @@ describe('svg module defaults', () => {
         expect(pathAttrs.strokeWidth).toBeUndefined();
         expect(textAttrs['font-size']).toEqual('1"12"');
         expect(textAttrs['text-anchor']).toEqual('1"middle"');
+    });
+
+    it('registers frontend UI and svg tool entries for every composite preset definition', () => {
+        for (const preset of COMPOSITE_PRESETS) {
+            const uiById = getCompositePresetUiById(preset.id);
+            const uiByTool = getCompositePresetUiByToolType(preset.toolType);
+            expect(uiById).toBeDefined();
+            expect(uiByTool).toBe(uiById);
+            expect(svgs[preset.toolType]).toBeDefined();
+            expect(svgs[preset.toolType].icon).toBe(uiById?.icon);
+            expect(svgs[preset.toolType].displayName).toBe(preset.labelKey);
+        }
     });
 });

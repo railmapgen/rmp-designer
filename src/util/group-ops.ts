@@ -7,10 +7,11 @@ import { nanoid } from './helper';
 import { getBindingForAttr, stringifyValue, updateAttrBinding } from './svg-panel';
 
 /**
- * A user group is a non-pattern `<g>` node that only maintains a parent-child relationship.
+ * A user group is a plain `<g>` node (neither a locked pattern nor a managed composite preset)
+ * that only maintains a parent-child relationship.
  * It holds NO SVG attributes (`attrs: {}`, `attrBindings: {}`) and cannot be nested.
  */
-export const isUserGroup = (elem: SvgsElem): boolean => elem.type === 'g' && !elem.isPattern;
+export const isUserGroup = (elem: SvgsElem): boolean => elem.type === 'g' && !elem.isPattern && !elem.compositePresetId;
 
 /**
  * Finds the parent user group that directly contains `targetId` (groups cannot be nested).
@@ -203,6 +204,9 @@ export const isSharedAttrApplicableToElem = (elem: SvgsElem, attrKey: string): b
 
     if (elem.isPattern) {
         return attrKey === 'opacity';
+    }
+    if (elem.compositePresetId) {
+        return false;
     }
 
     switch (attrKey) {

@@ -476,3 +476,16 @@ export const SVG_ATTR_PRESETS: Record<string, SvgAttrPreset> = {
         },
     },
 };
+
+export const FONT_CLASS_OPTIONS: Array<{ value: string; labelKey: string }> = [
+    { value: 'rmp-name__zh', labelKey: 'inspector.fontStyles.zh' },
+    { value: 'rmp-name__en', labelKey: 'inspector.fontStyles.en' },
+    { value: 'rmp-name__mtr__zh', labelKey: 'inspector.fontStyles.mtrZh' },
+    { value: 'rmp-name__mtr__en', labelKey: 'inspector.fontStyles.mtrEn' },
+    { value: 'rmp-name__tokyo_en', labelKey: 'inspector.fontStyles.tokyoEn' },
+    { value: 'rmp-name__jreast_ja', labelKey: 'inspector.fontStyles.jreastJa' },
+    { value: 'rmp-name__jreast_en', labelKey: 'inspector.fontStyles.jreastEn' },
+    { value: 'rmp-name__mrt', labelKey: 'inspector.fontStyles.mrt' },
+    { value: 'rmp-name__tube', labelKey: 'inspector.fontStyles.tube' },
+    { value: 'rmp-name__berlin', labelKey: 'inspector.fontStyles.berlin' },
+];

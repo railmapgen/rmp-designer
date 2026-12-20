@@ -1,4 +1,9 @@
 import type { Components } from '../constants/components';
+import {
+    getStationNameMultilineLayout,
+    STATION_NAME_COMPOSITE_ID,
+    STATION_NAME_LINE_HEIGHT_RATIO,
+} from '../constants/composite-presets/station-name';
 import type { Id, SvgsElem } from '../constants/constants';
 import { evaluateSvgAttrs } from './attr-binding';
 import { parsePolygonPoints } from './polygon-points';
@@ -130,6 +135,14 @@ const parseTransformScale = (transform?: string): { sx: number; sy: number } => 
     };
 };
 
+const estimateTextWidth = (content: string, fontSize: number): number => {
+    let units = 0;
+    for (const ch of content) {
+        units += /[\u2E80-\u9FFF\uF900-\uFAFF\uFE30-\uFE4F\uFF00-\uFFEF]/.test(ch) ? 1 : 0.6;
+    }
+    return Math.max(fontSize * 0.6, units * fontSize);
+};
+
 /**
  * Estimates an element's world-space bounding box in SVG coordinates.
  * Uses DOM getBBox when provided via `measureDomBox`, falling back to analytical SVG geometry.
@@ -138,7 +151,8 @@ export const getElemWorldBox = (
     elem: SvgsElem,
     components: Components[],
     parentOffset = { x: 0, y: 0 },
-    measureDomBox?: (id: Id) => { x: number; y: number; width: number; height: number } | undefined
+    measureDomBox?: (id: Id) => { x: number; y: number; width: number; height: number } | undefined,
+    multilineGrow: 'up' | 'down' | 'bidirectional' = 'down'
 ): SnapBox => {
     const { attrs } = evaluateSvgAttrs(elem.attrs, elem.attrBindings, components);
     const ox = parentOffset.x + toNum(attrs.x, 0);
@@ -187,9 +201,19 @@ export const getElemWorldBox = (
     }
 
     if (elem.children && elem.children.length > 0 && !elem.isPattern) {
-        const childBoxes = elem.children.map(child =>
-            getElemWorldBox(child, components, { x: ox, y: oy }, measureDomBox)
-        );
+        const stationNameLayout =
+            elem.compositePresetId === STATION_NAME_COMPOSITE_ID
+                ? getStationNameMultilineLayout(elem, components)
+                : undefined;
+        const childBoxes = elem.children.map((child, idx) => {
+            const extraY = stationNameLayout ? stationNameLayout.groupDy : 0;
+            const childGrow = stationNameLayout
+                ? idx === 0
+                    ? stationNameLayout.chGrow
+                    : stationNameLayout.enGrow
+                : 'down';
+            return getElemWorldBox(child, components, { x: ox, y: oy + extraY }, measureDomBox, childGrow);
+        });
         const union = unionSnapBoxes(childBoxes);
         if (union) return { ...union, id: elem.id };
     }
@@ -201,12 +225,24 @@ export const getElemWorldBox = (
     }
 
     if (elem.type === 'text') {
-        const fontSize = Math.max(4, toNum(attrs['font-size'], 12));
+        const fontSize = Math.max(1, toNum(attrs['font-size'], 12));
         const content = String(attrs._rmp_children_text ?? 'text');
-        const estWidth = Math.max(fontSize, content.length * fontSize * 0.65);
+        const lines = content.split(/\r?\n/);
+        const estWidth = Math.max(...lines.map(line => estimateTextWidth(line, fontSize)));
+        const lineHeight = fontSize * STATION_NAME_LINE_HEIGHT_RATIO;
+        const extraH = (lines.length - 1) * lineHeight;
+        const totalHeight = extraH + fontSize * 1.1;
         const anchor = String(attrs['text-anchor'] ?? 'start');
+        const baseline = String(attrs['dominant-baseline'] ?? 'auto');
         const left = anchor === 'middle' ? ox - estWidth / 2 : anchor === 'end' ? ox - estWidth : ox;
-        return makeSnapBox(left, oy - fontSize * 0.85, estWidth, fontSize * 1.1, elem.id);
+        const baseTop = baseline === 'central' || baseline === 'middle' ? oy - fontSize * 0.55 : oy - fontSize * 0.85;
+        const top =
+            multilineGrow === 'up'
+                ? baseTop - extraH
+                : multilineGrow === 'bidirectional'
+                  ? baseTop - extraH / 2
+                  : baseTop;
+        return makeSnapBox(left, top, estWidth, totalHeight, elem.id);
     }
 
     // Fallback for patterns or generic paths without DOM measurement

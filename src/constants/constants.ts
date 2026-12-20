@@ -21,6 +21,8 @@ export interface SvgsElem {
     isPattern?: boolean;
     /** Optional built-in pattern preset id for color-slot editing and quick switching */
     patternPresetId?: string;
+    /** Optional composite preset id (e.g. 'station-name') for managed composite tools */
+    compositePresetId?: string;
 }
 
 export interface ParamTransform {
