@@ -21,7 +21,7 @@ const compositeSvgs = Object.fromEntries(
             {
                 icon: ui.icon,
                 defaultAttrBindings: {},
-                displayName: preset.defaultLabel,
+                displayName: preset.labelKey,
             } satisfies Svgs,
         ];
     })

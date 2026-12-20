@@ -30,7 +30,7 @@ describe('svg module defaults', () => {
             expect(uiByTool).toBe(uiById);
             expect(svgs[preset.toolType]).toBeDefined();
             expect(svgs[preset.toolType].icon).toBe(uiById?.icon);
-            expect(svgs[preset.toolType].displayName).toBe(preset.defaultLabel);
+            expect(svgs[preset.toolType].displayName).toBe(preset.labelKey);
         }
     });
 });

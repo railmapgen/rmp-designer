@@ -477,15 +477,15 @@ export const SVG_ATTR_PRESETS: Record<string, SvgAttrPreset> = {
     },
 };
 
-export const FONT_CLASS_OPTIONS: Array<{ value: string; label: string }> = [
-    { value: 'rmp-name__zh', label: '中文黑体 (RMP)' },
-    { value: 'rmp-name__en', label: '英文标准 (RMP)' },
-    { value: 'rmp-name__mtr__zh', label: '港铁中文' },
-    { value: 'rmp-name__mtr__en', label: '港铁英文' },
-    { value: 'rmp-name__tokyo_en', label: '东京地铁字母数字' },
-    { value: 'rmp-name__jreast_ja', label: 'JR 东日本日文' },
-    { value: 'rmp-name__jreast_en', label: 'JR 东日本英文' },
-    { value: 'rmp-name__mrt', label: '新加坡 MRT' },
-    { value: 'rmp-name__tube', label: '伦敦地铁' },
-    { value: 'rmp-name__berlin', label: '柏林轨交' },
+export const FONT_CLASS_OPTIONS: Array<{ value: string; labelKey: string }> = [
+    { value: 'rmp-name__zh', labelKey: 'inspector.fontStyles.zh' },
+    { value: 'rmp-name__en', labelKey: 'inspector.fontStyles.en' },
+    { value: 'rmp-name__mtr__zh', labelKey: 'inspector.fontStyles.mtrZh' },
+    { value: 'rmp-name__mtr__en', labelKey: 'inspector.fontStyles.mtrEn' },
+    { value: 'rmp-name__tokyo_en', labelKey: 'inspector.fontStyles.tokyoEn' },
+    { value: 'rmp-name__jreast_ja', labelKey: 'inspector.fontStyles.jreastJa' },
+    { value: 'rmp-name__jreast_en', labelKey: 'inspector.fontStyles.jreastEn' },
+    { value: 'rmp-name__mrt', labelKey: 'inspector.fontStyles.mrt' },
+    { value: 'rmp-name__tube', labelKey: 'inspector.fontStyles.tube' },
+    { value: 'rmp-name__berlin', labelKey: 'inspector.fontStyles.berlin' },
 ];

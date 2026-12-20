@@ -2,6 +2,7 @@ import { createLiteralAttrBinding, type AttrBinding } from '../attr-binding';
 import { getComponentOptionValues, type Components } from '../components';
 import type { Id, SvgsElem } from '../constants';
 import { SvgsType } from '../svgs';
+import i18n from '../../i18n/config';
 import { compileAttrRecord, evaluateAttrBinding, resolveVariableBinding } from '../../util/attr-binding';
 import { nanoid } from '../../util/helper';
 import type { CompositeDragCapability, CompositePresetDefinition } from './types';
@@ -431,7 +432,6 @@ export const stationNameCompositePreset: CompositePresetDefinition = {
     id: STATION_NAME_COMPOSITE_ID,
     toolType: SvgsType.StationName,
     labelKey: 'panel.tools.stationName',
-    defaultLabel: '站名组合',
     badgeColorScheme: 'teal',
     lockChildren: true,
     allowTransformHandles: false,
@@ -471,7 +471,7 @@ export const stationNameCompositePreset: CompositePresetDefinition = {
         const elem: SvgsElem = {
             id: options?.id ?? (`id_${nanoid(10)}` as Id),
             type: 'g',
-            label: options?.label ?? '站名组合',
+            label: options?.label ?? i18n.t('panel.tools.stationName'),
             compositePresetId: STATION_NAME_COMPOSITE_ID,
             attrs: {},
             attrBindings: {},

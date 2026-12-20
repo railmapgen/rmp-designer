@@ -21,9 +21,8 @@ export interface CompositePresetDefinition {
     id: string;
     /** Corresponding SvgsType tool mode */
     toolType: SvgsType;
-    /** i18n key and fallback label used in the toolbar, layer tray, and inspector badge */
+    /** i18n key used in the toolbar, layer tray, and inspector badge */
     labelKey: string;
-    defaultLabel: string;
     /** Chakra UI colorScheme for badges and icon accents */
     badgeColorScheme?: string;
     /** When true, internal children stay locked to this composite root on canvas and in LayerTray */

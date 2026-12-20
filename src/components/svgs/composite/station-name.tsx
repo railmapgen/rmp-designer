@@ -141,23 +141,23 @@ export const StationNameInspector: React.FC<CompositeInspectorProps> = ({ elem, 
             {/* Chinese line typography */}
             <Box p={2.5} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={sectionBg}>
                 <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                    {t('compositePresets.stationName.zhSection', { defaultValue: '中文站名 (TextCh)' })}
+                    {t('compositePresets.stationName.zhSection')}
                 </Text>
                 <VStack align="stretch" spacing={2}>
                     <Box>
                         <Text fontSize="2xs" color={mutedColor} mb={0.5}>
-                            {t('compositePresets.stationName.zhFontSize', { defaultValue: '中文字号' })}
+                            {t('compositePresets.stationName.zhFontSize')}
                         </Text>
                         <FontSizeInput
                             value={state.zhFontSize}
                             testId="station-name-zh-font-size"
-                            ariaLabel={t('compositePresets.stationName.zhFontSize', { defaultValue: '中文字号' })}
+                            ariaLabel={t('compositePresets.stationName.zhFontSize')}
                             onCommit={zhFontSize => update({ zhFontSize })}
                         />
                     </Box>
                     <Box>
                         <Text fontSize="2xs" color={mutedColor} mb={0.5}>
-                            {t('compositePresets.stationName.zhFontFamily', { defaultValue: '中文字体' })}
+                            {t('compositePresets.stationName.zhFontFamily')}
                         </Text>
                         <Select
                             size="xs"
@@ -168,7 +168,7 @@ export const StationNameInspector: React.FC<CompositeInspectorProps> = ({ elem, 
                         >
                             {FONT_CLASS_OPTIONS.map(opt => (
                                 <option key={opt.value} value={opt.value}>
-                                    {opt.label}
+                                    {t(opt.labelKey)}
                                 </option>
                             ))}
                         </Select>
@@ -179,23 +179,23 @@ export const StationNameInspector: React.FC<CompositeInspectorProps> = ({ elem, 
             {/* English line typography */}
             <Box p={2.5} borderWidth="1px" borderColor={borderColor} borderRadius="md" bg={sectionBg}>
                 <Text fontSize="xs" fontWeight="bold" color={mutedColor} mb={2}>
-                    {t('compositePresets.stationName.enSection', { defaultValue: '英文站名 (TextEn)' })}
+                    {t('compositePresets.stationName.enSection')}
                 </Text>
                 <VStack align="stretch" spacing={2}>
                     <Box>
                         <Text fontSize="2xs" color={mutedColor} mb={0.5}>
-                            {t('compositePresets.stationName.enFontSize', { defaultValue: '英文字号' })}
+                            {t('compositePresets.stationName.enFontSize')}
                         </Text>
                         <FontSizeInput
                             value={state.enFontSize}
                             testId="station-name-en-font-size"
-                            ariaLabel={t('compositePresets.stationName.enFontSize', { defaultValue: '英文字号' })}
+                            ariaLabel={t('compositePresets.stationName.enFontSize')}
                             onCommit={enFontSize => update({ enFontSize })}
                         />
                     </Box>
                     <Box>
                         <Text fontSize="2xs" color={mutedColor} mb={0.5}>
-                            {t('compositePresets.stationName.enFontFamily', { defaultValue: '英文字体' })}
+                            {t('compositePresets.stationName.enFontFamily')}
                         </Text>
                         <Select
                             size="xs"
@@ -206,7 +206,7 @@ export const StationNameInspector: React.FC<CompositeInspectorProps> = ({ elem, 
                         >
                             {FONT_CLASS_OPTIONS.map(opt => (
                                 <option key={opt.value} value={opt.value}>
-                                    {opt.label}
+                                    {t(opt.labelKey)}
                                 </option>
                             ))}
                         </Select>
@@ -216,12 +216,7 @@ export const StationNameInspector: React.FC<CompositeInspectorProps> = ({ elem, 
 
             <Alert status="info" variant="subtle" borderRadius="md" py={2} px={3}>
                 <AlertIcon />
-                <AlertDescription fontSize="xs">
-                    {t('compositePresets.stationName.dragHint', {
-                        defaultValue:
-                            '在画布上拖拽站名可调整位置，左右与上下位置均关于原点 (0, 0) 对称；可在「交互」页切换 9 个位置与中英站名文字。',
-                    })}
-                </AlertDescription>
+                <AlertDescription fontSize="xs">{t('compositePresets.stationName.dragHint')}</AlertDescription>
             </Alert>
         </VStack>
     );
@@ -236,24 +231,24 @@ export const StationNameInteractSummary: React.FC<CompositeInspectorProps> = ({ 
 
     const boundEntries = [
         {
-            role: t('compositePresets.stationName.varOffsetX', { defaultValue: '水平位置' }),
+            role: t('compositePresets.stationName.varOffsetX'),
             comp: components.find(c => c.id === state.offsetXCompId || c.label === state.offsetXCompId),
             fallbackLabel: 'nameOffsetX',
         },
         {
-            role: t('compositePresets.stationName.varOffsetY', { defaultValue: '垂直位置' }),
+            role: t('compositePresets.stationName.varOffsetY'),
             comp: components.find(c => c.id === state.offsetYCompId || c.label === state.offsetYCompId),
             fallbackLabel: 'nameOffsetY',
         },
         {
-            role: t('compositePresets.stationName.varTextCh', { defaultValue: '中文站名' }),
+            role: t('compositePresets.stationName.varTextCh'),
             comp: state.textChCompId
                 ? components.find(c => c.id === state.textChCompId || c.label === state.textChCompId)
                 : undefined,
             fallbackLabel: 'TextCh',
         },
         {
-            role: t('compositePresets.stationName.varTextEn', { defaultValue: '英文站名' }),
+            role: t('compositePresets.stationName.varTextEn'),
             comp: state.textEnCompId
                 ? components.find(c => c.id === state.textEnCompId || c.label === state.textEnCompId)
                 : undefined,
@@ -265,12 +260,7 @@ export const StationNameInteractSummary: React.FC<CompositeInspectorProps> = ({ 
         <VStack align="stretch" spacing={2.5} data-testid="station-name-interact-summary">
             <Alert status="info" variant="subtle" borderRadius="md" py={2} px={3}>
                 <AlertIcon />
-                <AlertDescription fontSize="xs">
-                    {t('compositePresets.stationName.interactHint', {
-                        defaultValue:
-                            '站名组合已自动绑定以下 4 个变量，请在左侧变量列表修改实时值以测试全部 9 个位置与中英站名。',
-                    })}
-                </AlertDescription>
+                <AlertDescription fontSize="xs">{t('compositePresets.stationName.interactHint')}</AlertDescription>
             </Alert>
             {boundEntries.map(entry => {
                 const liveVal = entry.comp ? String(getComponentRuntimeValue(entry.comp) ?? '') : '—';
