@@ -1,7 +1,9 @@
+import { ChakraProvider, ColorModeProvider } from '@chakra-ui/react';
 import { fireEvent, waitFor } from '@testing-library/react';
 import React from 'react';
 import { render, createTestStore } from '../test-utils';
 import { defaultParam, type SvgsElem } from '../constants/constants';
+import { setCanvas } from '../redux/app/app-slice';
 import { setParam } from '../redux/param/param-slice';
 import { setSelected, setSvgViewBoxMin, setSvgViewBoxZoom } from '../redux/runtime/runtime-slice';
 import SvgWrapper from './svg-wrapper';
@@ -214,5 +216,66 @@ describe('SvgWrapper clipboard shortcuts', () => {
         // Ctrl+Y redoes deletion
         fireEvent.keyDown(svg, { key: 'y', code: 'KeyY', ctrlKey: true });
         expect(store.getState().param.svgs).toHaveLength(0);
+    });
+
+    it('matches RMP dark mode canvas styling in auto mode while preserving explicit white/dark overrides', () => {
+        const store = createTestStore();
+
+        const { container, rerender } = render(
+            <ChakraProvider>
+                <ColorModeProvider value="dark">
+                    <SvgWrapper height={300} />
+                </ColorModeProvider>
+            </ChakraProvider>,
+            { store }
+        );
+        const svg = container.querySelector('svg')!;
+        expect(svg.style.backgroundColor).toBe('rgb(255, 255, 255)');
+        expect(svg.style.filter).toBe('brightness(0.78) contrast(0.95)');
+
+        // Light color mode with auto canvas uses pure white without filter
+        rerender(
+            <ChakraProvider>
+                <ColorModeProvider value="light">
+                    <SvgWrapper height={300} />
+                </ColorModeProvider>
+            </ChakraProvider>
+        );
+        expect(svg.style.backgroundColor).toBe('rgb(255, 255, 255)');
+        expect(svg.style.filter).toBe('none');
+
+        // Explicit white canvas disables dark-mode dimming filter
+        store.dispatch(setCanvas('white'));
+        rerender(
+            <ChakraProvider>
+                <ColorModeProvider value="dark">
+                    <SvgWrapper height={300} />
+                </ColorModeProvider>
+            </ChakraProvider>
+        );
+        expect(svg.style.backgroundColor).toBe('rgb(255, 255, 255)');
+        expect(svg.style.filter).toBe('none');
+
+        // Explicit dark canvas matches RMP dark mode dimming filter in both light and dark color modes
+        store.dispatch(setCanvas('dark'));
+        rerender(
+            <ChakraProvider>
+                <ColorModeProvider value="light">
+                    <SvgWrapper height={300} />
+                </ColorModeProvider>
+            </ChakraProvider>
+        );
+        expect(svg.style.backgroundColor).toBe('rgb(255, 255, 255)');
+        expect(svg.style.filter).toBe('brightness(0.78) contrast(0.95)');
+
+        rerender(
+            <ChakraProvider>
+                <ColorModeProvider value="dark">
+                    <SvgWrapper height={300} />
+                </ColorModeProvider>
+            </ChakraProvider>
+        );
+        expect(svg.style.backgroundColor).toBe('rgb(255, 255, 255)');
+        expect(svg.style.filter).toBe('brightness(0.78) contrast(0.95)');
     });
 });

@@ -1,3 +1,4 @@
+import { useColorModeValue } from '@chakra-ui/react';
 import React from 'react';
 import useEvent from 'react-use-event-hook';
 import { useRootDispatch, useRootSelector } from '../redux';
@@ -288,8 +289,13 @@ export default function SvgWrapper(props: {
     const svgTreeEditable = !readOnly && !selectOnly && svgNodeCount <= MAX_EDITABLE_SVG_NODE_COUNT;
     const svgNodesClickable = svgTreeEditable || selectOnly;
     const rootPrefixes = React.useMemo(() => new Map(param.svgs.map(s => [s.id, [s.id] as Id[]])), [param.svgs]);
-    const canvasBackground =
-        canvasColor === 'dark' ? 'var(--chakra-colors-gray-800)' : canvasColor === 'white' ? 'white' : '';
+    const autoCanvasFilter = useColorModeValue('none', 'brightness(0.78) contrast(0.95)');
+    const canvasFilter =
+        canvasColor === 'dark'
+            ? 'brightness(0.78) contrast(0.95)'
+            : canvasColor === 'white'
+              ? 'none'
+              : autoCanvasFilter;
 
     const measureDomBox = React.useCallback((id: Id) => {
         const svgEl = svgRef.current;
@@ -897,7 +903,7 @@ export default function SvgWrapper(props: {
 
     const zoomScale = getScreenToSvgScale(svgViewBoxZoom);
     const axisStrokeWidth = 0.8 * zoomScale;
-    const axisColor = canvasColor === 'dark' ? '#4A5568' : '#CBD5E0';
+    const axisColor = '#CBD5E0';
 
     const renderDrawingPreview = () => {
         if (!drawingDraft) return null;
@@ -1100,7 +1106,8 @@ export default function SvgWrapper(props: {
                     height: '100%',
                     userSelect: 'none',
                     touchAction: 'none',
-                    backgroundColor: canvasBackground,
+                    backgroundColor: '#ffffff',
+                    filter: canvasFilter,
                     cursor: cursorStyle,
                 }}
                 onPointerDown={handleBackgroundDown}
