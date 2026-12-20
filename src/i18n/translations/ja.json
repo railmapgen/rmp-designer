@@ -480,62 +480,108 @@
     "presets": {
         "styleSectionTitle": "スタイルプリセット",
         "patternSectionTitle": "内蔵パターン",
+        "patternCategories": {
+            "all": "すべて",
+            "station": "駅アイコン",
+            "interchange": "乗換",
+            "marker": "記号"
+        },
         "circle": {
-            "micro3": "Micro Station",
-            "colorRing3": "Line-Colour Ring",
-            "beijing4": "Standard Circle",
-            "shanghai5": "Classic Station",
-            "dashed4": "Under Construction",
-            "transfer7": "Bold Interchange",
-            "solidDot3": "Solid Dot"
+            "micro3": "極小駅",
+            "colorRing3": "路線色小円",
+            "beijing4": "標準円駅",
+            "shanghai5": "定番円駅",
+            "dashed4": "建設中破線円",
+            "transfer7": "強調乗換円",
+            "solidDot3": "塗りつぶし点",
+            "parisHalo": "パリ白縁ドット",
+            "nyExpress": "急行太リング",
+            "nyLocal": "各停黒ドット",
+            "seoulRing": "ソウル太線色環",
+            "nordicDot": "北欧ソリッド円"
         },
         "rect": {
-            "square3Round": "Soft Micro Square",
-            "square3Sharp": "Sharp Micro Square",
-            "tickBar": "Station Tick",
-            "capsuleInt": "Interchange Pill",
-            "cqSquare": "Coloured Square",
-            "tokyoBadge": "Vertical Badge",
-            "mrtPill": "Rounded Pill Badge",
-            "jrBlack": "Dark Hub Capsule"
+            "square3Round": "微角丸スクエア",
+            "square3Sharp": "直角ミニ四角",
+            "tickBar": "目盛りバー",
+            "capsuleInt": "乗換カプセル",
+            "cqSquare": "路線色角丸駅",
+            "tokyoBadge": "縦型ナンバリング",
+            "mrtPill": "楕円バッジ",
+            "jrBlack": "主要駅黒カプセル",
+            "aztecSquircle": "アステカ角丸徽章",
+            "swissPill": "スイス精密枠",
+            "milanBlock": "ミラノ角ブロック",
+            "madridBar": "マドリード細カプセル",
+            "nordicTerminal": "北欧終点キャップ",
+            "dashedPlanned": "計画中破線四角"
         },
         "polygon": {
-            "hexOutline": "Thin Hexagon",
-            "diamond": "Coloured Diamond",
-            "arrow": "Direction Triangle",
-            "hexSolid": "Solid Hexagon"
+            "hexOutline": "細枠六角形",
+            "diamond": "路線色ひし形",
+            "arrow": "方向三角",
+            "hexSolid": "塗りつぶし六角形",
+            "harbourOctagon": "ハーバー八角枠",
+            "madridLozenge": "マドリード太ひし形",
+            "expressDiamond": "急行ひし形標",
+            "shieldPentagon": "都市間シールド"
         },
         "path": {
-            "thin": "Fine Guide Line",
-            "mainLine": "Standard Track (5)",
-            "dashed": "Planned Dashed",
-            "railBold": "Commuter Bold"
+            "thin": "細補助線",
+            "mainLine": "標準本線 (5)",
+            "dashed": "計画破線",
+            "railBold": "都市鉄道太線",
+            "transferBridge": "乗換連絡ブリッジ",
+            "tramFine": "路面電車細線",
+            "expressDash": "計画長破線"
         },
         "text": {
-            "zhMain": "Chinese Station Name",
-            "enSub": "English Subtitle",
-            "badgeWhite": "White Badge Code",
-            "mtrZh": "MTR Chinese",
-            "jrJa": "JR Japanese"
+            "zhMain": "中国語主駅名",
+            "enSub": "英語副駅名",
+            "badgeWhite": "白字駅番号",
+            "mtrZh": "MTR 風中国語",
+            "jrJa": "JR 風日本語",
+            "euroSans": "欧州サンセリフ",
+            "tubeClassic": "ロンドン風駅名",
+            "codeDark": "白地内濃色番号",
+            "mrtEn": "モダン英語駅名"
         },
         "pattern": {
-            "bjsubwayInt": "Beijing Dual Arrows",
-            "csmetroInt": "Changsha Two-Tone",
-            "kunming2": "Kunming 2-Line Loop",
-            "kunming3": "Kunming 3-Line Ring",
-            "wuhan2": "Wuhan 2-Line Arrows",
-            "wuhan3": "Wuhan 3-Line Vortex",
-            "hzmetro2": "Hangzhou 2-Line Cross",
-            "hzmetro3": "Hangzhou 3-Line Ring",
-            "concentricRing": "Concentric Ring",
-            "directionArrow": "Direction Chevron",
+            "bjsubwayInt": "北京双方向乗換",
+            "csmetroInt": "長沙二色ループ",
+            "kunming2": "昆明2路線ループ",
+            "kunming3": "昆明3路線リング",
+            "wuhan2": "武漢上下乗換矢印",
+            "wuhan3": "武漢3路線渦巻き",
+            "hzmetro2": "杭州2路線交差",
+            "hzmetro3": "杭州3路線リング",
+            "concentricRing": "同心二重リング",
+            "directionArrow": "単方向矢印",
+            "parisHalo": "セーヌ白縁二重環",
+            "nordicNotch": "北欧くり抜き盾",
+            "alpineSwiss": "アルプス両端標",
+            "castillaLozenge": "カスティーリャひし徽",
+            "aztecSquircle": "アステカ二重角丸",
+            "vltavaWings": "ヴルタヴァ翼楕円",
+            "seoulSplitRing": "漢江二色弧リング",
+            "iberiaSplitPill": "イベリア分割カプセル",
+            "hudsonTransferBar": "ハドソン乗換バー",
+            "capitolBullseye": "キャピトル標的ハブ",
+            "nevaTrefoil": "ネヴァ三路線花環",
+            "harbourOctagon": "ハーバー八角徽章",
             "slots": {
-                "primary": "Primary Colour",
-                "line1": "Line Colour 1",
-                "line2": "Line Colour 2",
-                "line3": "Line Colour 3",
-                "stroke": "Ring Colour",
-                "fill": "Inner Fill"
+                "primary": "メインカラー",
+                "line1": "路線色 1",
+                "line2": "路線色 2",
+                "line3": "路線色 3",
+                "stroke": "リング色",
+                "fill": "塗りつぶし",
+                "outerRing": "外環色",
+                "innerCore": "中心核色",
+                "band": "帯カラー",
+                "frame": "枠線カラー",
+                "leftStation": "左駅カラー",
+                "rightStation": "右駅カラー"
             }
         },
         "patternSpecs": {
@@ -548,7 +594,19 @@
             "hzmetro2": "2色リング+斜め矢印",
             "hzmetro3": "3色リング+三角矢印",
             "concentricRing": "改札外乗換/都市間",
-            "directionArrow": "進行方向マーク"
+            "directionArrow": "進行方向マーク",
+            "parisHalo": "白ハロー · リング核",
+            "nordicNotch": "角丸四角 · 中抜き核",
+            "alpineSwiss": "精密横バー · 2色端",
+            "castillaLozenge": "ひし形枠 · 水平色帯",
+            "aztecSquircle": "スーパー楕円 · 二重枠",
+            "vltavaWings": "楕円 · 対称ウイング",
+            "seoulSplitRing": "2色円弧 · 白抜き芯",
+            "iberiaSplitPill": "2色カプセル · 白点",
+            "hudsonTransferBar": "カプセル連結 · 2色点",
+            "capitolBullseye": "三重同心ターゲット",
+            "nevaTrefoil": "三連リング · ハブ",
+            "harbourOctagon": "八角枠 · ひし形核"
         },
         "styleSpecs": {
             "circle": {
@@ -558,7 +616,12 @@
                 "shanghai5": "R5 · 線幅1",
                 "dashed4": "R4 · 破線",
                 "transfer7": "R7 · 線幅2",
-                "solidDot3": "R3 · 塗り"
+                "solidDot3": "R3 · 塗り",
+                "parisHalo": "R3.8 · 白ハロー1.4",
+                "nyExpress": "R4.5 · 線幅1.8",
+                "nyLocal": "R3.2 · 塗り",
+                "seoulRing": "R5.5 · 線幅2",
+                "nordicDot": "R5 · 塗り"
             },
             "rect": {
                 "square3Round": "3×3 · R0.5",
@@ -568,26 +631,43 @@
                 "cqSquare": "12×12 · R2",
                 "tokyoBadge": "10×15 · R2",
                 "mrtPill": "18×10 · 塗り",
-                "jrBlack": "18×9 · ハブ"
+                "jrBlack": "18×9 · ハブ",
+                "aztecSquircle": "11×11 · R3.2",
+                "swissPill": "12×7 · R1.5",
+                "milanBlock": "7×7 · 塗り",
+                "madridBar": "14×6.5 · 塗り",
+                "nordicTerminal": "5×10 · R1.5",
+                "dashedPlanned": "8×8 · 破線"
             },
             "polygon": {
                 "hexOutline": "白地 · 線幅0.5",
                 "diamond": "ひし形 · 線幅1",
                 "arrow": "塗り矢印",
-                "hexSolid": "塗り · 白枠"
+                "hexSolid": "塗り · 白枠",
+                "harbourOctagon": "八角 · 線幅1.4",
+                "madridLozenge": "横長ひし形 · 線幅1.6",
+                "expressDiamond": "ひし形 · 塗り",
+                "shieldPentagon": "盾形 · 塗り"
             },
             "path": {
                 "thin": "幅0.5 · 丸端",
                 "mainLine": "幅5 · 丸端",
                 "dashed": "幅1.5 · 破線",
-                "railBold": "幅3 · 平端"
+                "railBold": "幅3 · 平端",
+                "transferBridge": "幅4 · チャコール丸端",
+                "tramFine": "幅2.2 · 丸端",
+                "expressDash": "幅3.5 · 長破線"
             },
             "text": {
                 "zhMain": "12px · 中央",
                 "enSub": "6.5px · 中央",
                 "badgeWhite": "7px · 太字白",
                 "mtrZh": "10px · MTR",
-                "jrJa": "10px · JR"
+                "jrJa": "10px · JR",
+                "euroSans": "9px · ベルリン風",
+                "tubeClassic": "9px · ロンドン風",
+                "codeDark": "5.5px · 中央黒",
+                "mrtEn": "8px · ジオメトリック"
             }
         }
     },

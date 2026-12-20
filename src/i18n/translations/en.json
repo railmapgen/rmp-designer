@@ -473,6 +473,12 @@
     "presets": {
         "styleSectionTitle": "Style Presets",
         "patternSectionTitle": "Built-in Patterns",
+        "patternCategories": {
+            "all": "All",
+            "station": "Stations",
+            "interchange": "Interchange",
+            "marker": "Markers"
+        },
         "circle": {
             "micro3": "Micro Station",
             "colorRing3": "Line-Colour Ring",
@@ -480,7 +486,12 @@
             "shanghai5": "Classic Station",
             "dashed4": "Under Construction",
             "transfer7": "Bold Interchange",
-            "solidDot3": "Solid Dot"
+            "solidDot3": "Solid Dot",
+            "parisHalo": "Paris Halo Dot",
+            "nyExpress": "Express Bold Ring",
+            "nyLocal": "Local Black Dot",
+            "seoulRing": "Seoul Thick Ring",
+            "nordicDot": "Nordic Solid Disc"
         },
         "rect": {
             "square3Round": "Soft Micro Square",
@@ -490,26 +501,43 @@
             "cqSquare": "Coloured Square",
             "tokyoBadge": "Vertical Badge",
             "mrtPill": "Rounded Pill Badge",
-            "jrBlack": "Dark Hub Capsule"
+            "jrBlack": "Dark Hub Capsule",
+            "aztecSquircle": "Aztec Squircle",
+            "swissPill": "Alpine Crisp Frame",
+            "milanBlock": "Milan Solid Block",
+            "madridBar": "Madrid Slim Capsule",
+            "nordicTerminal": "Nordic Terminal Cap",
+            "dashedPlanned": "Planned Dashed Box"
         },
         "polygon": {
             "hexOutline": "Thin Hexagon",
             "diamond": "Coloured Diamond",
             "arrow": "Direction Triangle",
-            "hexSolid": "Solid Hexagon"
+            "hexSolid": "Solid Hexagon",
+            "harbourOctagon": "Harbour Octagon",
+            "madridLozenge": "Madrid Bold Lozenge",
+            "expressDiamond": "Express Solid Diamond",
+            "shieldPentagon": "Intercity Shield"
         },
         "path": {
             "thin": "Fine Guide Line",
             "mainLine": "Standard Track (5)",
             "dashed": "Planned Dashed",
-            "railBold": "Commuter Bold"
+            "railBold": "Commuter Bold",
+            "transferBridge": "Transfer Bridge",
+            "tramFine": "Tramway Fine Line",
+            "expressDash": "Planned Long Dash"
         },
         "text": {
             "zhMain": "Chinese Station Name",
             "enSub": "English Subtitle",
             "badgeWhite": "White Badge Code",
             "mtrZh": "MTR Chinese",
-            "jrJa": "JR Japanese"
+            "jrJa": "JR Japanese",
+            "euroSans": "Euro Sans Name",
+            "tubeClassic": "Tube Classic Name",
+            "codeDark": "In-Ring Dark Code",
+            "mrtEn": "Modern Geometric EN"
         },
         "pattern": {
             "bjsubwayInt": "Beijing Dual Arrows",
@@ -522,13 +550,31 @@
             "hzmetro3": "Hangzhou 3-Line Ring",
             "concentricRing": "Concentric Ring",
             "directionArrow": "Direction Chevron",
+            "parisHalo": "Seine Halo Ring",
+            "nordicNotch": "Nordic Hollow Shield",
+            "alpineSwiss": "Alpine Dual-Cap",
+            "castillaLozenge": "Castilla Lozenge",
+            "aztecSquircle": "Aztec Framed Badge",
+            "vltavaWings": "Vltava Winged Oval",
+            "seoulSplitRing": "Han River Split Ring",
+            "iberiaSplitPill": "Iberia Split Pill",
+            "hudsonTransferBar": "Hudson Transfer Bar",
+            "capitolBullseye": "Capitol Bullseye",
+            "nevaTrefoil": "Neva 3-Line Trefoil",
+            "harbourOctagon": "Harbour Octagon",
             "slots": {
                 "primary": "Primary Colour",
                 "line1": "Line Colour 1",
                 "line2": "Line Colour 2",
                 "line3": "Line Colour 3",
                 "stroke": "Ring Colour",
-                "fill": "Inner Fill"
+                "fill": "Inner Fill",
+                "outerRing": "Outer Ring",
+                "innerCore": "Inner Core",
+                "band": "Band Colour",
+                "frame": "Frame Colour",
+                "leftStation": "Left Station",
+                "rightStation": "Right Station"
             }
         },
         "patternSpecs": {
@@ -541,7 +587,19 @@
             "hzmetro2": "Two-tone ring + arrow",
             "hzmetro3": "Three-tone ring + arrows",
             "concentricRing": "Out-of-station / intercity",
-            "directionArrow": "Direction marker"
+            "directionArrow": "Direction marker",
+            "parisHalo": "White halo · Ring core",
+            "nordicNotch": "Rounded square · Hollow core",
+            "alpineSwiss": "Precision bar · Dual ends",
+            "castillaLozenge": "Lozenge · Horizontal band",
+            "aztecSquircle": "Squircle · Double frame",
+            "vltavaWings": "Oval · Symmetric wings",
+            "seoulSplitRing": "Two-tone arc · White core",
+            "iberiaSplitPill": "Split pill · White dot",
+            "hudsonTransferBar": "Pill bridge · Dual dots",
+            "capitolBullseye": "Triple concentric bullseye",
+            "nevaTrefoil": "Trefoil rings · Hub",
+            "harbourOctagon": "Octagon · Diamond core"
         },
         "styleSpecs": {
             "circle": {
@@ -551,7 +609,12 @@
                 "shanghai5": "R5 · Stroke 1",
                 "dashed4": "R4 · Dashed",
                 "transfer7": "R7 · Stroke 2",
-                "solidDot3": "R3 · Solid"
+                "solidDot3": "R3 · Solid",
+                "parisHalo": "R3.8 · Halo 1.4",
+                "nyExpress": "R4.5 · Stroke 1.8",
+                "nyLocal": "R3.2 · Solid",
+                "seoulRing": "R5.5 · Stroke 2",
+                "nordicDot": "R5 · Solid"
             },
             "rect": {
                 "square3Round": "3×3 · R0.5",
@@ -561,26 +624,43 @@
                 "cqSquare": "12×12 · R2",
                 "tokyoBadge": "10×15 · R2",
                 "mrtPill": "18×10 · Solid",
-                "jrBlack": "18×9 · Hub"
+                "jrBlack": "18×9 · Hub",
+                "aztecSquircle": "11×11 · R3.2",
+                "swissPill": "12×7 · R1.5",
+                "milanBlock": "7×7 · Solid",
+                "madridBar": "14×6.5 · Solid",
+                "nordicTerminal": "5×10 · R1.5",
+                "dashedPlanned": "8×8 · Dashed"
             },
             "polygon": {
                 "hexOutline": "White · Stroke 0.5",
                 "diamond": "Diamond · Stroke 1",
                 "arrow": "Solid arrow",
-                "hexSolid": "Solid · White border"
+                "hexSolid": "Solid · White border",
+                "harbourOctagon": "Octagon · Stroke 1.4",
+                "madridLozenge": "Wide lozenge · Stroke 1.6",
+                "expressDiamond": "Diamond · Solid",
+                "shieldPentagon": "Shield · Solid"
             },
             "path": {
                 "thin": "W0.5 · Round cap",
                 "mainLine": "W5 · Round cap",
                 "dashed": "W1.5 · Dashed",
-                "railBold": "W3 · Flat cap"
+                "railBold": "W3 · Flat cap",
+                "transferBridge": "W4 · Charcoal round",
+                "tramFine": "W2.2 · Round cap",
+                "expressDash": "W3.5 · Long dash"
             },
             "text": {
                 "zhMain": "12px · Centre",
                 "enSub": "6.5px · Centre",
                 "badgeWhite": "7px · Bold white",
                 "mtrZh": "10px · MTR",
-                "jrJa": "10px · JR"
+                "jrJa": "10px · JR",
+                "euroSans": "9px · Berlin style",
+                "tubeClassic": "9px · London style",
+                "codeDark": "5.5px · Dark centre",
+                "mrtEn": "8px · Geometric"
             }
         }
     },
