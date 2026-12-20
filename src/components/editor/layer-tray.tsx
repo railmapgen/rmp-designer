@@ -11,6 +11,7 @@ import {
     VStack,
 } from '@chakra-ui/react';
 import React from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import {
     MdArrowDownward,
@@ -57,7 +58,7 @@ import { compileAttrRecord } from '../../util/attr-binding';
 import { nanoid } from '../../util/helper';
 import { useWindowSize } from '../../util/hook';
 
-export const getFriendlyElemTypeName = (elem: SvgsElem, t: (key: string, opts?: any) => string): string => {
+export const getFriendlyElemTypeName = (elem: SvgsElem, t: TFunction): string => {
     if (elem.isPattern) return t('elemTypes.pattern');
     const compositePreset = getCompositePresetById(elem.compositePresetId);
     if (compositePreset) {
