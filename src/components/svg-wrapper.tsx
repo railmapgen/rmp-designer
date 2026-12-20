@@ -186,7 +186,7 @@ const applyAttrPatch = (elem: SvgsElem, patch: AttrPatch | undefined): SvgsElem 
         : elem;
 
 const isClipboardShortcut = (e: React.KeyboardEvent<SVGSVGElement>, key: 'c' | 'v') =>
-    e.key.toLowerCase() === key && (e.ctrlKey || (isMacClient && e.metaKey)) && !e.altKey;
+    e.key.toLowerCase() === key && (e.ctrlKey || (isMacClient && e.metaKey)) && !e.shiftKey && !e.altKey;
 
 const buildHexagonPoints = (rx: number, ry: number): string => {
     const pts: string[] = [];
@@ -823,7 +823,7 @@ export default function SvgWrapper(props: {
         } else if (isClipboardShortcut(e, 'v')) {
             e.preventDefault();
             await pasteSvg();
-        } else if (e.key.toLowerCase() === 'g' && (isMacClient ? e.metaKey : e.ctrlKey)) {
+        } else if (e.key.toLowerCase() === 'g' && (isMacClient ? e.metaKey : e.ctrlKey) && !e.altKey) {
             e.preventDefault();
             if (e.shiftKey) {
                 handleUngroupSelected();
@@ -870,7 +870,11 @@ export default function SvgWrapper(props: {
             const x_factor = e.key.endsWith('Left') ? -1 : e.key.endsWith('Right') ? 1 : 0;
             const y_factor = e.key.endsWith('Up') ? -1 : e.key.endsWith('Down') ? 1 : 0;
             dispatch(setSvgViewBoxMin(pointerPosToSVGCoord(d * x_factor, d * y_factor, svgViewBoxZoom, svgViewBoxMin)));
-        } else if (e.key === 'z' && (isMacClient ? e.metaKey && !e.shiftKey : e.ctrlKey)) {
+        } else if (
+            e.key.toLowerCase() === 'z' &&
+            (isMacClient ? e.metaKey && !e.shiftKey : e.ctrlKey && !e.shiftKey) &&
+            !e.altKey
+        ) {
             if (isMacClient) e.preventDefault();
             if (history.length > 0) {
                 dispatch(backupUndo(param));
@@ -878,9 +882,11 @@ export default function SvgWrapper(props: {
                 dispatch(backupRemove());
             }
         } else if (
-            (isMacClient && e.key === 'z' && e.metaKey && e.shiftKey) ||
-            (!isMacClient && e.key === 'y' && e.ctrlKey)
+            ((isMacClient && e.key.toLowerCase() === 'z' && e.metaKey && e.shiftKey) ||
+                (!isMacClient && e.key.toLowerCase() === 'y' && e.ctrlKey && !e.shiftKey)) &&
+            !e.altKey
         ) {
+            e.preventDefault();
             if (undo_history.length > 0) {
                 dispatch(backupParam(param));
                 dispatch(setParam(undo_history[undo_history.length - 1]));

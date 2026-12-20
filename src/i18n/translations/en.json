@@ -37,6 +37,27 @@
                 "auto": "Auto",
                 "white": "Light",
                 "dark": "Dark"
+            },
+            "shortcuts": {
+                "title": "Shortcuts",
+                "keys": "Keys",
+                "description": "Description",
+                "v": "Select tool.",
+                "r": "Rectangle tool.",
+                "c": "Circle tool.",
+                "t": "Text tool.",
+                "p": "Line tool.",
+                "esc": "Cancel current action or clear selection.",
+                "arrows": "Move the canvas a little bit.",
+                "shift": "Multi-select, or constrain proportions and 45° angles while drawing/resizing.",
+                "alt": "Hold down while dragging to temporarily disable smart snapping.",
+                "delete": "Delete the selected shape(s) or vertex.",
+                "group": "Group selected shapes.",
+                "ungroup": "Ungroup selected group.",
+                "copy": "Copy",
+                "paste": "Paste",
+                "undo": "Undo",
+                "redo": "Redo"
             }
         },
         "more": "More actions"

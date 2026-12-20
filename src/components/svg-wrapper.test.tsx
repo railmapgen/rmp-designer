@@ -181,4 +181,38 @@ describe('SvgWrapper clipboard shortcuts', () => {
 
         fireEvent(rectEl, new MouseEvent('pointerup', { clientX: 140, clientY: 130, bubbles: true }));
     });
+
+    it('handles Windows/non-Mac group, ungroup, delete, undo and redo keyboard shortcuts', () => {
+        const store = createTestStore();
+        store.dispatch(setParam({ ...defaultParam, svgs: [firstElem, secondElem] }));
+        store.dispatch(setSelected(new Set([firstElem.id, secondElem.id])));
+
+        const { container } = render(<SvgWrapper height={300} />, { store });
+        const svg = container.querySelector('svg')!;
+
+        // Ctrl+G groups selected shapes
+        fireEvent.keyDown(svg, { key: 'g', code: 'KeyG', ctrlKey: true });
+        expect(store.getState().param.svgs).toHaveLength(1);
+        expect(store.getState().param.svgs[0].type).toBe('g');
+
+        // Ctrl+Shift+G ungroups selected group
+        fireEvent.keyDown(svg, { key: 'G', code: 'KeyG', ctrlKey: true, shiftKey: true });
+        expect(store.getState().param.svgs).toHaveLength(2);
+
+        // Delete removes selected elements
+        fireEvent.keyDown(svg, { key: 'Delete', code: 'Delete' });
+        expect(store.getState().param.svgs).toHaveLength(0);
+
+        // Ctrl+Shift+Z should not mistakenly trigger undo on Windows
+        fireEvent.keyDown(svg, { key: 'Z', code: 'KeyZ', ctrlKey: true, shiftKey: true });
+        expect(store.getState().param.svgs).toHaveLength(0);
+
+        // Ctrl+Z undoes deletion
+        fireEvent.keyDown(svg, { key: 'z', code: 'KeyZ', ctrlKey: true });
+        expect(store.getState().param.svgs).toHaveLength(2);
+
+        // Ctrl+Y redoes deletion
+        fireEvent.keyDown(svg, { key: 'y', code: 'KeyY', ctrlKey: true });
+        expect(store.getState().param.svgs).toHaveLength(0);
+    });
 });

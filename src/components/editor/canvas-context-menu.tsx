@@ -1,7 +1,23 @@
-import { Box, Button, Divider, Portal, Text, useColorModeValue, VStack } from '@chakra-ui/react';
+import {
+    Box,
+    Button,
+    Divider,
+    HStack,
+    Kbd,
+    Portal,
+    SystemStyleObject,
+    Text,
+    useColorModeValue,
+    VStack,
+} from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdContentCopy, MdContentPaste, MdDeleteOutline, MdGroupWork, MdLayersClear } from 'react-icons/md';
+import { isMacClient } from '../../util/helper';
+
+const macKeyStyle: SystemStyleObject = {
+    fontFamily: '-apple-system',
+};
 
 export interface CanvasContextMenuProps {
     position?: { x: number; y: number };
@@ -9,6 +25,7 @@ export interface CanvasContextMenuProps {
     canUngroup: boolean;
     canCopy: boolean;
     canDelete: boolean;
+    isMac?: boolean;
     onClose: () => void;
     onGroup: () => void;
     onUngroup: () => void;
@@ -24,6 +41,7 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
         canUngroup,
         canCopy,
         canDelete,
+        isMac = isMacClient,
         onClose,
         onGroup,
         onUngroup,
@@ -36,7 +54,7 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
 
     const bg = useColorModeValue('white', 'gray.800');
     const borderColor = useColorModeValue('gray.200', 'gray.600');
-    const shortcutColor = useColorModeValue('gray.400', 'gray.500');
+    const shortcutColor = useColorModeValue('gray.500', 'gray.400');
 
     React.useEffect(() => {
         if (!position) return;
@@ -58,7 +76,7 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
 
     if (!position) return null;
 
-    const menuWidth = 188;
+    const menuWidth = 240;
     const menuHeight = 220;
     const maxLeft = typeof window !== 'undefined' ? Math.max(8, window.innerWidth - menuWidth - 8) : position.x;
     const maxTop = typeof window !== 'undefined' ? Math.max(8, window.innerHeight - menuHeight - 8) : position.y;
@@ -69,6 +87,21 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
         fn();
         onClose();
     };
+
+    const renderPrimaryModKey = () =>
+        isMac ? (
+            <Kbd fontSize="2xs" sx={macKeyStyle}>
+                &#8984;
+            </Kbd>
+        ) : (
+            <Kbd fontSize="2xs">ctrl</Kbd>
+        );
+
+    const renderShortcut = (content: React.ReactNode) => (
+        <HStack spacing={0.5} ml={2} flexShrink={0} whiteSpace="nowrap" fontSize="2xs" color={shortcutColor}>
+            {content}
+        </HStack>
+    );
 
     return (
         <Portal>
@@ -100,12 +133,16 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
                             onClick={() => run(onGroup)}
                             data-testid="ctx-menu-group"
                         >
-                            <Text flex="1" textAlign="left">
+                            <Text flex="1" textAlign="left" noOfLines={1}>
                                 {t('contextMenu.group')}
                             </Text>
-                            <Text fontSize="2xs" color={shortcutColor}>
-                                ⌘G
-                            </Text>
+                            {renderShortcut(
+                                <>
+                                    {renderPrimaryModKey()}
+                                    <span>+</span>
+                                    <Kbd fontSize="2xs">g</Kbd>
+                                </>
+                            )}
                         </Button>
                     )}
 
@@ -119,12 +156,32 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
                             onClick={() => run(onUngroup)}
                             data-testid="ctx-menu-ungroup"
                         >
-                            <Text flex="1" textAlign="left">
+                            <Text flex="1" textAlign="left" noOfLines={1}>
                                 {t('contextMenu.ungroup')}
                             </Text>
-                            <Text fontSize="2xs" color={shortcutColor}>
-                                ⇧⌘G
-                            </Text>
+                            {renderShortcut(
+                                isMac ? (
+                                    <>
+                                        <Kbd fontSize="2xs" sx={macKeyStyle}>
+                                            &#8679;
+                                        </Kbd>
+                                        <span>+</span>
+                                        <Kbd fontSize="2xs" sx={macKeyStyle}>
+                                            &#8984;
+                                        </Kbd>
+                                        <span>+</span>
+                                        <Kbd fontSize="2xs">g</Kbd>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Kbd fontSize="2xs">ctrl</Kbd>
+                                        <span>+</span>
+                                        <Kbd fontSize="2xs">shift</Kbd>
+                                        <span>+</span>
+                                        <Kbd fontSize="2xs">g</Kbd>
+                                    </>
+                                )
+                            )}
                         </Button>
                     )}
 
@@ -140,12 +197,16 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
                         onClick={() => run(onCopy)}
                         data-testid="ctx-menu-copy"
                     >
-                        <Text flex="1" textAlign="left">
+                        <Text flex="1" textAlign="left" noOfLines={1}>
                             {t('clipboard.copy')}
                         </Text>
-                        <Text fontSize="2xs" color={shortcutColor}>
-                            ⌘C
-                        </Text>
+                        {renderShortcut(
+                            <>
+                                {renderPrimaryModKey()}
+                                <span>+</span>
+                                <Kbd fontSize="2xs">c</Kbd>
+                            </>
+                        )}
                     </Button>
 
                     <Button
@@ -157,12 +218,16 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
                         onClick={() => run(onPaste)}
                         data-testid="ctx-menu-paste"
                     >
-                        <Text flex="1" textAlign="left">
+                        <Text flex="1" textAlign="left" noOfLines={1}>
                             {t('clipboard.paste')}
                         </Text>
-                        <Text fontSize="2xs" color={shortcutColor}>
-                            ⌘V
-                        </Text>
+                        {renderShortcut(
+                            <>
+                                {renderPrimaryModKey()}
+                                <span>+</span>
+                                <Kbd fontSize="2xs">v</Kbd>
+                            </>
+                        )}
                     </Button>
 
                     <Divider my={1} />
@@ -178,12 +243,18 @@ export const CanvasContextMenu = (props: CanvasContextMenuProps) => {
                         onClick={() => run(onDelete)}
                         data-testid="ctx-menu-delete"
                     >
-                        <Text flex="1" textAlign="left">
+                        <Text flex="1" textAlign="left" noOfLines={1}>
                             {t('layerTray.delete')}
                         </Text>
-                        <Text fontSize="2xs" color={shortcutColor}>
-                            Del
-                        </Text>
+                        {renderShortcut(
+                            isMac ? (
+                                <Kbd fontSize="2xs" sx={macKeyStyle}>
+                                    &#9003;
+                                </Kbd>
+                            ) : (
+                                <Kbd fontSize="2xs">delete</Kbd>
+                            )
+                        )}
                     </Button>
                 </VStack>
             </Box>

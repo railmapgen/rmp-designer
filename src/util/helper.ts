@@ -26,7 +26,7 @@ export const roundToNearestN = (x: number, n: number) => Math.round(x / n) * n;
 
 export const nanoid = customAlphabet('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ', 10);
 
-export const isMacClient = navigator.platform.startsWith('Mac');
+export const isMacClient = typeof navigator !== 'undefined' && navigator.platform.startsWith('Mac');
 
 export const getErrorList = (globalAlerts: Map<string, string>, param: Param): Array<string[]> => {
     const list: Array<string[]> = [];
