@@ -23,18 +23,24 @@ const styles: SystemStyleObject = {
     },
 };
 
-interface RmgPaletteAppClip {
+interface RmgPaletteAppClipProps {
     isOpen: boolean;
     onClose: () => void;
     defaultTheme?: Theme;
+    requestId?: string;
     onSelect: (theme: Theme) => void;
 }
 
-export default function RmgPaletteAppClip(props: RmgPaletteAppClip) {
-    const { isOpen, onClose, defaultTheme, onSelect } = props;
+export default function RmgPaletteAppClip(props: RmgPaletteAppClipProps) {
+    const { isOpen, onClose, defaultTheme, requestId, onSelect } = props;
 
-    const [appClipId] = React.useState(crypto.randomUUID());
+    const [appClipId] = React.useState(() => crypto.randomUUID());
     const [isLoaded, setIsLoaded] = React.useState(false);
+
+    const onCloseRef = React.useRef(onClose);
+    const onSelectRef = React.useRef(onSelect);
+    onCloseRef.current = onClose;
+    onSelectRef.current = onSelect;
 
     const frameUrl =
         '/rmg-palette/#/picker?' +
@@ -46,6 +52,7 @@ export default function RmgPaletteAppClip(props: RmgPaletteAppClip) {
     const channelRef = React.useRef<BroadcastChannel>();
 
     React.useEffect(() => {
+        if (typeof BroadcastChannel === 'undefined') return;
         const channel = new BroadcastChannel(CHANNEL_PREFIX + appClipId);
         channelRef.current = channel;
 
@@ -53,9 +60,9 @@ export default function RmgPaletteAppClip(props: RmgPaletteAppClip) {
             const { event, data } = ev.data;
             console.log('[rmp] Received event from Palette app clip:', event);
             if (event === 'CLOSE') {
-                onClose();
+                onCloseRef.current();
             } else if (event === 'SELECT') {
-                onSelect(data as Theme);
+                onSelectRef.current(data as Theme);
             } else if (event === 'LOADED') {
                 // force trigger default theme update again when app clip first opened
                 setIsLoaded(true);
@@ -64,14 +71,16 @@ export default function RmgPaletteAppClip(props: RmgPaletteAppClip) {
 
         return () => {
             channel.close();
+            channelRef.current = undefined;
         };
-    }, []);
+    }, [appClipId]);
 
+    const defaultThemeKey = defaultTheme?.toString();
     React.useEffect(() => {
-        if (defaultTheme) {
+        if (isOpen && defaultTheme) {
             channelRef.current?.postMessage({ event: 'OPEN', data: defaultTheme });
         }
-    }, [isLoaded, defaultTheme?.toString()]);
+    }, [isOpen, isLoaded, requestId, defaultThemeKey]);
 
     return (
         <RmgAppClip size="md" isOpen={isOpen} onClose={onClose} sx={styles}>

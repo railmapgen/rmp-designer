@@ -676,6 +676,7 @@
         "boundVariableHint": "Linked to a variable or formula — click to edit",
         "bindVariableTitle": "Link Variable / Dynamic Value",
         "noColor": "None",
+        "pickFromPalette": "パレットから色を選択",
         "drivenByVariable": "Controlled by variable",
         "transparentPlaceholder": "Transparent / None",
         "unlockRadius": "Adjust horizontal & vertical corners separately",

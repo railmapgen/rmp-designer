@@ -676,6 +676,7 @@
         "boundVariableHint": "已关联变量或动态计算，点击编辑",
         "bindVariableTitle": "关联变量 / 动态值",
         "noColor": "无",
+        "pickFromPalette": "從調色盤拾取顏色",
         "drivenByVariable": "由变量控制",
         "transparentPlaceholder": "透明 / 无颜色",
         "unlockRadius": "点击分别调整左右与上下圆角",

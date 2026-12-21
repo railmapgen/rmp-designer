@@ -1,10 +1,11 @@
 import { ChakraProvider } from '@chakra-ui/react';
-import { screen, waitFor } from '@testing-library/react';
+import { MonoColour } from '@railmapgen/rmg-palette-resources';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
-import { defaultParam, type SvgsElem } from '../../constants/constants';
+import { CityCode, defaultParam, type SvgsElem } from '../../constants/constants';
 import { setParam } from '../../redux/param/param-slice';
-import { setSelected } from '../../redux/runtime/runtime-slice';
+import { onPaletteAppClipEmit, setSelected } from '../../redux/runtime/runtime-slice';
 import { createTestStore, render } from '../../test-utils';
 import { ElementBindingPanel } from './element-binding-panel';
 
@@ -71,6 +72,40 @@ describe('ElementBindingPanel variable binding & simple calculation', () => {
             expect(store.getState().param.svgs[0].attrBindings?.r).toEqual({
                 kind: 'formula',
                 expression: '{param_radius} + 2',
+            })
+        );
+    });
+
+    it('uses rmg-palette for fixed color values in binding cards without native color inputs', async () => {
+        const store = createTestStore();
+        store.dispatch(setParam({ ...defaultParam, svgs: [circleElem] }));
+        store.dispatch(setSelected(new Set([circleElem.id])));
+
+        render(
+            <ChakraProvider>
+                <ElementBindingPanel />
+            </ChakraProvider>,
+            { store }
+        );
+
+        expect(document.querySelector('input[type="color"]')).toBeNull();
+
+        await userEvent.click(screen.getByTestId('binding-color-picker-fill'));
+        expect(store.getState().runtime.paletteAppClip.input).toEqual([
+            CityCode.Other,
+            'other',
+            '#FFFFFF',
+            MonoColour.black,
+        ]);
+
+        act(() => {
+            store.dispatch(onPaletteAppClipEmit([CityCode.Tokyo, 'g', '#ff9500', MonoColour.black]));
+        });
+
+        await waitFor(() =>
+            expect(store.getState().param.svgs[0].attrBindings?.fill).toEqual({
+                kind: 'literal',
+                value: '#FF9500',
             })
         );
     });

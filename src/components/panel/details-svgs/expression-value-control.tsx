@@ -1,4 +1,4 @@
-import { Box, Button, Flex, HStack, Input, Text, Textarea, useColorModeValue, VStack } from '@chakra-ui/react';
+import { Box, Button, Flex, HStack, Text, Textarea, useColorModeValue, VStack } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AttrBinding, AttrLiteralValue } from '../../../constants/attr-binding';
@@ -6,6 +6,7 @@ import type { Components } from '../../../constants/components';
 import type { SvgPanelVariableOption } from '../../../constants/svg-panel-options';
 import { isSvgPointsTemplateExpression, resolveVariableToken } from '../../../util/attr-binding';
 import { getAttrControl } from '../../../util/svg-attr-metadata';
+import { PaletteColorButton } from '../palette-color-button';
 import { ExpressionBlockInput, ExpressionBlockInputHandle, setPaletteDragText } from './expression-block-input';
 import { stringifyValue } from '../../../util/svg-panel';
 
@@ -166,13 +167,14 @@ export const ExpressionValueControl = (props: {
                         />
                     )}
                 </Box>
-                {control.type === 'color' && /^#[0-9a-f]{6}$/i.test(value) && (
-                    <Input
-                        type="color"
-                        width="48px"
-                        p={1}
-                        value={value}
-                        onChange={event => handleTextChange(event.target.value)}
+                {control.type === 'color' && binding.kind === 'literal' && (
+                    <PaletteColorButton
+                        w="36px"
+                        h="32px"
+                        color={value}
+                        isNone={!value.trim() || value.trim() === 'none' || value.trim() === 'transparent'}
+                        onSelectColor={hex => handleTextChange(hex)}
+                        data-testid={`expr-color-picker-${attrKey}`}
                     />
                 )}
             </HStack>

@@ -1,10 +1,12 @@
 import { ChakraProvider } from '@chakra-ui/react';
-import { screen } from '@testing-library/react';
+import { MonoColour } from '@railmapgen/rmg-palette-resources';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { createLiteralAttrBinding } from '../../constants/attr-binding';
-import { defaultParam, type SvgsElem } from '../../constants/constants';
+import { CityCode, defaultColorTheme, defaultParam, type SvgsElem } from '../../constants/constants';
 import { setParam } from '../../redux/param/param-slice';
+import { closePaletteAppClip, onPaletteAppClipEmit } from '../../redux/runtime/runtime-slice';
 import { createTestStore, render } from '../../test-utils';
 import { InteractWorkspace } from './interact-workspace';
 
@@ -83,5 +85,62 @@ describe('InteractWorkspace UI refinements', () => {
         // Delete the second option row
         await userEvent.click(screen.getByTestId('option-value-delete-1'));
         expect(store.getState().param.components[0].constraints?.options).toEqual(['Option A', 'Option C']);
+    });
+
+    it('isolates left color variable palette cancellation from right binding panel color selection', async () => {
+        const store = createTestStore();
+        store.dispatch(
+            setParam({
+                ...defaultParam,
+                svgs: [sampleCircle],
+                components: [
+                    {
+                        id: 'v_line_color',
+                        label: 'lineColor',
+                        name: 'Line Colour',
+                        type: 'color',
+                        defaultValue: defaultColorTheme,
+                    },
+                ],
+            })
+        );
+
+        render(
+            <ChakraProvider>
+                <InteractWorkspace />
+            </ChakraProvider>,
+            { store }
+        );
+
+        expect(document.querySelector('input[type="color"]')).toBeNull();
+
+        // Open palette from left color variable card and cancel
+        const varCard = screen.getByTestId('var-card-v_line_color');
+        const varColorBtn = varCard.querySelector('button[aria-label="Colour"]') as HTMLButtonElement;
+        await userEvent.click(varColorBtn);
+        expect(store.getState().runtime.paletteAppClip.input).toEqual(defaultColorTheme);
+
+        act(() => {
+            store.dispatch(closePaletteAppClip());
+        });
+
+        // Open palette from right binding panel and select a color
+        await userEvent.click(screen.getByTestId('binding-color-picker-fill'));
+        const pickedTheme: [CityCode, string, `#${string}`, MonoColour] = [
+            CityCode.Beijing,
+            'bj1',
+            '#c23a30',
+            MonoColour.white,
+        ];
+        act(() => {
+            store.dispatch(onPaletteAppClipEmit(pickedTheme));
+        });
+
+        await waitFor(() =>
+            expect(store.getState().param.svgs[0].attrBindings?.fill).toEqual(createLiteralAttrBinding('#C23A30'))
+        );
+        // Left color variable must remain untouched
+        expect(store.getState().param.components[0].value).toBeUndefined();
+        expect(store.getState().param.components[0].defaultValue).toEqual(defaultColorTheme);
     });
 });

@@ -1,13 +1,19 @@
 import { ChakraProvider } from '@chakra-ui/react';
-import { screen } from '@testing-library/react';
+import { MonoColour } from '@railmapgen/rmg-palette-resources';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { createLiteralAttrBinding } from '../constants/attr-binding';
 import { stationNameCompositePreset } from '../constants/composite-presets';
-import { defaultParam, type SvgsElem } from '../constants/constants';
+import { CityCode, defaultParam, type SvgsElem } from '../constants/constants';
 import { setParam } from '../redux/param/param-slice';
-import { DEFAULT_SVG_VIEWBOX_ZOOM, setActivePage, setSelected } from '../redux/runtime/runtime-slice';
+import {
+    DEFAULT_SVG_VIEWBOX_ZOOM,
+    onPaletteAppClipEmit,
+    setActivePage,
+    setSelected,
+} from '../redux/runtime/runtime-slice';
 import { createTestStore, render } from '../test-utils';
 import DesignerRoot from './designer-root';
 
@@ -190,6 +196,70 @@ describe('DesignerRoot three-page workspace switching & responsive adaptation', 
         // Clicking back-to-group returns to group editing
         await userEvent.click(screen.getByTestId('back-to-group-btn'));
         expect(screen.getByTestId('group-inspector-panel')).toBeInTheDocument();
+
+        // Shared colour picker uses rmg-palette (no native input[type="color"]) and updates all children
+        expect(document.querySelector('input[type="color"]')).toBeNull();
+        await userEvent.click(screen.getByTestId('shared-color-picker-fill'));
+        expect(store.getState().runtime.paletteAppClip.input).toBeDefined();
+        expect(store.getState().runtime.paletteAppClip.requestId).toBeTruthy();
+
+        act(() => {
+            store.dispatch(onPaletteAppClipEmit([CityCode.Beijing, 'bj1', '#c23a30', MonoColour.white]));
+        });
+        await waitFor(() => {
+            const group = store.getState().param.svgs[0];
+            expect(group.children?.[0].attrBindings?.fill).toEqual(createLiteralAttrBinding('#C23A30'));
+            expect(group.children?.[1].attrBindings?.fill).toEqual(createLiteralAttrBinding('#C23A30'));
+        });
+    });
+
+    it('uses rmg-palette for Edit single-element fill/stroke without native color inputs or quick swatches', async () => {
+        Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1280 });
+        const store = createTestStore();
+        store.dispatch(setParam({ ...defaultParam, svgs: [sampleCircle] }));
+        store.dispatch(setSelected(new Set([sampleCircle.id])));
+
+        render(
+            <ChakraProvider>
+                <MemoryRouter>
+                    <DesignerRoot />
+                </MemoryRouter>
+            </ChakraProvider>,
+            { store }
+        );
+
+        expect(document.querySelector('input[type="color"]')).toBeNull();
+        expect(screen.queryByTitle('#E4002B')).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByTestId('color-picker-fill'));
+        expect(store.getState().runtime.paletteAppClip.input).toEqual([
+            CityCode.Other,
+            'other',
+            '#FFFFFF',
+            MonoColour.black,
+        ]);
+
+        act(() => {
+            store.dispatch(onPaletteAppClipEmit([CityCode.Shanghai, 'sh2', '#97d700', MonoColour.black]));
+        });
+        await waitFor(() =>
+            expect(store.getState().param.svgs[0].attrBindings?.fill).toEqual(createLiteralAttrBinding('#97D700'))
+        );
+
+        await userEvent.click(screen.getByTestId('color-picker-stroke'));
+        expect(store.getState().runtime.paletteAppClip.input).toEqual([
+            CityCode.Other,
+            'other',
+            '#000000',
+            MonoColour.white,
+        ]);
+
+        act(() => {
+            store.dispatch(onPaletteAppClipEmit([CityCode.Hongkong, 'twl', '#e2231a', MonoColour.white]));
+        });
+        await waitFor(() =>
+            expect(store.getState().param.svgs[0].attrBindings?.stroke).toEqual(createLiteralAttrBinding('#E2231A'))
+        );
     });
 
     it('uses zoomed-in default scale and toggles 5px standard preview lines from Project Settings', async () => {

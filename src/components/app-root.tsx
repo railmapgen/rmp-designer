@@ -86,6 +86,7 @@ export default function AppRoot() {
     const navigate = useNavigate();
     const dispatch = useRootDispatch();
     const input = useRootSelector(state => state.runtime.paletteAppClip.input);
+    const paletteRequestId = useRootSelector(state => state.runtime.paletteAppClip.requestId);
     const activePage = useRootSelector(state => state.runtime.activePage);
 
     const routePage = getDesignerPageFromPathname(location.pathname);
@@ -240,6 +241,7 @@ export default function AppRoot() {
                         isOpen={!!input}
                         onClose={() => dispatch(closePaletteAppClip())}
                         defaultTheme={input}
+                        requestId={paletteRequestId}
                         onSelect={nextTheme => dispatch(onPaletteAppClipEmit(nextTheme))}
                     />
                 </RmgPage>
