@@ -32,9 +32,10 @@ const NumberControl = (props: {
     min?: number;
     max?: number;
     step?: number;
+    isReadOnly?: boolean;
     onChange: (value: number) => void;
 }) => {
-    const { label, value, min, max, step = 1, onChange } = props;
+    const { label, value, min, max, step = 1, isReadOnly = false, onChange } = props;
     return (
         <HStack>
             <Text width="120px" fontSize="sm">
@@ -47,7 +48,9 @@ const NumberControl = (props: {
                 min={min}
                 max={max}
                 step={step}
+                isDisabled={isReadOnly}
                 onChange={event => {
+                    if (isReadOnly) return;
                     const next = Number(event.target.value);
                     if (!Number.isNaN(next)) onChange(next);
                 }}
@@ -59,9 +62,10 @@ const NumberControl = (props: {
 export const SmoothPathPanel = (props: {
     elem: SvgsElem;
     components: Components[];
+    isReadOnly?: boolean;
     onChangeModel: (model: SmoothPathModel) => void;
 }) => {
-    const { elem, components, onChangeModel } = props;
+    const { elem, components, isReadOnly = false, onChangeModel } = props;
     const { t } = useTranslation();
     const model = React.useMemo(() => getSmoothPathModelForElem(elem, components), [components, elem]);
     const panelBg = useColorModeValue('gray.50', 'gray.800');
@@ -69,7 +73,10 @@ export const SmoothPathPanel = (props: {
 
     if (!model) return null;
 
-    const update = (updater: (model: SmoothPathModel) => SmoothPathModel) => onChangeModel(updater(model));
+    const update = (updater: (model: SmoothPathModel) => SmoothPathModel) => {
+        if (isReadOnly) return;
+        onChangeModel(updater(model));
+    };
     const startCaps: SmoothPathStartCap[] = ['round', 'flat'];
     const endCaps: SmoothPathEndCap[] = ['round', 'flat', 'arrow'];
     const smoothingField: RmgFieldsField[] = [
@@ -89,7 +96,12 @@ export const SmoothPathPanel = (props: {
             <Heading fontSize="md" mb={3}>
                 {t('panel.svgs.smoothPath.title', { defaultValue: 'Smooth path' })}
             </Heading>
-            <VStack align="stretch" spacing={3}>
+            <VStack
+                align="stretch"
+                spacing={3}
+                pointerEvents={isReadOnly ? 'none' : undefined}
+                opacity={isReadOnly ? 0.72 : 1}
+            >
                 <RmgFields fields={smoothingField} />
 
                 <HStack>
@@ -100,6 +112,7 @@ export const SmoothPathPanel = (props: {
                         <Button
                             key={cap}
                             size="sm"
+                            isDisabled={isReadOnly}
                             variant={model.startCap === cap ? 'solid' : 'outline'}
                             onClick={() => update(current => ({ ...current, startCap: cap }))}
                         >
@@ -116,6 +129,7 @@ export const SmoothPathPanel = (props: {
                         <Button
                             key={cap}
                             size="sm"
+                            isDisabled={isReadOnly}
                             variant={model.endCap === cap ? 'solid' : 'outline'}
                             onClick={() => update(current => ({ ...current, endCap: cap }))}
                         >
@@ -131,6 +145,7 @@ export const SmoothPathPanel = (props: {
                             value={model.arrow?.length ?? 16}
                             min={1}
                             step={1}
+                            isReadOnly={isReadOnly}
                             onChange={value =>
                                 update(current => ({
                                     ...current,
@@ -143,6 +158,7 @@ export const SmoothPathPanel = (props: {
                             value={model.arrow?.width ?? 16}
                             min={1}
                             step={1}
+                            isReadOnly={isReadOnly}
                             onChange={value =>
                                 update(current => ({
                                     ...current,
@@ -177,6 +193,7 @@ export const SmoothPathPanel = (props: {
                                     min={0}
                                     max={100}
                                     step={1}
+                                    isDisabled={isReadOnly}
                                     onChange={event => {
                                         const next = Number(event.target.value);
                                         if (!Number.isNaN(next)) {
@@ -190,6 +207,7 @@ export const SmoothPathPanel = (props: {
                                     value={String(stop.width)}
                                     min={0.5}
                                     step={0.5}
+                                    isDisabled={isReadOnly}
                                     onChange={event => {
                                         const next = Number(event.target.value);
                                         if (!Number.isNaN(next)) {
@@ -200,7 +218,7 @@ export const SmoothPathPanel = (props: {
                                 <Button
                                     size="sm"
                                     variant="outline"
-                                    isDisabled={model.widthStops.length <= 1}
+                                    isDisabled={isReadOnly || model.widthStops.length <= 1}
                                     onClick={() => update(current => removeWidthStop(current, stop.id))}
                                 >
                                     <MdClose />
@@ -211,6 +229,7 @@ export const SmoothPathPanel = (props: {
                     <Button
                         size="sm"
                         mt={2}
+                        isDisabled={isReadOnly}
                         onClick={() => update(current => addWidthStop(current, () => nanoid(10), 0.5))}
                     >
                         {t('panel.svgs.smoothPath.addWidthStop', { defaultValue: 'Add width stop' })}

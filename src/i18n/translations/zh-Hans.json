@@ -671,6 +671,7 @@
         "bindVariable": "关联变量",
         "boundVariableHint": "已关联变量或动态计算，点击编辑",
         "bindVariableTitle": "关联变量 / 动态值",
+        "editInInteractTooltip": "已绑定变量或算式，无法在编辑界面修改，请前往「交互」界面调整",
         "noColor": "无",
         "pickFromPalette": "从调色盘拾取颜色",
         "drivenByVariable": "由变量控制",

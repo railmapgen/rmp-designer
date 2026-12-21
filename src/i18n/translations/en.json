@@ -664,6 +664,7 @@
         "bindVariable": "Link variable",
         "boundVariableHint": "Linked to a variable or formula — click to edit",
         "bindVariableTitle": "Link Variable / Dynamic Value",
+        "editInInteractTooltip": "Bound to a variable or formula. Cannot be edited here — adjust it in Interact.",
         "noColor": "None",
         "pickFromPalette": "Pick colour from Palette",
         "drivenByVariable": "Controlled by variable",

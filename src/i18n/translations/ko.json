@@ -671,6 +671,7 @@
         "bindVariable": "Link variable",
         "boundVariableHint": "Linked to a variable or formula — click to edit",
         "bindVariableTitle": "Link Variable / Dynamic Value",
+        "editInInteractTooltip": "변수 또는 수식에 바인딩되어 있습니다. 편집 화면에서는 수정할 수 없으며, '변수' 화면에서 조정하세요.",
         "noColor": "None",
         "pickFromPalette": "팔레트에서 색상 선택",
         "drivenByVariable": "Controlled by variable",

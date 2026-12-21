@@ -1,11 +1,13 @@
 import { Badge, Box, Button, HStack, Input, SimpleGrid, Text, useColorModeValue, VStack } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { MdLock } from 'react-icons/md';
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
 import type { Components } from '../../constants/components';
 import type { SvgsElem } from '../../constants/constants';
 import { getSharedAttrSummary } from '../../util/group-ops';
 import { PaletteColorButton } from '../panel/palette-color-button';
+import { DynamicLockedTooltip } from './dynamic-locked-tooltip';
 
 const LINE_STYLE_PRESETS = [
     { id: 'solid', labelKey: 'inspector.lineStyles.solid', dasharray: '' },
@@ -32,48 +34,57 @@ const SharedColorControl = (props: {
     if (summary.applicableCount === 0) return null;
 
     const isMixed = summary.state === 'mixed';
+    const isDynamic = summary.hasDynamic;
     const isNone = !isMixed && (summary.value === 'none' || summary.value === 'transparent' || summary.value === '');
 
     return (
         <Box data-testid={`shared-attr-${attrKey}`}>
             <HStack justify="space-between" mb={1}>
-                <Text fontSize="xs" fontWeight="medium">
-                    {label}
-                </Text>
+                <HStack spacing={1}>
+                    <Text fontSize="xs" fontWeight="medium">
+                        {label}
+                    </Text>
+                    {isDynamic && <MdLock size={11} color="#805AD5" />}
+                </HStack>
                 {isMixed && (
                     <Badge fontSize="2xs" colorScheme="orange" variant="subtle">
                         ...
                     </Badge>
                 )}
             </HStack>
-            <HStack spacing={1.5}>
-                <PaletteColorButton
-                    w="32px"
-                    h="28px"
-                    color={isMixed ? undefined : summary.value}
-                    isMixed={isMixed}
-                    isNone={isNone}
-                    onSelectColor={hex => onApply(attrKey, createLiteralAttrBinding(hex))}
-                    data-testid={`shared-color-picker-${attrKey}`}
-                />
-                <Input
-                    size="xs"
-                    h="28px"
-                    bg={bg}
-                    value={isMixed ? '' : isNone ? '' : summary.value}
-                    placeholder={isMixed ? '...' : t('inspector.transparentPlaceholder')}
-                    onChange={e => onApply(attrKey, createLiteralAttrBinding(e.target.value.trim() || 'none'))}
-                    data-testid={`shared-input-${attrKey}`}
-                />
-                <Button
-                    size="xs"
-                    h="28px"
-                    variant="outline"
-                    onClick={() => onApply(attrKey, createLiteralAttrBinding('none'))}
-                >
-                    {t('inspector.noColor')}
-                </Button>
-            </HStack>
+            <DynamicLockedTooltip isDynamic={isDynamic}>
+                <HStack spacing={1.5}>
+                    <PaletteColorButton
+                        w="32px"
+                        h="28px"
+                        color={isMixed ? undefined : summary.value}
+                        isMixed={isMixed}
+                        isNone={isNone}
+                        isDisabled={isDynamic}
+                        onSelectColor={hex => onApply(attrKey, createLiteralAttrBinding(hex))}
+                        data-testid={`shared-color-picker-${attrKey}`}
+                    />
+                    <Input
+                        size="xs"
+                        h="28px"
+                        bg={bg}
+                        value={isMixed ? '' : isNone ? '' : summary.value}
+                        placeholder={isMixed ? '...' : t('inspector.transparentPlaceholder')}
+                        isDisabled={isDynamic}
+                        onChange={e => onApply(attrKey, createLiteralAttrBinding(e.target.value.trim() || 'none'))}
+                        data-testid={`shared-input-${attrKey}`}
+                    />
+                    <Button
+                        size="xs"
+                        h="28px"
+                        variant="outline"
+                        isDisabled={isDynamic}
+                        onClick={() => onApply(attrKey, createLiteralAttrBinding('none'))}
+                    >
+                        {t('inspector.noColor')}
+                    </Button>
+                </HStack>
+            </DynamicLockedTooltip>
         </Box>
     );
 };
@@ -105,9 +116,10 @@ const SharedNumberControl = (props: {
     if (summary.applicableCount === 0) return null;
 
     const isMixed = summary.state === 'mixed';
+    const isDynamic = summary.hasDynamic;
 
     const commitValue = (raw: string) => {
-        if (raw.trim() === '') return;
+        if (isDynamic || raw.trim() === '') return;
         const num = Number(raw);
         if (Number.isNaN(num)) return;
         const clamped = min !== undefined && num < min ? min : max !== undefined && num > max ? max : num;
@@ -117,30 +129,36 @@ const SharedNumberControl = (props: {
     return (
         <Box data-testid={`shared-attr-${attrKey}`}>
             <HStack justify="space-between" mb={0.5}>
-                <Text fontSize="2xs" color={mutedColor} noOfLines={1}>
-                    {label}
-                </Text>
+                <HStack spacing={1} minW={0}>
+                    <Text fontSize="2xs" color={mutedColor} noOfLines={1}>
+                        {label}
+                    </Text>
+                    {isDynamic && <MdLock size={10} color="#805AD5" style={{ flexShrink: 0 }} />}
+                </HStack>
                 {isMixed && (
                     <Text fontSize="2xs" fontWeight="bold" color="orange.500">
                         ...
                     </Text>
                 )}
             </HStack>
-            <Input
-                size="xs"
-                bg={bg}
-                type="number"
-                step={step}
-                min={min}
-                max={max}
-                value={draft}
-                placeholder={isMixed ? '...' : undefined}
-                onChange={e => {
-                    setDraft(e.target.value);
-                    commitValue(e.target.value);
-                }}
-                data-testid={`shared-input-${attrKey}`}
-            />
+            <DynamicLockedTooltip isDynamic={isDynamic}>
+                <Input
+                    size="xs"
+                    bg={bg}
+                    type="number"
+                    step={step}
+                    min={min}
+                    max={max}
+                    value={draft}
+                    placeholder={isMixed ? '...' : undefined}
+                    isDisabled={isDynamic}
+                    onChange={e => {
+                        setDraft(e.target.value);
+                        commitValue(e.target.value);
+                    }}
+                    data-testid={`shared-input-${attrKey}`}
+                />
+            </DynamicLockedTooltip>
         </Box>
     );
 };
@@ -214,50 +232,57 @@ export const GroupSharedInspector = (props: {
                     {dashSummary.applicableCount > 0 && (
                         <Box>
                             <HStack justify="space-between" mb={1}>
-                                <Text fontSize="2xs" color={mutedColor}>
-                                    {t('inspector.fields.lineStyle')}
-                                </Text>
+                                <HStack spacing={1}>
+                                    <Text fontSize="2xs" color={mutedColor}>
+                                        {t('inspector.fields.lineStyle')}
+                                    </Text>
+                                    {dashSummary.hasDynamic && <MdLock size={10} color="#805AD5" />}
+                                </HStack>
                                 {dashSummary.state === 'mixed' && (
                                     <Badge fontSize="2xs" colorScheme="orange" variant="subtle">
                                         ...
                                     </Badge>
                                 )}
                             </HStack>
-                            <SimpleGrid columns={4} spacing={1}>
-                                {LINE_STYLE_PRESETS.map(preset => {
-                                    const active =
-                                        dashSummary.state === 'same' && (dashSummary.value || '') === preset.dasharray;
-                                    return (
-                                        <Button
-                                            key={preset.id}
-                                            size="xs"
-                                            h="26px"
-                                            variant={active ? 'solid' : 'outline'}
-                                            colorScheme={active ? 'blue' : undefined}
-                                            bg={active ? undefined : bg}
-                                            title={t(preset.labelKey)}
-                                            onClick={() =>
-                                                onApplyAttr(
-                                                    'stroke-dasharray',
-                                                    createLiteralAttrBinding(preset.dasharray)
-                                                )
-                                            }
-                                        >
-                                            <svg viewBox="0 0 28 8" width="24" height="8">
-                                                <line
-                                                    x1="1"
-                                                    y1="4"
-                                                    x2="27"
-                                                    y2="4"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                    strokeDasharray={preset.dasharray || undefined}
-                                                />
-                                            </svg>
-                                        </Button>
-                                    );
-                                })}
-                            </SimpleGrid>
+                            <DynamicLockedTooltip isDynamic={dashSummary.hasDynamic}>
+                                <SimpleGrid columns={4} spacing={1}>
+                                    {LINE_STYLE_PRESETS.map(preset => {
+                                        const active =
+                                            dashSummary.state === 'same' &&
+                                            (dashSummary.value || '') === preset.dasharray;
+                                        return (
+                                            <Button
+                                                key={preset.id}
+                                                size="xs"
+                                                h="26px"
+                                                variant={active ? 'solid' : 'outline'}
+                                                colorScheme={active ? 'blue' : undefined}
+                                                bg={active ? undefined : bg}
+                                                isDisabled={dashSummary.hasDynamic}
+                                                title={dashSummary.hasDynamic ? undefined : t(preset.labelKey)}
+                                                onClick={() =>
+                                                    onApplyAttr(
+                                                        'stroke-dasharray',
+                                                        createLiteralAttrBinding(preset.dasharray)
+                                                    )
+                                                }
+                                            >
+                                                <svg viewBox="0 0 28 8" width="24" height="8">
+                                                    <line
+                                                        x1="1"
+                                                        y1="4"
+                                                        x2="27"
+                                                        y2="4"
+                                                        stroke="currentColor"
+                                                        strokeWidth="2"
+                                                        strokeDasharray={preset.dasharray || undefined}
+                                                    />
+                                                </svg>
+                                            </Button>
+                                        );
+                                    })}
+                                </SimpleGrid>
+                            </DynamicLockedTooltip>
                         </Box>
                     )}
                 </VStack>
