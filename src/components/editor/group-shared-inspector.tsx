@@ -1,10 +1,11 @@
-import { Badge, Box, Button, Flex, HStack, Input, SimpleGrid, Text, useColorModeValue, VStack } from '@chakra-ui/react';
+import { Badge, Box, Button, HStack, Input, SimpleGrid, Text, useColorModeValue, VStack } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr-binding';
 import type { Components } from '../../constants/components';
 import type { SvgsElem } from '../../constants/constants';
 import { getSharedAttrSummary } from '../../util/group-ops';
+import { PaletteColorButton } from '../panel/palette-color-button';
 
 const LINE_STYLE_PRESETS = [
     { id: 'solid', labelKey: 'inspector.lineStyles.solid', dasharray: '' },
@@ -27,14 +28,11 @@ const SharedColorControl = (props: {
         [attrKey, components, members]
     );
     const bg = useColorModeValue('white', 'gray.800');
-    const borderColor = useColorModeValue('gray.200', 'gray.700');
-    const mutedColor = useColorModeValue('gray.500', 'gray.400');
 
     if (summary.applicableCount === 0) return null;
 
     const isMixed = summary.state === 'mixed';
     const isNone = !isMixed && (summary.value === 'none' || summary.value === 'transparent' || summary.value === '');
-    const hexColor = !isMixed && /^#[0-9a-f]{6}$/i.test(summary.value) ? summary.value : '#000000';
 
     return (
         <Box data-testid={`shared-attr-${attrKey}`}>
@@ -49,49 +47,15 @@ const SharedColorControl = (props: {
                 )}
             </HStack>
             <HStack spacing={1.5}>
-                <Box
-                    position="relative"
+                <PaletteColorButton
                     w="32px"
                     h="28px"
-                    borderRadius="md"
-                    borderWidth="1px"
-                    borderColor={borderColor}
-                    overflow="hidden"
-                    flexShrink={0}
-                    bg={isMixed || isNone ? bg : hexColor}
-                >
-                    <Input
-                        type="color"
-                        value={hexColor}
-                        onChange={e => onApply(attrKey, createLiteralAttrBinding(e.target.value.toUpperCase()))}
-                        position="absolute"
-                        inset={0}
-                        opacity={0}
-                        w="100%"
-                        h="100%"
-                        cursor="pointer"
-                        p={0}
-                        data-testid={`shared-color-picker-${attrKey}`}
-                    />
-                    {isMixed ? (
-                        <Flex
-                            w="100%"
-                            h="100%"
-                            align="center"
-                            justify="center"
-                            pointerEvents="none"
-                            fontSize="xs"
-                            fontWeight="bold"
-                            color={mutedColor}
-                        >
-                            ...
-                        </Flex>
-                    ) : isNone ? (
-                        <svg viewBox="0 0 32 28" width="100%" height="100%" style={{ pointerEvents: 'none' }}>
-                            <line x1="4" y1="24" x2="28" y2="4" stroke="#E53E3E" strokeWidth="2" />
-                        </svg>
-                    ) : null}
-                </Box>
+                    color={isMixed ? undefined : summary.value}
+                    isMixed={isMixed}
+                    isNone={isNone}
+                    onSelectColor={hex => onApply(attrKey, createLiteralAttrBinding(hex))}
+                    data-testid={`shared-color-picker-${attrKey}`}
+                />
                 <Input
                     size="xs"
                     h="28px"

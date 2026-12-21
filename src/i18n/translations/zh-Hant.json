@@ -1,7 +1,6 @@
 {
     "color": "顏色",
     "cancel": "取消",
-    "apply": "套用",
     "close": "關閉",
     "clipboard": {
         "copy": "複製",
@@ -59,8 +58,7 @@
                 "undo": "復原",
                 "redo": "重做"
             }
-        },
-        "more": "更多操作"
+        }
     },
     "panel": {
         "tools": {
@@ -410,7 +408,6 @@
     },
     "multiLangEntry": {
         "lang": "語言",
-        "name": "名稱",
         "add": "新增其他語言的名稱",
         "remove": "刪除此名稱"
     },
@@ -430,7 +427,6 @@
         "colorPath": "顏色變數 {{name}} 不支援路徑 {{path}}",
         "invalidColor": "無效的顏色變數：{{name}}",
         "legacy": "無效的舊版運算式",
-        "operator": "不支援的條件運算子：{{operator}}",
         "style": "\"style\" 必須為物件！",
         "unknownVariable": "未知變數：{{name}}",
         "variablePath": "變數 {{name}} 不支援路徑 {{path}}"
@@ -676,6 +672,7 @@
         "boundVariableHint": "已关联变量或动态计算，点击编辑",
         "bindVariableTitle": "关联变量 / 动态值",
         "noColor": "无",
+        "pickFromPalette": "從調色盤拾取顏色",
         "drivenByVariable": "由变量控制",
         "transparentPlaceholder": "透明 / 无颜色",
         "unlockRadius": "点击分别调整左右与上下圆角",
@@ -815,9 +812,7 @@
     "interactWorkspace": {
         "previewTitle": "即時畫布",
         "previewSubtitle": "點擊畫布或右上角圖層選取圖形，在右側繫結變數",
-        "playgroundTitle": "即時預覽",
         "resetDefaults": "恢復預設",
-        "noVarsPlayground": "新增變數後，即可在這裏即時預覽效果。",
         "managerHint": "新建變數並調節即時值預覽，在右側繫結圖形屬性",
         "emptyTitle": "暫無變數",
         "emptyDesc": "點擊上方按鈕新增變數後，即可在右側將圖形屬性繫結為變數或運算式。",
@@ -826,20 +821,15 @@
         "varSettings": "設定",
         "liveValueLabel": "即時值",
         "boundBadge": "變數",
-        "fixedBadge": "固定值",
         "toggleCalc": "展開變數與計算編輯",
         "calcBtn": "變數/計算",
         "revertFixed": "還原為固定值",
         "revertBtn": "解綁",
-        "quickBindLabel": "點選變數：",
         "calcPlaceholder": "點選下方變數與運算子，例如：{半徑} + 2 或 {闊度} * 2",
-        "simpleCalcLabel": "簡單計算（點擊插入）：",
-        "otherVarsLabel": "其他可用變數：",
         "noElementsTitle": "暫無圖形",
         "noElementsDesc": "請先在「編輯」頁面繪製或匯入圖形，再回到這裏繫結變數。",
         "bindingPanelTitle": "屬性繫結",
         "boundCountBadge": "已繫結 {{count}} 項",
-        "createVarFirstTip": "提示：先在左側新建變數，即可在這裏替換固定值或做簡單計算。",
         "moreBindableAttrs": "更多屬性",
         "anatomyHint": "點擊圖上部位直接繫結變數",
         "anatomyCurrent": "目前",

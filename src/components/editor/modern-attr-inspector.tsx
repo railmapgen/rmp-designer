@@ -58,9 +58,8 @@ import {
 import { ExpressionValueControl } from '../panel/details-svgs/expression-value-control';
 import { SmoothPathPanel } from '../panel/details-svgs/smooth-path-panel';
 import { VisualAttrPanel } from '../panel/details-svgs/visual-attr-panel';
+import { PaletteColorButton } from '../panel/palette-color-button';
 import { applySmoothPathModelToSvgElem, SMOOTH_PATH_DATA_ATTR } from '../../util/smooth-path';
-
-const QUICK_METRO_COLORS = ['#FFFFFF', '#000000', '#393332', '#E4002B', '#0072BC', '#009645', '#F39800', '#9B59B6'];
 
 const DASH_STYLES: Array<{ id: string; value: string; labelKey: string; dash: string }> = [
     { id: 'solid', value: '', labelKey: 'inspector.lineStyles.solid', dash: '' },
@@ -83,7 +82,7 @@ const VariableBindPopover = (props: {
     const isDynamic = binding.kind !== 'literal';
 
     return (
-        <Popover placement="left" isLazy>
+        <Popover placement="left" isLazy lazyBehavior="keepMounted">
             <PopoverTrigger>
                 <IconButton
                     aria-label={t('inspector.bindVariable')}
@@ -190,15 +189,25 @@ const ColorFieldControl = (props: {
     components: Components[];
     variableOptions: SvgPanelVariableOption[];
     allowNone?: boolean;
+    testId?: string;
     onChange: (binding: AttrBinding) => void;
 }) => {
-    const { label, elemType, attrKey, binding, components, variableOptions, allowNone = true, onChange } = props;
+    const {
+        label,
+        elemType,
+        attrKey,
+        binding,
+        components,
+        variableOptions,
+        allowNone = true,
+        testId,
+        onChange,
+    } = props;
     const { t } = useTranslation();
     const evaluated = React.useMemo(() => evaluateAttrBinding(binding, { components }), [binding, components]);
     const isDynamic = binding.kind !== 'literal';
     const colorVal = typeof evaluated.value === 'string' ? evaluated.value.trim() : '';
     const isNone = !colorVal || colorVal === 'none' || colorVal === 'transparent';
-    const hexColor = /^#[0-9a-f]{6}$/i.test(colorVal) ? colorVal : '#000000';
     const swatchBorder = useColorModeValue('gray.300', 'gray.500');
 
     return (
@@ -248,45 +257,24 @@ const ColorFieldControl = (props: {
                     </Text>
                 </HStack>
             ) : (
-                <VStack align="stretch" spacing={1.5}>
-                    <HStack spacing={1.5}>
-                        <Input
-                            type="color"
-                            size="xs"
-                            w="36px"
-                            h="26px"
-                            p={0.5}
-                            borderRadius="md"
-                            value={hexColor}
-                            onChange={e => onChange(createLiteralAttrBinding(e.target.value.toUpperCase()))}
-                        />
-                        <Input
-                            size="xs"
-                            h="26px"
-                            borderRadius="md"
-                            value={isNone ? '' : colorVal}
-                            placeholder={t('inspector.transparentPlaceholder')}
-                            onChange={e => onChange(createLiteralAttrBinding(e.target.value || 'none'))}
-                        />
-                    </HStack>
-                    <HStack spacing={1} flexWrap="wrap">
-                        {QUICK_METRO_COLORS.map(swatch => (
-                            <Box
-                                key={swatch}
-                                as="button"
-                                type="button"
-                                w="18px"
-                                h="18px"
-                                borderRadius="sm"
-                                bg={swatch}
-                                borderWidth={colorVal.toUpperCase() === swatch ? '2px' : '1px'}
-                                borderColor={colorVal.toUpperCase() === swatch ? 'blue.500' : swatchBorder}
-                                onClick={() => onChange(createLiteralAttrBinding(swatch))}
-                                title={swatch}
-                            />
-                        ))}
-                    </HStack>
-                </VStack>
+                <HStack spacing={1.5}>
+                    <PaletteColorButton
+                        w="36px"
+                        h="26px"
+                        color={colorVal}
+                        isNone={isNone}
+                        onSelectColor={hex => onChange(createLiteralAttrBinding(hex))}
+                        data-testid={testId ?? `color-picker-${attrKey}`}
+                    />
+                    <Input
+                        size="xs"
+                        h="26px"
+                        borderRadius="md"
+                        value={isNone ? '' : colorVal}
+                        placeholder={t('inspector.transparentPlaceholder')}
+                        onChange={e => onChange(createLiteralAttrBinding(e.target.value || 'none'))}
+                    />
+                </HStack>
             )}
         </Box>
     );
@@ -699,6 +687,7 @@ export const ModernAttrInspector = (props: {
                                 label={t(slot.labelKey)}
                                 elemType="path"
                                 attrKey="fill"
+                                testId={`color-picker-pattern-slot-${slot.id}`}
                                 binding={binding}
                                 components={components}
                                 variableOptions={variableOptions}

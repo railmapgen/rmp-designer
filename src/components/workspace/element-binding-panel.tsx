@@ -54,6 +54,7 @@ import {
 } from '../panel/details-svgs/expression-block-input';
 import { editorTextToBinding } from '../panel/details-svgs/expression-value-control';
 import { VisualAttrPanel } from '../panel/details-svgs/visual-attr-panel';
+import { PaletteColorButton } from '../panel/palette-color-button';
 import { AttrPictogram, ShapeAnatomyDiagram } from './shape-anatomy-diagram';
 
 type AttrKind = 'color' | 'number' | 'text';
@@ -395,7 +396,7 @@ const BindingAttrCard = (props: {
         setShowCalc(false);
     };
 
-    const hexPreview = /^#[0-9a-f]{6}$/i.test(previewStr) ? previewStr : '#000000';
+    const isNoneColor = !previewStr.trim() || previewStr.trim() === 'none' || previewStr.trim() === 'transparent';
 
     return (
         <Box
@@ -439,15 +440,13 @@ const BindingAttrCard = (props: {
 
                 <HStack spacing={1} flexShrink={0}>
                     {!isDynamic && !showCalc && kind === 'color' && (
-                        <Input
-                            type="color"
-                            size="xs"
+                        <PaletteColorButton
                             w="28px"
                             h="24px"
-                            p={0.5}
-                            borderRadius="md"
-                            value={hexPreview}
-                            onChange={e => onChange(createLiteralAttrBinding(e.target.value.toUpperCase()))}
+                            color={previewStr}
+                            isNone={isNoneColor}
+                            onSelectColor={hex => onChange(createLiteralAttrBinding(hex))}
+                            data-testid={`binding-color-picker-${attrKey}`}
                         />
                     )}
                     {!isDynamic && !showCalc && kind === 'number' && (

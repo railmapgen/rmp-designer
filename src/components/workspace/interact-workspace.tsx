@@ -52,10 +52,11 @@ import { isLockedContainerElem } from '../../constants/composite-presets';
 import { defaultColorTheme, type Id, normalizeTheme, SvgsElem } from '../../constants/constants';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { addComponent, deleteComponent, setComponents, setComponentValue } from '../../redux/param/param-slice';
-import { backupParam, openPaletteAppClip, setHoveredId, setSelected } from '../../redux/runtime/runtime-slice';
+import { backupParam, setHoveredId, setSelected } from '../../redux/runtime/runtime-slice';
 import { getComponentDisplayName } from '../../util/attr-binding';
 import { nanoid } from '../../util/helper';
 import { useWindowSize } from '../../util/hook';
+import { usePalettePicker } from '../../util/use-palette-picker';
 import { LayerTray } from '../editor/layer-tray';
 import ThemeButton from '../panel/theme-button';
 import SvgWrapper from '../svg-wrapper';
@@ -291,7 +292,6 @@ export const InteractWorkspace = () => {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const param = useRootSelector(store => store.param);
-    const output = useRootSelector(state => state.runtime.paletteAppClip.output);
 
     const [expandedConfigIds, setExpandedConfigIds] = React.useState<Set<string>>(() => new Set());
     const [hoveredAttrKey, setHoveredAttrKey] = React.useState<string>();
@@ -305,24 +305,23 @@ export const InteractWorkspace = () => {
         paramRef.current = param;
     }, [param]);
 
-    React.useEffect(() => {
+    const { openPalette } = usePalettePicker(nextTheme => {
         const req = paletteRequestRef.current;
-        if (req && output) {
-            paletteRequestRef.current = undefined;
-            const currentParam = paramRef.current;
-            const comp = currentParam.components[req.index];
-            if (comp?.type === 'color') {
-                dispatch(backupParam(currentParam));
-                dispatch(
-                    setComponentValue({
-                        index: req.index,
-                        value:
-                            req.target === 'default' ? { ...comp, defaultValue: output } : { ...comp, value: output },
-                    })
-                );
-            }
+        if (!req) return;
+        paletteRequestRef.current = undefined;
+        const currentParam = paramRef.current;
+        const comp = currentParam.components[req.index];
+        if (comp?.type === 'color') {
+            dispatch(backupParam(currentParam));
+            dispatch(
+                setComponentValue({
+                    index: req.index,
+                    value:
+                        req.target === 'default' ? { ...comp, defaultValue: nextTheme } : { ...comp, value: nextTheme },
+                })
+            );
         }
-    }, [dispatch, output?.toString()]);
+    });
 
     const bg = useColorModeValue('white', 'gray.800');
     const panelBg = useColorModeValue('gray.50', 'gray.900');
@@ -601,9 +600,7 @@ export const InteractWorkspace = () => {
                                             theme={normalizeTheme(defaultValue, defaultColorTheme)}
                                             onClick={() => {
                                                 paletteRequestRef.current = { index, target: 'default' };
-                                                dispatch(
-                                                    openPaletteAppClip(normalizeTheme(defaultValue, defaultColorTheme))
-                                                );
+                                                openPalette(normalizeTheme(defaultValue, defaultColorTheme));
                                             }}
                                         />
                                     ),
@@ -875,11 +872,7 @@ export const InteractWorkspace = () => {
                                                     theme={normalizeTheme(currentVal, defaultColorTheme)}
                                                     onClick={() => {
                                                         paletteRequestRef.current = { index, target: 'live' };
-                                                        dispatch(
-                                                            openPaletteAppClip(
-                                                                normalizeTheme(currentVal, defaultColorTheme)
-                                                            )
-                                                        );
+                                                        openPalette(normalizeTheme(currentVal, defaultColorTheme));
                                                     }}
                                                 />
                                             )}

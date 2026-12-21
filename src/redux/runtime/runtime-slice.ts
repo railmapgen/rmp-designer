@@ -36,6 +36,8 @@ interface RuntimeState {
     paletteAppClip: {
         input: Theme | undefined;
         output: Theme | undefined;
+        requestId: string | undefined;
+        outputRequestId: string | undefined;
     };
     globalAlerts: Map<string, string>;
     history: Param[];
@@ -65,6 +67,8 @@ const initialState: RuntimeState = {
     paletteAppClip: {
         input: undefined,
         output: undefined,
+        requestId: undefined,
+        outputRequestId: undefined,
     },
     globalAlerts: new Map<string, string>(),
     history: [],
@@ -114,16 +118,30 @@ const runtimeSlice = createSlice({
         setMode: (state, action: PayloadAction<RuntimeMode>) => {
             state.mode = action.payload;
         },
-        openPaletteAppClip: (state, action: PayloadAction<Theme>) => {
-            state.paletteAppClip.input = action.payload;
+        openPaletteAppClip: (state, action: PayloadAction<Theme | { theme: Theme; requestId?: string }>) => {
+            if (Array.isArray(action.payload)) {
+                state.paletteAppClip.input = action.payload;
+                state.paletteAppClip.requestId = undefined;
+            } else {
+                state.paletteAppClip.input = action.payload.theme;
+                state.paletteAppClip.requestId = action.payload.requestId;
+            }
             state.paletteAppClip.output = undefined;
+            state.paletteAppClip.outputRequestId = undefined;
         },
         closePaletteAppClip: state => {
             state.paletteAppClip.input = undefined;
+            state.paletteAppClip.requestId = undefined;
         },
         onPaletteAppClipEmit: (state, action: PayloadAction<Theme>) => {
-            state.paletteAppClip.input = undefined;
             state.paletteAppClip.output = action.payload;
+            state.paletteAppClip.outputRequestId = state.paletteAppClip.requestId;
+            state.paletteAppClip.input = undefined;
+            state.paletteAppClip.requestId = undefined;
+        },
+        clearPaletteAppClipOutput: state => {
+            state.paletteAppClip.output = undefined;
+            state.paletteAppClip.outputRequestId = undefined;
         },
         addGlobalAlert: (state, action: PayloadAction<{ id: string; str: string }>) => {
             state.globalAlerts.set(action.payload.id, action.payload.str);
@@ -185,6 +203,7 @@ export const {
     openPaletteAppClip,
     closePaletteAppClip,
     onPaletteAppClipEmit,
+    clearPaletteAppClipOutput,
     addGlobalAlert,
     removeGlobalAlert,
     removeGlobalAlertArray,

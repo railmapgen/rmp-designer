@@ -1,7 +1,6 @@
 {
     "color": "颜色",
     "cancel": "取消",
-    "apply": "应用",
     "close": "关闭",
     "clipboard": {
         "copy": "复制",
@@ -59,8 +58,7 @@
                 "undo": "撤销",
                 "redo": "重做"
             }
-        },
-        "more": "更多操作"
+        }
     },
     "panel": {
         "tools": {
@@ -410,7 +408,6 @@
     },
     "multiLangEntry": {
         "lang": "语言",
-        "name": "名称",
         "add": "添加其他语言的名称",
         "remove": "删除此名称"
     },
@@ -430,7 +427,6 @@
         "colorPath": "颜色变量 {{name}} 不支持路径 {{path}}",
         "invalidColor": "颜色变量无效：{{name}}",
         "legacy": "旧版表达式无效",
-        "operator": "不支持的条件运算符：{{operator}}",
         "style": "\"style\" 必须为对象！",
         "unknownVariable": "未知变量：{{name}}",
         "variablePath": "变量 {{name}} 不支持路径 {{path}}"
@@ -676,6 +672,7 @@
         "boundVariableHint": "已关联变量或动态计算，点击编辑",
         "bindVariableTitle": "关联变量 / 动态值",
         "noColor": "无",
+        "pickFromPalette": "从调色盘拾取颜色",
         "drivenByVariable": "由变量控制",
         "transparentPlaceholder": "透明 / 无颜色",
         "unlockRadius": "点击分别调整左右与上下圆角",
@@ -815,9 +812,7 @@
     "interactWorkspace": {
         "previewTitle": "实时画布",
         "previewSubtitle": "点击画布或右上角图层选中图形，在右侧绑定变量",
-        "playgroundTitle": "实时预览",
         "resetDefaults": "恢复默认",
-        "noVarsPlayground": "添加变量后，即可在这里实时预览效果。",
         "managerHint": "新建变量并调节实时值预览，在右侧绑定图形属性",
         "emptyTitle": "暂无变量",
         "emptyDesc": "点击上方按钮新增变量后，即可在右侧将图形属性绑定为变量或表达式。",
@@ -826,20 +821,15 @@
         "varSettings": "设置",
         "liveValueLabel": "实时值",
         "boundBadge": "变量",
-        "fixedBadge": "固定值",
         "toggleCalc": "展开变量与计算编辑",
         "calcBtn": "变量/计算",
         "revertFixed": "还原为固定值",
         "revertBtn": "解绑",
-        "quickBindLabel": "点选变量：",
         "calcPlaceholder": "点选下方变量与运算符，例如：{半径} + 2 或 {宽度} * 2",
-        "simpleCalcLabel": "简单计算（点击插入）：",
-        "otherVarsLabel": "其他可用变量：",
         "noElementsTitle": "暂无图形",
         "noElementsDesc": "请先在「编辑」页面绘制或导入图形，再回到这里绑定变量。",
         "bindingPanelTitle": "属性绑定",
         "boundCountBadge": "已绑定 {{count}} 项",
-        "createVarFirstTip": "提示：先在左侧新建变量，即可在这里替换固定值或做简单计算。",
         "moreBindableAttrs": "更多属性",
         "anatomyHint": "点击图上部位直接绑定变量",
         "anatomyCurrent": "当前",

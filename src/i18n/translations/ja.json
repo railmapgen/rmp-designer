@@ -1,7 +1,6 @@
 {
     "color": "色",
     "cancel": "取消",
-    "apply": "適用",
     "close": "閉じる",
     "clipboard": {
         "copy": "複写",
@@ -59,8 +58,7 @@
                 "undo": "元に戻す",
                 "redo": "やり直す"
             }
-        },
-        "more": "その他の操作"
+        }
     },
     "panel": {
         "tools": {
@@ -410,7 +408,6 @@
     },
     "multiLangEntry": {
         "lang": "言語",
-        "name": "名称",
         "add": "別の言語の名称を追加",
         "remove": "この名称を削除"
     },
@@ -430,7 +427,6 @@
         "invalidColor": "色の変数が無効です：{{name}}",
         "colorPath": "色の変数 {{name}} は経路 {{path}} に対応していません",
         "variablePath": "変数 {{name}} は経路 {{path}} に対応していません",
-        "operator": "対応していない条件演算子：{{operator}}",
         "legacy": "従来形式の式が無効です",
         "binding": "属性の関連付けが無効です",
         "style": "\"style\" は対象である必要があります。"
@@ -676,6 +672,7 @@
         "boundVariableHint": "Linked to a variable or formula — click to edit",
         "bindVariableTitle": "Link Variable / Dynamic Value",
         "noColor": "None",
+        "pickFromPalette": "パレットから色を選択",
         "drivenByVariable": "Controlled by variable",
         "transparentPlaceholder": "Transparent / None",
         "unlockRadius": "Adjust horizontal & vertical corners separately",
@@ -815,9 +812,7 @@
     "interactWorkspace": {
         "previewTitle": "ライブキャンバス",
         "previewSubtitle": "キャンバスまたは右上のレイヤーから図形を選び、右側で変数を紐付けます",
-        "playgroundTitle": "ライブプレビュー",
         "resetDefaults": "既定値に戻す",
-        "noVarsPlayground": "変数を追加するとここでリアルタイムに試せます。",
         "managerHint": "変数を追加して現在値を調整し、右側で図形プロパティに紐付けます",
         "emptyTitle": "変数なし",
         "emptyDesc": "上のボタンから変数を追加すると、右側で図形プロパティに変数を紐付けられます。",
@@ -826,20 +821,15 @@
         "varSettings": "設定",
         "liveValueLabel": "現在値",
         "boundBadge": "変数",
-        "fixedBadge": "固定値",
         "toggleCalc": "変数・数式エディタを開く",
         "calcBtn": "変数/数式",
         "revertFixed": "固定値に戻す",
         "revertBtn": "解除",
-        "quickBindLabel": "変数を選択：",
         "calcPlaceholder": "下の変数と演算子を選択（例：{半径} + 2）",
-        "simpleCalcLabel": "簡易計算（クリックで挿入）：",
-        "otherVarsLabel": "その他の変数：",
         "noElementsTitle": "図形なし",
         "noElementsDesc": "先に「編集」タブで図形を作成または読み込んでください。",
         "bindingPanelTitle": "属性バインド",
         "boundCountBadge": "{{count}} 件紐付け",
-        "createVarFirstTip": "ヒント：先に左側で変数を追加すると、ここで固定値を変数や数式に置き換えられます。",
         "moreBindableAttrs": "その他の属性",
         "anatomyHint": "上のパーツをクリックして紐付け",
         "anatomyCurrent": "選択中",
