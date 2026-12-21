@@ -55,7 +55,7 @@ const normalizeEditorFormulaText = (value: string, components: Components[]) =>
         return `{${component.label}${variable.path ? `.${variable.path}` : ''}}`;
     });
 
-const coerceLiteralValue = (elemType: string, attrKey: string, value: string): AttrLiteralValue => {
+export const coerceLiteralValue = (elemType: string, attrKey: string, value: string): AttrLiteralValue => {
     const control = getAttrControl(elemType, attrKey);
     const trimmed = value.trim();
 

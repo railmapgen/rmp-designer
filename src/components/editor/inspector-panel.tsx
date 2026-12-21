@@ -72,15 +72,13 @@ import {
 import { getElemWorldBox, unionSnapBoxes } from '../../util/smart-snap';
 import { SMOOTH_PATH_DATA_ATTR } from '../../util/smooth-path';
 import { getDefaultAttrBinding } from '../../util/svg-attr-metadata';
-import {
-    createVariableOptions,
-    getBindingForAttr,
-    removeAttrBinding,
-    updateAttrBinding,
-    updateSvgAtPath,
-} from '../../util/svg-panel';
+import { getBindingForAttr, removeAttrBinding, updateAttrBinding, updateSvgAtPath } from '../../util/svg-panel';
 import { useSvgClipboardActions } from '../../util/use-svg-clipboard';
-import { locateSvgElemById, roundStep } from '../canvas-manipulator/shape-manipulator-controller';
+import {
+    isAttrLiteralEditable,
+    locateSvgElemById,
+    roundStep,
+} from '../canvas-manipulator/shape-manipulator-controller';
 import { ShapeAnatomyDiagram } from '../workspace/shape-anatomy-diagram';
 import { ElemTypeIcon, getFriendlyElemTypeName } from './layer-tray';
 import { GroupSharedInspector } from './group-shared-inspector';
@@ -119,7 +117,6 @@ export const InspectorPanel = (props: {
     const previewGuideStroke = useColorModeValue('#E2E8F0', '#4A5568');
 
     const components = param.components;
-    const variableOptions = React.useMemo(() => createVariableOptions(components, t), [components, t]);
 
     const selectedIds = React.useMemo(() => Array.from(selected), [selected]);
     const locatedSingle = React.useMemo(
@@ -210,11 +207,14 @@ export const InspectorPanel = (props: {
                 const { attrs } = evaluateSvgAttrs(memberLoc.elem.attrs, memberLoc.elem.attrBindings, components);
                 const curX = Number(attrs.x ?? 0);
                 const curY = Number(attrs.y ?? 0);
+                const canEditX = dx !== 0 && isAttrLiteralEditable(memberLoc.elem, 'x', components);
+                const canEditY = dy !== 0 && isAttrLiteralEditable(memberLoc.elem, 'y', components);
+                if (!canEditX && !canEditY) continue;
                 nextSvgs = updateSvgAtPath(nextSvgs, memberLoc.path, elem => {
                     const attrBindings = {
                         ...(elem.attrBindings ?? {}),
-                        ...(dx !== 0 ? { x: createLiteralAttrBinding(roundStep(curX + dx, 0.5)) } : {}),
-                        ...(dy !== 0 ? { y: createLiteralAttrBinding(roundStep(curY + dy, 0.5)) } : {}),
+                        ...(canEditX ? { x: createLiteralAttrBinding(roundStep(curX + dx, 0.5)) } : {}),
+                        ...(canEditY ? { y: createLiteralAttrBinding(roundStep(curY + dy, 0.5)) } : {}),
                     };
                     return {
                         ...elem,
@@ -1024,7 +1024,6 @@ export const InspectorPanel = (props: {
                                     <ModernAttrInspector
                                         elem={elem}
                                         components={components}
-                                        variableOptions={variableOptions}
                                         focusedAttrKey={focusedAttrKey}
                                         hoveredAttrKey={hoveredAttrKey}
                                         onChangeAttr={handleChangeAttr}

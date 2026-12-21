@@ -13,12 +13,6 @@ import {
     HStack,
     IconButton,
     Input,
-    Popover,
-    PopoverArrow,
-    PopoverBody,
-    PopoverContent,
-    PopoverHeader,
-    PopoverTrigger,
     Select,
     SimpleGrid,
     Slider,
@@ -36,7 +30,6 @@ import {
     MdFormatAlignCenter,
     MdFormatAlignLeft,
     MdFormatAlignRight,
-    MdLink,
     MdLock,
     MdLockOpen,
     MdBlock,
@@ -45,7 +38,6 @@ import { createLiteralAttrBinding, type AttrBinding } from '../../constants/attr
 import type { Components } from '../../constants/components';
 import type { SvgsElem } from '../../constants/constants';
 import { FONT_CLASS_OPTIONS } from '../../constants/svg-attr-presets';
-import type { SvgPanelVariableOption } from '../../constants/svg-panel-options';
 import { getPatternSlotBindings, updatePatternSlotBinding } from '../../constants/pattern-presets';
 import { evaluateAttrBinding } from '../../util/attr-binding';
 import { getBindingForAttr } from '../../util/svg-panel';
@@ -55,11 +47,11 @@ import {
     upsertRotateInTransform,
     upsertScaleInTransform,
 } from '../canvas-manipulator/shape-manipulator-controller';
-import { ExpressionValueControl } from '../panel/details-svgs/expression-value-control';
 import { SmoothPathPanel } from '../panel/details-svgs/smooth-path-panel';
 import { VisualAttrPanel } from '../panel/details-svgs/visual-attr-panel';
 import { PaletteColorButton } from '../panel/palette-color-button';
 import { applySmoothPathModelToSvgElem, SMOOTH_PATH_DATA_ATTR } from '../../util/smooth-path';
+import { DynamicLockedTooltip } from './dynamic-locked-tooltip';
 
 const DASH_STYLES: Array<{ id: string; value: string; labelKey: string; dash: string }> = [
     { id: 'solid', value: '', labelKey: 'inspector.lineStyles.solid', dash: '' },
@@ -68,113 +60,115 @@ const DASH_STYLES: Array<{ id: string; value: string; labelKey: string; dash: st
     { id: 'dot', value: '0.8 1.5', labelKey: 'inspector.lineStyles.dot', dash: '1.5 2.5' },
 ];
 
-const VariableBindPopover = (props: {
-    elemType: string;
-    attrKey: string;
-    label: string;
-    binding: AttrBinding;
-    components: Components[];
-    variableOptions: SvgPanelVariableOption[];
-    onChange: (binding: AttrBinding) => void;
+const DraftNumberInput = (props: {
+    value: string;
+    step?: number;
+    min?: number;
+    max?: number;
+    w?: string;
+    isDisabled?: boolean;
+    testId?: string;
+    onCommit: (next: number) => void;
 }) => {
-    const { elemType, attrKey, label, binding, components, variableOptions, onChange } = props;
-    const { t } = useTranslation();
-    const isDynamic = binding.kind !== 'literal';
+    const { value, step = 0.5, min, max, w, isDisabled = false, testId, onCommit } = props;
+    const [draft, setDraft] = React.useState(value);
+    const [isFocused, setIsFocused] = React.useState(false);
+
+    React.useEffect(() => {
+        if (!isFocused) {
+            setDraft(value);
+        }
+    }, [isFocused, value]);
 
     return (
-        <Popover placement="left" isLazy lazyBehavior="keepMounted">
-            <PopoverTrigger>
-                <IconButton
-                    aria-label={t('inspector.bindVariable')}
-                    title={isDynamic ? t('inspector.boundVariableHint') : t('inspector.bindVariable')}
-                    icon={<MdLink size={14} />}
-                    size="xs"
-                    variant={isDynamic ? 'solid' : 'ghost'}
-                    colorScheme={isDynamic ? 'purple' : 'gray'}
-                    minW="24px"
-                    h="24px"
-                />
-            </PopoverTrigger>
-            <PopoverContent w="300px" zIndex={30}>
-                <PopoverArrow />
-                <PopoverHeader fontSize="xs" fontWeight="bold">
-                    {label} · {t('inspector.bindVariableTitle')}
-                </PopoverHeader>
-                <PopoverBody>
-                    <ExpressionValueControl
-                        elemType={elemType}
-                        attrKey={attrKey}
-                        binding={binding}
-                        components={components}
-                        variableOptions={variableOptions}
-                        onChange={onChange}
-                    />
-                </PopoverBody>
-            </PopoverContent>
-        </Popover>
+        <Input
+            size="xs"
+            type="number"
+            borderRadius="md"
+            w={w}
+            step={step}
+            min={min}
+            max={max}
+            value={draft}
+            isDisabled={isDisabled}
+            data-testid={testId}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => {
+                setIsFocused(false);
+                const trimmed = draft.trim();
+                if (trimmed === '' || Number.isNaN(Number(trimmed))) {
+                    setDraft(value);
+                    return;
+                }
+                const parsed = Number(trimmed);
+                const clamped =
+                    min !== undefined && parsed < min ? min : max !== undefined && parsed > max ? max : parsed;
+                setDraft(String(clamped));
+                if (String(clamped) !== value) {
+                    onCommit(clamped);
+                }
+            }}
+            onChange={e => {
+                const raw = e.target.value;
+                setDraft(raw);
+                if (raw.trim() === '' || raw === '-' || raw === '.') return;
+                const parsed = Number(raw);
+                if (!Number.isNaN(parsed)) {
+                    const clamped =
+                        min !== undefined && parsed < min ? min : max !== undefined && parsed > max ? max : parsed;
+                    onCommit(clamped);
+                }
+            }}
+        />
     );
 };
 
 const CompactNumberField = (props: {
     label: string;
-    elemType: string;
     attrKey: string;
     binding: AttrBinding;
     components: Components[];
-    variableOptions: SvgPanelVariableOption[];
     step?: number;
     min?: number;
     max?: number;
     onChange: (binding: AttrBinding) => void;
 }) => {
-    const { label, elemType, attrKey, binding, components, variableOptions, step = 0.5, min, max, onChange } = props;
+    const { label, attrKey, binding, components, step = 0.5, min, max, onChange } = props;
     const evaluated = React.useMemo(() => evaluateAttrBinding(binding, { components }), [binding, components]);
     const isDynamic = binding.kind !== 'literal';
     const numVal = evaluated.error ? '' : String(evaluated.value ?? '');
 
     return (
         <Box>
-            <HStack justify="space-between" mb={0.5}>
+            <HStack justify="space-between" mb={0.5} minH="18px">
                 <Text fontSize="2xs" color="gray.500" fontWeight="medium">
                     {label}
                 </Text>
-                <VariableBindPopover
-                    elemType={elemType}
-                    attrKey={attrKey}
-                    label={label}
-                    binding={binding}
-                    components={components}
-                    variableOptions={variableOptions}
-                    onChange={onChange}
-                />
+                {isDynamic && <MdLock size={11} color="#805AD5" />}
             </HStack>
             {isDynamic ? (
-                <Badge colorScheme="purple" w="100%" py={1} px={2} borderRadius="md" fontSize="xs" noOfLines={1}>
-                    {evaluated.error ? '!' : `= ${numVal}`}
-                </Badge>
+                <DynamicLockedTooltip isDynamic>
+                    <Badge
+                        colorScheme={evaluated.error ? 'red' : 'purple'}
+                        w="100%"
+                        py={1}
+                        px={2}
+                        borderRadius="md"
+                        fontSize="xs"
+                        noOfLines={1}
+                        data-testid={`locked-field-${attrKey}`}
+                    >
+                        {evaluated.error ? '!' : `= ${numVal}`}
+                    </Badge>
+                </DynamicLockedTooltip>
             ) : (
-                <Input
-                    size="xs"
-                    type="number"
-                    borderRadius="md"
+                <DraftNumberInput
+                    value={numVal}
                     step={step}
                     min={min}
                     max={max}
-                    value={numVal}
-                    onChange={e => {
-                        const raw = e.target.value;
-                        if (raw === '') return;
-                        const parsed = Number(raw);
-                        if (!Number.isNaN(parsed)) {
-                            const clamped =
-                                min !== undefined && parsed < min
-                                    ? min
-                                    : max !== undefined && parsed > max
-                                      ? max
-                                      : parsed;
-                            onChange(createLiteralAttrBinding(clamped));
-                        }
-                    }}
+                    testId={`attr-input-${attrKey}`}
+                    onCommit={val => onChange(createLiteralAttrBinding(val))}
                 />
             )}
         </Box>
@@ -183,32 +177,21 @@ const CompactNumberField = (props: {
 
 const ColorFieldControl = (props: {
     label: string;
-    elemType: string;
     attrKey: string;
     binding: AttrBinding;
     components: Components[];
-    variableOptions: SvgPanelVariableOption[];
     allowNone?: boolean;
     testId?: string;
     onChange: (binding: AttrBinding) => void;
 }) => {
-    const {
-        label,
-        elemType,
-        attrKey,
-        binding,
-        components,
-        variableOptions,
-        allowNone = true,
-        testId,
-        onChange,
-    } = props;
+    const { label, attrKey, binding, components, allowNone = true, testId, onChange } = props;
     const { t } = useTranslation();
     const evaluated = React.useMemo(() => evaluateAttrBinding(binding, { components }), [binding, components]);
     const isDynamic = binding.kind !== 'literal';
-    const colorVal = typeof evaluated.value === 'string' ? evaluated.value.trim() : '';
+    const colorVal = !evaluated.error && typeof evaluated.value === 'string' ? evaluated.value.trim() : '';
     const isNone = !colorVal || colorVal === 'none' || colorVal === 'transparent';
     const swatchBorder = useColorModeValue('gray.300', 'gray.500');
+    const lockedColor = useColorModeValue('purple.600', 'purple.300');
 
     return (
         <Box>
@@ -230,32 +213,40 @@ const ColorFieldControl = (props: {
                             {t('inspector.noColor')}
                         </Button>
                     )}
-                    <VariableBindPopover
-                        elemType={elemType}
-                        attrKey={attrKey}
-                        label={label}
-                        binding={binding}
-                        components={components}
-                        variableOptions={variableOptions}
-                        onChange={onChange}
-                    />
+                    {isDynamic && <MdLock size={12} color="#805AD5" />}
                 </HStack>
             </HStack>
 
             {isDynamic ? (
-                <HStack px={2} py={1} borderWidth="1px" borderColor="purple.300" borderRadius="md" spacing={2}>
-                    <Box
-                        w="16px"
-                        h="16px"
-                        borderRadius="sm"
+                <DynamicLockedTooltip isDynamic>
+                    <HStack
+                        px={2}
+                        py={1}
                         borderWidth="1px"
-                        borderColor={swatchBorder}
-                        bg={isNone ? 'transparent' : colorVal}
-                    />
-                    <Text fontSize="xs" color="purple.500" fontWeight="medium" noOfLines={1}>
-                        {t('inspector.drivenByVariable')} ({colorVal})
-                    </Text>
-                </HStack>
+                        borderColor={evaluated.error ? 'red.300' : 'purple.300'}
+                        borderRadius="md"
+                        spacing={2}
+                        data-testid={`locked-field-${testId ?? attrKey}`}
+                    >
+                        <Box
+                            w="16px"
+                            h="16px"
+                            borderRadius="sm"
+                            borderWidth="1px"
+                            borderColor={swatchBorder}
+                            bg={evaluated.error || isNone ? 'transparent' : colorVal}
+                            flexShrink={0}
+                        />
+                        <Text
+                            fontSize="xs"
+                            color={evaluated.error ? 'red.500' : lockedColor}
+                            fontWeight="medium"
+                            noOfLines={1}
+                        >
+                            {evaluated.error ? evaluated.error : colorVal || t('inspector.noColor')}
+                        </Text>
+                    </HStack>
+                </DynamicLockedTooltip>
             ) : (
                 <HStack spacing={1.5}>
                     <PaletteColorButton
@@ -273,6 +264,7 @@ const ColorFieldControl = (props: {
                         value={isNone ? '' : colorVal}
                         placeholder={t('inspector.transparentPlaceholder')}
                         onChange={e => onChange(createLiteralAttrBinding(e.target.value || 'none'))}
+                        data-testid={`attr-input-${testId ?? attrKey}`}
                     />
                 </HStack>
             )}
@@ -283,7 +275,6 @@ const ColorFieldControl = (props: {
 export const ModernAttrInspector = (props: {
     elem: SvgsElem;
     components: Components[];
-    variableOptions: SvgPanelVariableOption[];
     focusedAttrKey?: string;
     hoveredAttrKey?: string;
     onChangeAttr: (key: string, binding: AttrBinding) => void;
@@ -291,17 +282,8 @@ export const ModernAttrInspector = (props: {
     onAddAttr: (key: string) => void;
     onReplaceElem: (nextElem: SvgsElem) => void;
 }) => {
-    const {
-        elem,
-        components,
-        variableOptions,
-        focusedAttrKey,
-        hoveredAttrKey,
-        onChangeAttr,
-        onRemoveAttr,
-        onAddAttr,
-        onReplaceElem,
-    } = props;
+    const { elem, components, focusedAttrKey, hoveredAttrKey, onChangeAttr, onRemoveAttr, onAddAttr, onReplaceElem } =
+        props;
     const { t } = useTranslation();
     const [linkRadius, setLinkRadius] = React.useState(true);
 
@@ -349,6 +331,21 @@ export const ModernAttrInspector = (props: {
     const transformStr = evalStr('transform', '');
     const { rotate, scale } = parseTransformParts(transformStr);
     const isTransformDynamic = transformBinding.kind !== 'literal';
+    const isRxDynamic = bindingOf('rx').kind !== 'literal';
+    const isRyDynamic = bindingOf('ry').kind !== 'literal';
+    const isCornerRadiusDynamic = isRxDynamic || isRyDynamic;
+    const textContentBinding = bindingOf('_rmp_children_text');
+    const textContentEval = React.useMemo(
+        () => evaluateAttrBinding(textContentBinding, { components }),
+        [components, textContentBinding]
+    );
+    const isTextContentDynamic = textContentBinding.kind !== 'literal';
+    const isTextAnchorDynamic = bindingOf('text-anchor').kind !== 'literal';
+    const isFontStyleDynamic = bindingOf('className').kind !== 'literal';
+    const isStrokeWidthDynamic = bindingOf('stroke-width').kind !== 'literal';
+    const isDashDynamic = bindingOf('stroke-dasharray').kind !== 'literal';
+    const isOpacityDynamic = bindingOf('opacity').kind !== 'literal';
+    const isSmoothPathDynamic = bindingOf(SMOOTH_PATH_DATA_ATTR).kind !== 'literal';
 
     const opacityVal = Math.min(1, Math.max(0, evalNum('opacity', 1)));
     const strokeWidthVal = Math.max(0, evalNum('stroke-width', 0));
@@ -358,6 +355,7 @@ export const ModernAttrInspector = (props: {
         (SMOOTH_PATH_DATA_ATTR in elem.attrs || SMOOTH_PATH_DATA_ATTR in (elem.attrBindings ?? {}));
 
     const handleRotateChange = (nextDeg: number) => {
+        if (isTransformDynamic) return;
         const cx = elem.type === 'rect' ? evalNum('width', 0) / 2 : 0;
         const cy = elem.type === 'rect' ? evalNum('height', 0) / 2 : 0;
         const nextTransform = upsertRotateInTransform(transformStr, nextDeg, cx, cy);
@@ -365,6 +363,7 @@ export const ModernAttrInspector = (props: {
     };
 
     const handleScaleChange = (nextScale: number) => {
+        if (isTransformDynamic) return;
         const nextTransform = upsertScaleInTransform(transformStr, nextScale);
         onChangeAttr('transform', createLiteralAttrBinding(nextTransform));
     };
@@ -394,20 +393,16 @@ export const ModernAttrInspector = (props: {
                 <SimpleGrid columns={2} spacing={2} mb={2}>
                     <CompactNumberField
                         label={t('inspector.fields.x')}
-                        elemType={elem.type}
                         attrKey="x"
                         binding={bindingOf('x')}
                         components={components}
-                        variableOptions={variableOptions}
                         onChange={b => onChangeAttr('x', b)}
                     />
                     <CompactNumberField
                         label={t('inspector.fields.y')}
-                        elemType={elem.type}
                         attrKey="y"
                         binding={bindingOf('y')}
                         components={components}
-                        variableOptions={variableOptions}
                         onChange={b => onChangeAttr('y', b)}
                     />
                 </SimpleGrid>
@@ -417,21 +412,17 @@ export const ModernAttrInspector = (props: {
                         <SimpleGrid columns={2} spacing={2} mb={2}>
                             <CompactNumberField
                                 label={t('inspector.fields.width')}
-                                elemType={elem.type}
                                 attrKey="width"
                                 binding={bindingOf('width')}
                                 components={components}
-                                variableOptions={variableOptions}
                                 min={0.5}
                                 onChange={b => onChangeAttr('width', b)}
                             />
                             <CompactNumberField
                                 label={t('inspector.fields.height')}
-                                elemType={elem.type}
                                 attrKey="height"
                                 binding={bindingOf('height')}
                                 components={components}
-                                variableOptions={variableOptions}
                                 min={0.5}
                                 onChange={b => onChangeAttr('height', b)}
                             />
@@ -440,9 +431,12 @@ export const ModernAttrInspector = (props: {
                         {/* Friendly unified corner radius control */}
                         <Box mb={2}>
                             <HStack justify="space-between" mb={1}>
-                                <Text fontSize="2xs" color={mutedColor} fontWeight="medium">
-                                    {t('inspector.fields.cornerRadius')}
-                                </Text>
+                                <HStack spacing={1}>
+                                    <Text fontSize="2xs" color={mutedColor} fontWeight="medium">
+                                        {t('inspector.fields.cornerRadius')}
+                                    </Text>
+                                    {linkRadius && isCornerRadiusDynamic && <MdLock size={11} color="#805AD5" />}
+                                </HStack>
                                 <Tooltip label={linkRadius ? t('inspector.unlockRadius') : t('inspector.lockRadius')}>
                                     <IconButton
                                         aria-label="toggle-radius-lock"
@@ -456,84 +450,83 @@ export const ModernAttrInspector = (props: {
                                 </Tooltip>
                             </HStack>
                             {linkRadius ? (
-                                <HStack spacing={2}>
-                                    <Slider
-                                        flex="1"
-                                        size="sm"
-                                        min={0}
-                                        max={Math.max(1, Math.min(evalNum('width', 20), evalNum('height', 10)) / 2)}
-                                        step={0.5}
-                                        value={Math.max(0, evalNum('rx', 0))}
-                                        onChange={val => {
-                                            const r = roundStep(val, 0.5);
-                                            const next = {
-                                                ...elem,
-                                                attrBindings: {
-                                                    ...(elem.attrBindings ?? {}),
-                                                    rx: createLiteralAttrBinding(r),
-                                                    ry: createLiteralAttrBinding(r),
-                                                },
-                                            };
-                                            onReplaceElem({
-                                                ...next,
-                                                attrs: {
-                                                    ...elem.attrs,
-                                                    rx: `1"${r}"`,
-                                                    ry: `1"${r}"`,
-                                                },
-                                            });
-                                        }}
-                                    >
-                                        <SliderTrack>
-                                            <SliderFilledTrack />
-                                        </SliderTrack>
-                                        <SliderThumb />
-                                    </Slider>
-                                    <Input
-                                        size="xs"
-                                        type="number"
-                                        w="56px"
-                                        min={0}
-                                        step={0.5}
-                                        value={String(evalNum('rx', 0))}
-                                        onChange={e => {
-                                            const r = Number(e.target.value);
-                                            if (Number.isNaN(r) || r < 0) return;
-                                            onReplaceElem({
-                                                ...elem,
-                                                attrBindings: {
-                                                    ...(elem.attrBindings ?? {}),
-                                                    rx: createLiteralAttrBinding(r),
-                                                    ry: createLiteralAttrBinding(r),
-                                                },
-                                                attrs: {
-                                                    ...elem.attrs,
-                                                    rx: `1"${r}"`,
-                                                    ry: `1"${r}"`,
-                                                },
-                                            });
-                                        }}
-                                    />
-                                </HStack>
+                                <DynamicLockedTooltip isDynamic={isCornerRadiusDynamic}>
+                                    <HStack spacing={2}>
+                                        <Slider
+                                            flex="1"
+                                            size="sm"
+                                            min={0}
+                                            max={Math.max(1, Math.min(evalNum('width', 20), evalNum('height', 10)) / 2)}
+                                            step={0.5}
+                                            value={Math.max(0, evalNum('rx', 0))}
+                                            isDisabled={isCornerRadiusDynamic}
+                                            onChange={val => {
+                                                if (isCornerRadiusDynamic) return;
+                                                const r = roundStep(val, 0.5);
+                                                const next = {
+                                                    ...elem,
+                                                    attrBindings: {
+                                                        ...(elem.attrBindings ?? {}),
+                                                        rx: createLiteralAttrBinding(r),
+                                                        ry: createLiteralAttrBinding(r),
+                                                    },
+                                                };
+                                                onReplaceElem({
+                                                    ...next,
+                                                    attrs: {
+                                                        ...elem.attrs,
+                                                        rx: `1"${r}"`,
+                                                        ry: `1"${r}"`,
+                                                    },
+                                                });
+                                            }}
+                                        >
+                                            <SliderTrack>
+                                                <SliderFilledTrack />
+                                            </SliderTrack>
+                                            <SliderThumb />
+                                        </Slider>
+                                        <DraftNumberInput
+                                            w="56px"
+                                            min={0}
+                                            step={0.5}
+                                            value={String(evalNum('rx', 0))}
+                                            isDisabled={isCornerRadiusDynamic}
+                                            testId="attr-input-corner-radius"
+                                            onCommit={r => {
+                                                if (isCornerRadiusDynamic || r < 0) return;
+                                                onReplaceElem({
+                                                    ...elem,
+                                                    attrBindings: {
+                                                        ...(elem.attrBindings ?? {}),
+                                                        rx: createLiteralAttrBinding(r),
+                                                        ry: createLiteralAttrBinding(r),
+                                                    },
+                                                    attrs: {
+                                                        ...elem.attrs,
+                                                        rx: `1"${r}"`,
+                                                        ry: `1"${r}"`,
+                                                    },
+                                                });
+                                            }}
+                                        />
+                                    </HStack>
+                                </DynamicLockedTooltip>
                             ) : (
                                 <SimpleGrid columns={2} spacing={2}>
                                     <CompactNumberField
                                         label={t('inspector.fields.rx')}
-                                        elemType={elem.type}
                                         attrKey="rx"
                                         binding={bindingOf('rx')}
                                         components={components}
-                                        variableOptions={variableOptions}
                                         min={0}
                                         onChange={b => onChangeAttr('rx', b)}
                                     />
                                     <CompactNumberField
                                         label={t('inspector.fields.ry')}
-                                        elemType={elem.type}
                                         attrKey="ry"
                                         binding={bindingOf('ry')}
                                         components={components}
-                                        variableOptions={variableOptions}
                                         min={0}
                                         onChange={b => onChangeAttr('ry', b)}
                                     />
@@ -547,11 +540,9 @@ export const ModernAttrInspector = (props: {
                     <Box mb={2}>
                         <CompactNumberField
                             label={t('inspector.fields.radius')}
-                            elemType={elem.type}
                             attrKey="r"
                             binding={bindingOf('r')}
                             components={components}
-                            variableOptions={variableOptions}
                             min={0.5}
                             onChange={b => onChangeAttr('r', b)}
                         />
@@ -562,21 +553,17 @@ export const ModernAttrInspector = (props: {
                     <SimpleGrid columns={2} spacing={2} mb={2}>
                         <CompactNumberField
                             label={t('inspector.fields.rx')}
-                            elemType={elem.type}
                             attrKey="rx"
                             binding={bindingOf('rx')}
                             components={components}
-                            variableOptions={variableOptions}
                             min={0.5}
                             onChange={b => onChangeAttr('rx', b)}
                         />
                         <CompactNumberField
                             label={t('inspector.fields.ry')}
-                            elemType={elem.type}
                             attrKey="ry"
                             binding={bindingOf('ry')}
                             components={components}
-                            variableOptions={variableOptions}
                             min={0.5}
                             onChange={b => onChangeAttr('ry', b)}
                         />
@@ -584,13 +571,16 @@ export const ModernAttrInspector = (props: {
                 )}
 
                 {/* Rotation & Scale (friendly controls instead of raw transform strings) */}
-                {!isTransformDynamic && (
+                <DynamicLockedTooltip isDynamic={isTransformDynamic}>
                     <VStack align="stretch" spacing={2} pt={1}>
                         <Box>
                             <HStack justify="space-between" mb={0.5}>
-                                <Text fontSize="2xs" color={mutedColor} fontWeight="medium">
-                                    {t('inspector.fields.rotate')}
-                                </Text>
+                                <HStack spacing={1}>
+                                    <Text fontSize="2xs" color={mutedColor} fontWeight="medium">
+                                        {t('inspector.fields.rotate')}
+                                    </Text>
+                                    {isTransformDynamic && <MdLock size={11} color="#805AD5" />}
+                                </HStack>
                                 <HStack spacing={1}>
                                     {[0, 45, 90, -45].map(deg => (
                                         <Button
@@ -599,6 +589,7 @@ export const ModernAttrInspector = (props: {
                                             h="18px"
                                             px={1.5}
                                             fontSize="2xs"
+                                            isDisabled={isTransformDynamic}
                                             variant={Math.round(rotate) === deg ? 'solid' : 'outline'}
                                             colorScheme={Math.round(rotate) === deg ? 'blue' : undefined}
                                             onClick={() => handleRotateChange(deg)}
@@ -616,6 +607,7 @@ export const ModernAttrInspector = (props: {
                                     max={180}
                                     step={1}
                                     value={rotate}
+                                    isDisabled={isTransformDynamic}
                                     onChange={handleRotateChange}
                                 >
                                     <SliderTrack>
@@ -623,15 +615,13 @@ export const ModernAttrInspector = (props: {
                                     </SliderTrack>
                                     <SliderThumb />
                                 </Slider>
-                                <Input
-                                    size="xs"
-                                    type="number"
+                                <DraftNumberInput
                                     w="56px"
+                                    step={1}
                                     value={String(Math.round(rotate))}
-                                    onChange={e => {
-                                        const deg = Number(e.target.value);
-                                        if (!Number.isNaN(deg)) handleRotateChange(deg);
-                                    }}
+                                    isDisabled={isTransformDynamic}
+                                    testId="attr-input-rotate"
+                                    onCommit={handleRotateChange}
                                 />
                             </HStack>
                         </Box>
@@ -652,6 +642,7 @@ export const ModernAttrInspector = (props: {
                                     max={3}
                                     step={0.05}
                                     value={scale}
+                                    isDisabled={isTransformDynamic}
                                     onChange={handleScaleChange}
                                 >
                                     <SliderTrack>
@@ -662,7 +653,7 @@ export const ModernAttrInspector = (props: {
                             </Box>
                         )}
                     </VStack>
-                )}
+                </DynamicLockedTooltip>
             </Box>
 
             {/* 2. Pattern Color Slots (for built-in RMP interchange patterns) */}
@@ -685,12 +676,10 @@ export const ModernAttrInspector = (props: {
                             <ColorFieldControl
                                 key={slot.id}
                                 label={t(slot.labelKey)}
-                                elemType="path"
                                 attrKey="fill"
                                 testId={`color-picker-pattern-slot-${slot.id}`}
                                 binding={binding}
                                 components={components}
-                                variableOptions={variableOptions}
                                 allowNone={false}
                                 onChange={nextBinding =>
                                     onReplaceElem(updatePatternSlotBinding(elem, slot.id, nextBinding, components))
@@ -722,79 +711,103 @@ export const ModernAttrInspector = (props: {
                                 <Text fontSize="2xs" color={mutedColor}>
                                     {t('inspector.fields.textContent')}
                                 </Text>
-                                <VariableBindPopover
-                                    elemType={elem.type}
-                                    attrKey="_rmp_children_text"
-                                    label={t('inspector.fields.textContent')}
-                                    binding={bindingOf('_rmp_children_text')}
-                                    components={components}
-                                    variableOptions={variableOptions}
-                                    onChange={b => onChangeAttr('_rmp_children_text', b)}
-                                />
+                                {isTextContentDynamic && <MdLock size={11} color="#805AD5" />}
                             </HStack>
-                            <Input
-                                size="xs"
-                                value={evalStr('_rmp_children_text', '')}
-                                isReadOnly={bindingOf('_rmp_children_text').kind !== 'literal'}
-                                onChange={e =>
-                                    onChangeAttr('_rmp_children_text', createLiteralAttrBinding(e.target.value))
-                                }
-                            />
+                            <DynamicLockedTooltip isDynamic={isTextContentDynamic}>
+                                <Input
+                                    size="xs"
+                                    value={
+                                        textContentEval.error
+                                            ? textContentEval.error
+                                            : evalStr('_rmp_children_text', '')
+                                    }
+                                    isReadOnly={isTextContentDynamic}
+                                    borderColor={
+                                        isTextContentDynamic
+                                            ? textContentEval.error
+                                                ? 'red.300'
+                                                : 'purple.300'
+                                            : undefined
+                                    }
+                                    data-testid="attr-input-_rmp_children_text"
+                                    onChange={e =>
+                                        onChangeAttr('_rmp_children_text', createLiteralAttrBinding(e.target.value))
+                                    }
+                                />
+                            </DynamicLockedTooltip>
                         </Box>
 
                         <SimpleGrid columns={2} spacing={2}>
                             <CompactNumberField
                                 label={t('inspector.fields.fontSize')}
-                                elemType={elem.type}
                                 attrKey="font-size"
                                 binding={bindingOf('font-size')}
                                 components={components}
-                                variableOptions={variableOptions}
                                 min={4}
                                 onChange={b => onChangeAttr('font-size', b)}
                             />
                             <Box>
-                                <Text fontSize="2xs" color={mutedColor} mb={1}>
-                                    {t('inspector.fields.align')}
-                                </Text>
-                                <ButtonGroup size="xs" isAttached w="100%">
-                                    {(
-                                        [
-                                            ['start', <MdFormatAlignLeft key="l" />, t('inspector.align.left')],
-                                            ['middle', <MdFormatAlignCenter key="c" />, t('inspector.align.center')],
-                                            ['end', <MdFormatAlignRight key="r" />, t('inspector.align.right')],
-                                        ] as const
-                                    ).map(([val, icon, title]) => (
-                                        <IconButton
-                                            key={val}
-                                            flex="1"
-                                            aria-label={title}
-                                            title={title}
-                                            icon={icon}
-                                            variant={evalStr('text-anchor', 'start') === val ? 'solid' : 'outline'}
-                                            colorScheme={evalStr('text-anchor', 'start') === val ? 'blue' : undefined}
-                                            onClick={() => onChangeAttr('text-anchor', createLiteralAttrBinding(val))}
-                                        />
-                                    ))}
-                                </ButtonGroup>
+                                <HStack justify="space-between" mb={1}>
+                                    <Text fontSize="2xs" color={mutedColor}>
+                                        {t('inspector.fields.align')}
+                                    </Text>
+                                    {isTextAnchorDynamic && <MdLock size={11} color="#805AD5" />}
+                                </HStack>
+                                <DynamicLockedTooltip isDynamic={isTextAnchorDynamic}>
+                                    <ButtonGroup size="xs" isAttached w="100%">
+                                        {(
+                                            [
+                                                ['start', <MdFormatAlignLeft key="l" />, t('inspector.align.left')],
+                                                [
+                                                    'middle',
+                                                    <MdFormatAlignCenter key="c" />,
+                                                    t('inspector.align.center'),
+                                                ],
+                                                ['end', <MdFormatAlignRight key="r" />, t('inspector.align.right')],
+                                            ] as const
+                                        ).map(([val, icon, title]) => (
+                                            <IconButton
+                                                key={val}
+                                                flex="1"
+                                                aria-label={title}
+                                                title={title}
+                                                icon={icon}
+                                                isDisabled={isTextAnchorDynamic}
+                                                variant={evalStr('text-anchor', 'start') === val ? 'solid' : 'outline'}
+                                                colorScheme={
+                                                    evalStr('text-anchor', 'start') === val ? 'blue' : undefined
+                                                }
+                                                onClick={() =>
+                                                    onChangeAttr('text-anchor', createLiteralAttrBinding(val))
+                                                }
+                                            />
+                                        ))}
+                                    </ButtonGroup>
+                                </DynamicLockedTooltip>
                             </Box>
                         </SimpleGrid>
 
                         <Box>
-                            <Text fontSize="2xs" color={mutedColor} mb={0.5}>
-                                {t('inspector.fields.fontStyle')}
-                            </Text>
-                            <Select
-                                size="xs"
-                                value={evalStr('className', 'rmp-name__zh')}
-                                onChange={e => onChangeAttr('className', createLiteralAttrBinding(e.target.value))}
-                            >
-                                {FONT_CLASS_OPTIONS.map(opt => (
-                                    <option key={opt.value} value={opt.value}>
-                                        {t(opt.labelKey)}
-                                    </option>
-                                ))}
-                            </Select>
+                            <HStack justify="space-between" mb={0.5}>
+                                <Text fontSize="2xs" color={mutedColor}>
+                                    {t('inspector.fields.fontStyle')}
+                                </Text>
+                                {isFontStyleDynamic && <MdLock size={11} color="#805AD5" />}
+                            </HStack>
+                            <DynamicLockedTooltip isDynamic={isFontStyleDynamic}>
+                                <Select
+                                    size="xs"
+                                    value={evalStr('className', 'rmp-name__zh')}
+                                    isDisabled={isFontStyleDynamic}
+                                    onChange={e => onChangeAttr('className', createLiteralAttrBinding(e.target.value))}
+                                >
+                                    {FONT_CLASS_OPTIONS.map(opt => (
+                                        <option key={opt.value} value={opt.value}>
+                                            {t(opt.labelKey)}
+                                        </option>
+                                    ))}
+                                </Select>
+                            </DynamicLockedTooltip>
                         </Box>
                     </VStack>
                 </Box>
@@ -802,11 +815,14 @@ export const ModernAttrInspector = (props: {
 
             {/* 4. Smooth Path specialized panel */}
             {isSmoothPath && (
-                <SmoothPathPanel
-                    elem={elem}
-                    components={components}
-                    onChangeModel={model => onReplaceElem(applySmoothPathModelToSvgElem(elem, model))}
-                />
+                <DynamicLockedTooltip isDynamic={isSmoothPathDynamic}>
+                    <SmoothPathPanel
+                        elem={elem}
+                        components={components}
+                        isReadOnly={isSmoothPathDynamic}
+                        onChangeModel={model => onReplaceElem(applySmoothPathModelToSvgElem(elem, model))}
+                    />
+                </DynamicLockedTooltip>
             )}
 
             {/* 5. Appearance: Fill, Stroke, Line style, Opacity */}
@@ -829,11 +845,9 @@ export const ModernAttrInspector = (props: {
                         <>
                             <ColorFieldControl
                                 label={t('inspector.fields.fill')}
-                                elemType={elem.type}
                                 attrKey="fill"
                                 binding={bindingOf('fill')}
                                 components={components}
-                                variableOptions={variableOptions}
                                 onChange={b => onChangeAttr('fill', b)}
                             />
 
@@ -841,11 +855,9 @@ export const ModernAttrInspector = (props: {
 
                             <ColorFieldControl
                                 label={t('inspector.fields.stroke')}
-                                elemType={elem.type}
                                 attrKey="stroke"
                                 binding={bindingOf('stroke')}
                                 components={components}
-                                variableOptions={variableOptions}
                                 onChange={b => onChangeAttr('stroke', b)}
                             />
 
@@ -854,86 +866,92 @@ export const ModernAttrInspector = (props: {
                                     <Text fontSize="xs" fontWeight="medium">
                                         {t('inspector.fields.strokeWidth')}
                                     </Text>
-                                    <VariableBindPopover
-                                        elemType={elem.type}
-                                        attrKey="stroke-width"
-                                        label={t('inspector.fields.strokeWidth')}
-                                        binding={bindingOf('stroke-width')}
-                                        components={components}
-                                        variableOptions={variableOptions}
-                                        onChange={b => onChangeAttr('stroke-width', b)}
-                                    />
+                                    {isStrokeWidthDynamic && <MdLock size={12} color="#805AD5" />}
                                 </HStack>
-                                <HStack spacing={2}>
-                                    <Slider
-                                        flex="1"
-                                        size="sm"
-                                        min={0}
-                                        max={10}
-                                        step={0.5}
-                                        value={Math.min(10, strokeWidthVal)}
-                                        onChange={val => onChangeAttr('stroke-width', createLiteralAttrBinding(val))}
-                                    >
-                                        <SliderTrack>
-                                            <SliderFilledTrack />
-                                        </SliderTrack>
-                                        <SliderThumb />
-                                    </Slider>
-                                    <Input
-                                        size="xs"
-                                        type="number"
-                                        w="56px"
-                                        min={0}
-                                        step={0.5}
-                                        value={String(strokeWidthVal)}
-                                        onChange={e => {
-                                            const n = Number(e.target.value);
-                                            if (!Number.isNaN(n) && n >= 0) {
-                                                onChangeAttr('stroke-width', createLiteralAttrBinding(n));
+                                <DynamicLockedTooltip isDynamic={isStrokeWidthDynamic}>
+                                    <HStack spacing={2}>
+                                        <Slider
+                                            flex="1"
+                                            size="sm"
+                                            min={0}
+                                            max={10}
+                                            step={0.5}
+                                            value={Math.min(10, strokeWidthVal)}
+                                            isDisabled={isStrokeWidthDynamic}
+                                            onChange={val =>
+                                                onChangeAttr('stroke-width', createLiteralAttrBinding(val))
                                             }
-                                        }}
-                                    />
-                                </HStack>
+                                        >
+                                            <SliderTrack>
+                                                <SliderFilledTrack />
+                                            </SliderTrack>
+                                            <SliderThumb />
+                                        </Slider>
+                                        <DraftNumberInput
+                                            w="56px"
+                                            min={0}
+                                            step={0.5}
+                                            value={String(strokeWidthVal)}
+                                            isDisabled={isStrokeWidthDynamic}
+                                            testId="attr-input-stroke-width"
+                                            onCommit={n => {
+                                                if (!isStrokeWidthDynamic && n >= 0) {
+                                                    onChangeAttr('stroke-width', createLiteralAttrBinding(n));
+                                                }
+                                            }}
+                                        />
+                                    </HStack>
+                                </DynamicLockedTooltip>
                             </Box>
 
                             {/* Visual Line Style Picker (no raw stroke-dasharray jargon!) */}
                             <Box>
-                                <Text fontSize="xs" fontWeight="medium" mb={1}>
-                                    {t('inspector.fields.lineStyle')}
-                                </Text>
-                                <SimpleGrid columns={4} spacing={1}>
-                                    {DASH_STYLES.map(style => {
-                                        const isActive = dashVal.trim() === style.value;
-                                        return (
-                                            <Tooltip key={style.id} label={t(style.labelKey)}>
-                                                <Button
-                                                    size="xs"
-                                                    variant={isActive ? 'solid' : 'outline'}
-                                                    colorScheme={isActive ? 'blue' : undefined}
-                                                    px={1}
-                                                    onClick={() =>
-                                                        onChangeAttr(
-                                                            'stroke-dasharray',
-                                                            createLiteralAttrBinding(style.value)
-                                                        )
-                                                    }
+                                <HStack justify="space-between" mb={1}>
+                                    <Text fontSize="xs" fontWeight="medium">
+                                        {t('inspector.fields.lineStyle')}
+                                    </Text>
+                                    {isDashDynamic && <MdLock size={12} color="#805AD5" />}
+                                </HStack>
+                                <DynamicLockedTooltip isDynamic={isDashDynamic}>
+                                    <SimpleGrid columns={4} spacing={1}>
+                                        {DASH_STYLES.map(style => {
+                                            const isActive = dashVal.trim() === style.value;
+                                            return (
+                                                <Tooltip
+                                                    key={style.id}
+                                                    label={t(style.labelKey)}
+                                                    isDisabled={isDashDynamic}
                                                 >
-                                                    <svg width="28" height="12" viewBox="0 0 28 12">
-                                                        <line
-                                                            x1="2"
-                                                            y1="6"
-                                                            x2="26"
-                                                            y2="6"
-                                                            stroke="currentColor"
-                                                            strokeWidth="2"
-                                                            strokeDasharray={style.dash || undefined}
-                                                        />
-                                                    </svg>
-                                                </Button>
-                                            </Tooltip>
-                                        );
-                                    })}
-                                </SimpleGrid>
+                                                    <Button
+                                                        size="xs"
+                                                        variant={isActive ? 'solid' : 'outline'}
+                                                        colorScheme={isActive ? 'blue' : undefined}
+                                                        px={1}
+                                                        isDisabled={isDashDynamic}
+                                                        onClick={() =>
+                                                            onChangeAttr(
+                                                                'stroke-dasharray',
+                                                                createLiteralAttrBinding(style.value)
+                                                            )
+                                                        }
+                                                    >
+                                                        <svg width="28" height="12" viewBox="0 0 28 12">
+                                                            <line
+                                                                x1="2"
+                                                                y1="6"
+                                                                x2="26"
+                                                                y2="6"
+                                                                stroke="currentColor"
+                                                                strokeWidth="2"
+                                                                strokeDasharray={style.dash || undefined}
+                                                            />
+                                                        </svg>
+                                                    </Button>
+                                                </Tooltip>
+                                            );
+                                        })}
+                                    </SimpleGrid>
+                                </DynamicLockedTooltip>
                             </Box>
 
                             <Divider />
@@ -943,26 +961,34 @@ export const ModernAttrInspector = (props: {
                     {/* Opacity slider */}
                     <Box>
                         <HStack justify="space-between" mb={0.5}>
-                            <Text fontSize="xs" fontWeight="medium">
-                                {t('inspector.fields.opacity')}
-                            </Text>
+                            <HStack spacing={1}>
+                                <Text fontSize="xs" fontWeight="medium">
+                                    {t('inspector.fields.opacity')}
+                                </Text>
+                                {isOpacityDynamic && <MdLock size={12} color="#805AD5" />}
+                            </HStack>
                             <Text fontSize="xs" color={mutedColor}>
                                 {Math.round(opacityVal * 100)}%
                             </Text>
                         </HStack>
-                        <Slider
-                            size="sm"
-                            min={0}
-                            max={1}
-                            step={0.05}
-                            value={opacityVal}
-                            onChange={val => onChangeAttr('opacity', createLiteralAttrBinding(Number(val.toFixed(2))))}
-                        >
-                            <SliderTrack>
-                                <SliderFilledTrack />
-                            </SliderTrack>
-                            <SliderThumb />
-                        </Slider>
+                        <DynamicLockedTooltip isDynamic={isOpacityDynamic}>
+                            <Slider
+                                size="sm"
+                                min={0}
+                                max={1}
+                                step={0.05}
+                                value={opacityVal}
+                                isDisabled={isOpacityDynamic}
+                                onChange={val =>
+                                    onChangeAttr('opacity', createLiteralAttrBinding(Number(val.toFixed(2))))
+                                }
+                            >
+                                <SliderTrack>
+                                    <SliderFilledTrack />
+                                </SliderTrack>
+                                <SliderThumb />
+                            </Slider>
+                        </DynamicLockedTooltip>
                     </Box>
                 </VStack>
             </Box>
@@ -983,7 +1009,7 @@ export const ModernAttrInspector = (props: {
                             <VisualAttrPanel
                                 elem={elem}
                                 components={components}
-                                variableOptions={variableOptions}
+                                literalOnly
                                 onChange={onChangeAttr}
                                 onRemove={onRemoveAttr}
                                 onAdd={onAddAttr}
