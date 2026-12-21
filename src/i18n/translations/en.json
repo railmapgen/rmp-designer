@@ -1,7 +1,6 @@
 {
     "color": "Colour",
     "cancel": "Cancel",
-    "apply": "Apply",
     "close": "Close",
     "clipboard": {
         "copy": "Copy",
@@ -59,8 +58,7 @@
                 "undo": "Undo",
                 "redo": "Redo"
             }
-        },
-        "more": "More actions"
+        }
     },
     "panel": {
         "tools": {
@@ -410,7 +408,6 @@
     },
     "multiLangEntry": {
         "lang": "Language",
-        "name": "Name",
         "add": "Add a name in another language",
         "remove": "Delete this name"
     },
@@ -419,7 +416,6 @@
         "invalidColor": "Invalid colour variable: {{name}}",
         "colorPath": "Colour variable {{name}} does not support path {{path}}",
         "variablePath": "Variable {{name}} does not support path {{path}}",
-        "operator": "Unsupported condition operator: {{operator}}",
         "legacy": "Invalid legacy expression",
         "binding": "Invalid attribute binding",
         "style": "\"style\" must be an object!"
@@ -809,9 +805,7 @@
     "interactWorkspace": {
         "previewTitle": "Live Canvas",
         "previewSubtitle": "Select a shape on the canvas or in Layers, then bind variables on the right",
-        "playgroundTitle": "Live Preview",
         "resetDefaults": "Reset Defaults",
-        "noVarsPlayground": "Add variables to test them live here.",
         "managerHint": "Create variables and tweak live values, then bind them to shape properties on the right",
         "emptyTitle": "No Variables",
         "emptyDesc": "Add a variable above, then bind it to shape properties or expressions on the right.",
@@ -820,20 +814,15 @@
         "varSettings": "Edit",
         "liveValueLabel": "Live Value",
         "boundBadge": "Variable",
-        "fixedBadge": "Fixed",
         "toggleCalc": "Open variable & calculation editor",
         "calcBtn": "Var / Math",
         "revertFixed": "Revert to fixed value",
         "revertBtn": "Unlink",
-        "quickBindLabel": "Quick link:",
         "calcPlaceholder": "Pick variables & operators below, e.g. {Radius} + 2 or {Width} * 2",
-        "simpleCalcLabel": "Simple math (click to insert):",
-        "otherVarsLabel": "Other variables:",
         "noElementsTitle": "No Shapes",
         "noElementsDesc": "Draw or import shapes in the Edit tab first, then return here to bind variables.",
         "bindingPanelTitle": "Property Bindings",
         "boundCountBadge": "{{count}} linked",
-        "createVarFirstTip": "Tip: Add a variable on the left first to replace fixed values or use calculations.",
         "moreBindableAttrs": "More Properties",
         "anatomyHint": "Click any part above to link",
         "anatomyCurrent": "Active",

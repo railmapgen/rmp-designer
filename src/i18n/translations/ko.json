@@ -1,7 +1,6 @@
 {
     "color": "색상",
     "cancel": "취소",
-    "apply": "적용",
     "close": "닫기",
     "clipboard": {
         "copy": "복사",
@@ -59,8 +58,7 @@
                 "undo": "실행 취소",
                 "redo": "다시 실행"
             }
-        },
-        "more": "더 보기"
+        }
     },
     "panel": {
         "tools": {
@@ -410,7 +408,6 @@
     },
     "multiLangEntry": {
         "lang": "언어",
-        "name": "이름",
         "add": "다른 언어의 이름 추가",
         "remove": "이 이름 삭제"
     },
@@ -430,7 +427,6 @@
         "invalidColor": "잘못된 색상 변수: {{name}}",
         "colorPath": "색상 변수 {{name}}은(는) 경로 {{path}}을(를) 지원하지 않습니다",
         "variablePath": "변수 {{name}}은(는) 경로 {{path}}을(를) 지원하지 않습니다",
-        "operator": "지원하지 않는 조건 연산자: {{operator}}",
         "legacy": "잘못된 이전 형식의 표현식",
         "binding": "잘못된 속성 바인딩",
         "style": "\"style\"은 객체여야 합니다."
@@ -816,9 +812,7 @@
     "interactWorkspace": {
         "previewTitle": "실시간 캔버스",
         "previewSubtitle": "캔버스나 오른쪽 위 레이어에서 도형을 선택한 뒤 오른쪽에서 변수를 연결하세요",
-        "playgroundTitle": "실시간 미리보기",
         "resetDefaults": "기본값 복원",
-        "noVarsPlayground": "변수를 추가하면 여기에서 실시간으로 테스트할 수 있습니다.",
         "managerHint": "변수를 만들고 값을 조절하며 오른쪽에서 도형 속성에 연결하세요",
         "emptyTitle": "변수 없음",
         "emptyDesc": "위 버튼으로 변수를 추가한 뒤 오른쪽에서 도형 속성에 변수나 수식을 연결하세요.",
@@ -827,20 +821,15 @@
         "varSettings": "설정",
         "liveValueLabel": "현재 값",
         "boundBadge": "변수",
-        "fixedBadge": "고정값",
         "toggleCalc": "변수 및 수식 편집 열기",
         "calcBtn": "변수/수식",
         "revertFixed": "고정값으로 되돌리기",
         "revertBtn": "연결 해제",
-        "quickBindLabel": "변수 선택:",
         "calcPlaceholder": "아래 변수와 연산자를 선택하세요 (예: {반지름} + 2)",
-        "simpleCalcLabel": "간단한 계산(클릭하여 삽입):",
-        "otherVarsLabel": "기타 변수:",
         "noElementsTitle": "도형 없음",
         "noElementsDesc": "먼저 편집 탭에서 도형을 그리거나 가져온 뒤 변수를 연결하세요.",
         "bindingPanelTitle": "속성 바인딩",
         "boundCountBadge": "{{count}}개 연결됨",
-        "createVarFirstTip": "팁: 먼저 왼쪽에서 변수를 추가하면 고정값을 변수나 수식으로 바꿀 수 있습니다.",
         "moreBindableAttrs": "더 많은 속성",
         "anatomyHint": "위 도형 부위를 클릭해 연결",
         "anatomyCurrent": "선택됨",
