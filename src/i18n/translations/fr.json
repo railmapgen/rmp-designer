@@ -1,0 +1,913 @@
+{
+    "color": "Couleur",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "clipboard": {
+        "copy": "Copier",
+        "paste": "Coller"
+    },
+    "header": {
+        "about": {
+            "title": "À propos du concepteur du dessinateur de plans ferroviaires",
+            "intro": "Un concepteur de nœuds maîtres pour le dessinateur de plans ferroviaires, permettant d'ajouter n'importe quel SVG au dessinateur de plans ferroviaires."
+        },
+        "import": {
+            "new": "Nouveau projet",
+            "uploadParam": "Téléverser un projet",
+            "uploadSVG": "Importer un SVG",
+            "gallery": "Importer depuis la galerie"
+        },
+        "export": {
+            "preview": "Aperçu",
+            "showLines": "Afficher les segments du dessinateur de plans ferroviaires",
+            "showBadges": "Afficher les badges du dessinateur de plans ferroviaires",
+            "offsetX": "Décalage X",
+            "offsetY": "Décalage Y",
+            "scale": "Échelle",
+            "rotate": "Rotation",
+            "export": "Exporter vers le dessinateur de plans ferroviaires",
+            "download": "Télécharger",
+            "gallery": "Publier dans la galerie"
+        },
+        "settings": {
+            "title": "Paramètres",
+            "canvasBackground": {
+                "label": "Couleur d'arrière-plan du canevas",
+                "auto": "Auto",
+                "white": "Clair",
+                "dark": "Sombre"
+            },
+            "shortcuts": {
+                "title": "Raccourcis",
+                "keys": "Touches",
+                "description": "Description",
+                "v": "Outil de sélection.",
+                "r": "Outil rectangle.",
+                "c": "Outil cercle.",
+                "t": "Outil texte.",
+                "p": "Outil ligne.",
+                "esc": "Annuler l'action en cours ou effacer la sélection.",
+                "arrows": "Déplacer légèrement le canevas.",
+                "shift": "Sélection multiple, ou contraindre les proportions et les angles de 45° lors du dessin ou du redimensionnement.",
+                "alt": "Maintenir enfoncé lors du glissement pour désactiver temporairement l'aimantation intelligente.",
+                "delete": "Supprimer les formes ou le sommet sélectionnés.",
+                "group": "Grouper les formes sélectionnées.",
+                "ungroup": "Dissocier le groupe sélectionné.",
+                "copy": "Copier",
+                "paste": "Coller",
+                "undo": "Annuler",
+                "redo": "Rétablir"
+            }
+        }
+    },
+    "panel": {
+        "tools": {
+            "showLess": "Réduire",
+            "smoothPath": "Chemin lissé",
+            "expand": "Développer les noms d'outils",
+            "select": "Sélectionner (V)",
+            "selectShort": "Sélection",
+            "rect": "Rectangle",
+            "circle": "Cercle",
+            "polygon": "Polygone",
+            "path": "Ligne",
+            "text": "Texte",
+            "pattern": "Motif",
+            "group": "Grouper",
+            "any": "Personnalisé",
+            "multiSelect": "Sélection par cadre",
+            "stationName": "Nom de station"
+        },
+        "details": {
+            "header": "Panneau de détails du dessinateur de plans ferroviaires"
+        },
+        "svgs": {
+            "title": "Composants SVG",
+            "addTextChildren": "Ajouter du contenu texte",
+            "polygonEditHint": "Faites glisser un sommet pour le déplacer. Double-cliquez sur une arête pour ajouter un sommet. Faites un clic droit sur un sommet pour le supprimer.",
+            "smoothPathEditHint": "Faites glisser un sommet pour le déplacer. Double-cliquez sur le chemin pour ajouter un sommet. Double-cliquez sur un sommet pour ajouter un point de largeur à la même position. Faites un clic droit sur un sommet pour le supprimer.",
+            "complexMode": {
+                "title": "Le SVG complexe est en mode lecture seule",
+                "summary": "Ce SVG contient {{count}} éléments, au-delà de la limite de {{limit}} éléments pour l'édition par nœud.",
+                "detail": "L'aperçu du canevas et l'export conservent le SVG complet. Pour éviter les ralentissements, l'arborescence des composants et le glissement de nœud individuel sont désactivés ; simplifiez le SVG ou divisez-le en fichiers SVG plus petits avant de l'importer si vous devez le modifier."
+            },
+            "attrPanel": {
+                "placeholder": "Exemple : 12, {Largeur}, 3 + {Largeur}",
+                "common": "Courant",
+                "quick": "Rapide",
+                "empty": "Vide",
+                "insertVariable": "Insérer une variable",
+                "insertCalculation": "Insérer un calcul",
+                "unit": "Unité",
+                "svgAttribute": "SVG",
+                "removeAttr": "Retirer l'attribut",
+                "error": "Calcul impossible",
+                "currentValue": "Valeur actuelle",
+                "itemCount": "{{count}} éléments",
+                "emptyMore": "Aucun attribut supplémentaire. Les attributs non classés des SVG téléversés apparaîtront ici.",
+                "blockInput": "Saisir un bloc",
+                "dragBlock": "Faire glisser pour réorganiser",
+                "deleteBlock": "Retirer le bloc",
+                "editBlocks": "Modifier",
+                "doneEditing": "Terminé",
+                "cancelEditing": "Annuler",
+                "mainColor": "Couleur principale",
+                "textColor": "Couleur du texte",
+                "calculations": {
+                    "add": "+",
+                    "subtract": "-",
+                    "multiply": "×",
+                    "divide": "/",
+                    "min": "Minimum",
+                    "max": "Maximum",
+                    "round": "Arrondir",
+                    "abs": "Valeur absolue",
+                    "floor": "Arrondi inférieur",
+                    "ceil": "Arrondi supérieur",
+                    "if": "Si"
+                }
+            },
+            "attrGroups": {
+                "position": "Position",
+                "size": "Taille",
+                "shape": "Forme",
+                "fill": "Remplissage",
+                "stroke": "Contour",
+                "text": "Texte",
+                "transform": "Transformation",
+                "effects": "Effets",
+                "more": "Plus d'attributs SVG"
+            },
+            "attrRoles": {
+                "x": "X",
+                "y": "Y",
+                "width": "L",
+                "height": "H",
+                "radius": "R",
+                "fill": "Rempl.",
+                "stroke": "Contour",
+                "text": "Texte",
+                "opacity": "%",
+                "transform": "Dépl."
+            },
+            "attrs": {
+                "x": {
+                    "title": "Position X",
+                    "description": "Contrôle la position horizontale du coin supérieur gauche de la forme ou du début du texte.",
+                    "effectHint": "Des nombres plus grands le déplacent vers la droite."
+                },
+                "y": {
+                    "title": "Position Y",
+                    "description": "Contrôle la position verticale du coin supérieur gauche de la forme ou du début du texte.",
+                    "effectHint": "Des nombres plus grands le déplacent vers le bas."
+                },
+                "x1": {
+                    "title": "X de départ",
+                    "description": "Contrôle la position horizontale du point de départ d'un segment.",
+                    "effectHint": "Des nombres plus grands déplacent le point de départ vers la droite."
+                },
+                "y1": {
+                    "title": "Y de départ",
+                    "description": "Contrôle la position verticale du point de départ d'un segment.",
+                    "effectHint": "Des nombres plus grands déplacent le point de départ vers le bas."
+                },
+                "x2": {
+                    "title": "X d'arrivée",
+                    "description": "Contrôle la position horizontale du point d'arrivée d'un segment.",
+                    "effectHint": "Des nombres plus grands déplacent le point d'arrivée vers la droite."
+                },
+                "y2": {
+                    "title": "Y d'arrivée",
+                    "description": "Contrôle la position verticale du point d'arrivée d'un segment.",
+                    "effectHint": "Des nombres plus grands déplacent le point d'arrivée vers le bas."
+                },
+                "cx": {
+                    "title": "Centre X",
+                    "description": "Contrôle la position horizontale du centre d'un cercle ou d'une ellipse.",
+                    "effectHint": "Des nombres plus grands déplacent le centre vers la droite."
+                },
+                "cy": {
+                    "title": "Centre Y",
+                    "description": "Contrôle la position verticale du centre d'un cercle ou d'une ellipse.",
+                    "effectHint": "Des nombres plus grands déplacent le centre vers le bas."
+                },
+                "dx": {
+                    "title": "Décalage horizontal",
+                    "description": "Déplace le texte ou les éléments enfants à gauche ou à droite depuis leur position d'origine.",
+                    "effectHint": "Les valeurs positives déplacent à droite ; les valeurs négatives à gauche."
+                },
+                "dy": {
+                    "title": "Décalage vertical",
+                    "description": "Déplace le texte ou les éléments enfants vers le haut ou le bas depuis leur position d'origine.",
+                    "effectHint": "Les valeurs positives déplacent vers le bas ; les valeurs négatives vers le haut."
+                },
+                "width": {
+                    "title": "Largeur",
+                    "description": "Contrôle l'espace horizontal occupé par la forme.",
+                    "effectHint": "Des nombres plus grands la rendent plus large."
+                },
+                "height": {
+                    "title": "Hauteur",
+                    "description": "Contrôle l'espace vertical occupé par la forme.",
+                    "effectHint": "Des nombres plus grands la rendent plus haute."
+                },
+                "r": {
+                    "title": "Rayon",
+                    "description": "Contrôle la distance entre le centre d'un cercle et son bord.",
+                    "effectHint": "Des nombres plus grands agrandissent le cercle."
+                },
+                "rx": {
+                    "title": "Rayon / coin horizontal",
+                    "description": "Contrôle le rayon de coin horizontal d'un rectangle ou le rayon horizontal d'une ellipse.",
+                    "effectHint": "Pour les rectangles, des nombres plus grands arrondissent les coins gauche et droit."
+                },
+                "ry": {
+                    "title": "Rayon / coin vertical",
+                    "description": "Contrôle le rayon de coin vertical d'un rectangle ou le rayon vertical d'une ellipse.",
+                    "effectHint": "Pour les rectangles, des nombres plus grands arrondissent les coins haut et bas."
+                },
+                "d": {
+                    "title": "Chemin vectoriel",
+                    "description": "Contrôle le contour d'une forme de chemin.",
+                    "effectHint": "Généralement conservé depuis un logiciel SVG importé ; l'édition manuelle est déconseillée."
+                },
+                "points": {
+                    "title": "Liste de points",
+                    "description": "Contrôle les points utilisés par une polyligne ou un polygone.",
+                    "effectHint": "Chaque paire de nombres représente un point, par exemple 0,0 20,0."
+                },
+                "fill": {
+                    "title": "Couleur de remplissage",
+                    "description": "Contrôle la couleur à l'intérieur de la forme.",
+                    "effectHint": "Définissez-la sur none pour rendre le remplissage transparent."
+                },
+                "color": {
+                    "title": "Couleur",
+                    "description": "Définit une couleur de base héritée par les éléments enfants ou le texte."
+                },
+                "stroke": {
+                    "title": "Couleur du contour",
+                    "description": "Contrôle la couleur du contour ou du segment.",
+                    "effectHint": "Définissez-la sur none pour masquer le contour."
+                },
+                "stroke-width": {
+                    "title": "Épaisseur du contour",
+                    "description": "Contrôle l'épaisseur du contour.",
+                    "effectHint": "Des nombres plus grands épaississent le contour. 0 signifie aucun contour."
+                },
+                "stroke-dasharray": {
+                    "title": "Motif de tirets",
+                    "description": "Contrôle si le contour ou le segment est en pointillés.",
+                    "effectHint": "Par exemple, 4 2 signifie un segment suivi d'un espace."
+                },
+                "stroke-linecap": {
+                    "title": "Extrémité de segment",
+                    "description": "Contrôle si les extrémités du segment sont plates, arrondies ou carrées.",
+                    "effectHint": "round convient généralement mieux aux plans ferroviaires."
+                },
+                "stroke-linejoin": {
+                    "title": "Jonction de segment",
+                    "description": "Contrôle la forme des angles du segment.",
+                    "effectHint": "round rend les angles plus doux."
+                },
+                "_rmp_children_text": {
+                    "title": "Contenu texte",
+                    "description": "Contrôle le texte affiché par cet élément texte."
+                },
+                "font-size": {
+                    "title": "Taille de police",
+                    "description": "Contrôle la taille du texte.",
+                    "effectHint": "Des nombres plus grands agrandissent le texte."
+                },
+                "font-family": {
+                    "title": "Police",
+                    "description": "Contrôle la famille de police utilisée par le texte.",
+                    "effectHint": "Privilégiez généralement les classes de style de texte plutôt que les noms de police directs."
+                },
+                "font-weight": {
+                    "title": "Graisse",
+                    "description": "Contrôle l'épaisseur du texte."
+                },
+                "letter-spacing": {
+                    "title": "Espacement des lettres",
+                    "description": "Contrôle l'espace entre les lettres.",
+                    "effectHint": "Les valeurs négatives resserrent le texte ; les valeurs positives l'espacent."
+                },
+                "text-anchor": {
+                    "title": "Alignement horizontal",
+                    "description": "Contrôle l'alignement du texte autour de sa position X.",
+                    "effectHint": "middle centre le texte sur la position X."
+                },
+                "dominant-baseline": {
+                    "title": "Alignement vertical",
+                    "description": "Contrôle l'alignement du texte autour de sa position Y.",
+                    "effectHint": "middle/central est souvent utilisé pour centrer le texte dans une forme."
+                },
+                "className": {
+                    "title": "Style de texte",
+                    "description": "Sélectionne un style de texte intégré du dessinateur de plans ferroviaires.",
+                    "effectHint": "Utilisez-le pour correspondre aux polices de différentes villes ou langues."
+                },
+                "transform": {
+                    "title": "Déplacer / pivoter / redimensionner",
+                    "description": "Applique une transformation globale à la forme.",
+                    "effectHint": "Par exemple, translate(10, 0) déplace toute la forme vers la droite."
+                },
+                "viewBox": {
+                    "title": "Zone de vue",
+                    "description": "Contrôle la plage de coordonnées visible à l'intérieur d'un SVG.",
+                    "effectHint": "Généralement utilisée pour les conteneurs SVG complets ; évitez de la modifier sans raison."
+                },
+                "opacity": {
+                    "title": "Opacité",
+                    "description": "Contrôle la transparence de toute la forme.",
+                    "effectHint": "0 est entièrement transparent ; 1 est entièrement opaque."
+                },
+                "clip-path": {
+                    "title": "Zone de découpe",
+                    "description": "Utilise une autre forme pour découper une partie de la forme actuelle.",
+                    "effectHint": "Provient généralement de SVG importés et peut rester inchangé."
+                },
+                "mask": {
+                    "title": "Masque",
+                    "description": "Utilise un masque pour contrôler quelles parties de la forme sont visibles.",
+                    "effectHint": "Provient généralement de SVG importés et peut rester inchangé."
+                },
+                "filter": {
+                    "title": "Filtre",
+                    "description": "Ajoute des effets SVG tels que l'ombre ou le flou.",
+                    "effectHint": "La compatibilité avec le dessinateur de plans ferroviaires dépend du contenu exact du filtre."
+                },
+                "style": {
+                    "title": "Feuille de style",
+                    "description": "Conserve les styles en ligne des SVG importés.",
+                    "effectHint": "Provient généralement de SVG téléversés ; ne modifiez qu'en cas d'ajustement fin."
+                }
+            },
+            "tipsA1": "Cliquez dans le coin supérieur droit sur",
+            "tipsA2": "pour téléverser votre graphique SVG",
+            "tipsB1": "Cliquez sur l'icône de gauche",
+            "tipsB2": "puis cliquez sur le canevas pour ajouter un composant SVG.",
+            "smoothPath": {
+                "title": "Chemin lissé",
+                "smoothing": "Lissage",
+                "startCap": "Extrémité initiale",
+                "endCap": "Extrémité finale",
+                "arrowLength": "Longueur de flèche",
+                "arrowWidth": "Largeur de flèche",
+                "widthStops": "Points de largeur",
+                "widthStopsHint": "La position est un pourcentage le long du chemin.",
+                "addWidthStop": "Ajouter un point de largeur",
+                "caps": {
+                    "round": "Arrondi",
+                    "flat": "Plat",
+                    "arrow": "Flèche"
+                }
+            }
+        },
+        "components": {
+            "title": "Variable",
+            "name": "Nom",
+            "defaultValue": "Valeur par défaut",
+            "options": "Options",
+            "optionsHelper": "Saisissez une option par ligne.",
+            "addOption": "Ajouter une option",
+            "optionPlaceholder": "Option {{index}}",
+            "minimum": "Minimum",
+            "maximum": "Maximum",
+            "step": "Pas",
+            "types": {
+                "text": "Texte sur une ligne",
+                "textarea": "Texte multiligne",
+                "number": "Nombre",
+                "switch": "Interrupteur",
+                "color": "Couleur",
+                "option": "Options"
+            },
+            "tips1": "Cliquez sur",
+            "tips2": "pour ajouter une variable."
+        },
+        "common": {
+            "type": "Type",
+            "label": "Étiquette"
+        }
+    },
+    "ticket": {
+        "title": "Téléversement vers la galerie",
+        "infoSection": "Informations de base",
+        "operationSection": "Nouvelle œuvre ou remplacement",
+        "cityName": "Nom de l'œuvre (anglais requis)",
+        "description": "Description (facultative, anglais requis)",
+        "change": "Modifier l'œuvre dans le concepteur",
+        "replace": "Remplacer une œuvre existante",
+        "new": "Comme nouvelle œuvre",
+        "back": "Retour",
+        "submit": "Soumettre",
+        "failed": "Échec : {{status}} {{statusText}} {{message}}",
+        "replacingWorkId": "Identifiant de l'œuvre à remplacer"
+    },
+    "multiLangEntry": {
+        "lang": "Langue",
+        "add": "Ajouter un nom dans une autre langue",
+        "remove": "Supprimer ce nom"
+    },
+    "Done!": "Terminé",
+    "Error Code": "Code d'erreur",
+    "Error Message": "Message d'erreur",
+    "Help": "Aide",
+    "Invalid param": "Paramètre invalide",
+    "Menu": "Menu",
+    "Move": "Déplacer",
+    "Redo": "Rétablir",
+    "SVG format not available": "Format SVG non disponible",
+    "Undo": "Annuler",
+    "zoom": "Zoom",
+    "validation": {
+        "binding": "Liaison d'attribut invalide",
+        "colorPath": "La variable de couleur {{name}} ne prend pas en charge le chemin {{path}}",
+        "invalidColor": "Variable de couleur invalide : {{name}}",
+        "legacy": "Expression héritée invalide",
+        "style": "« style » doit être un objet !",
+        "unknownVariable": "Variable inconnue : {{name}}",
+        "variablePath": "La variable {{name}} ne prend pas en charge le chemin {{path}}"
+    },
+    "nav": {
+        "edit": "Édition",
+        "interact": "Interaction",
+        "publish": "Publier"
+    },
+    "elemTypes": {
+        "rect": "Rectangle",
+        "circle": "Cercle",
+        "ellipse": "Ellipse",
+        "polygon": "Polygone",
+        "polyline": "Polyligne",
+        "path": "Ligne",
+        "smoothPath": "Chemin lissé",
+        "line": "Ligne droite",
+        "text": "Texte",
+        "pattern": "Motif",
+        "group": "Groupe",
+        "other": "Forme"
+    },
+    "layerTray": {
+        "title": "Calques",
+        "collapse": "Réduire les calques",
+        "expand": "Développer les calques",
+        "moveUp": "Avancer d'un plan",
+        "moveDown": "Reculer d'un plan",
+        "delete": "Supprimer",
+        "empty": "Aucune forme pour l'instant — choisissez un outil à gauche et faites glisser sur le canevas",
+        "convertToPattern": "Convertir en nœud de motif verrouillé"
+    },
+    "editWorkspace": {
+        "emptyHint": "Démarrage rapide :",
+        "drawCircle": "Dessiner un cercle de station",
+        "addPattern": "Placer un motif de correspondance",
+        "uploadSvg": "Téléverser un SVG",
+        "snapTooltip": "Aimanter sur les bords, centres et espacements égaux lors du glissement (maintenir Alt/Option pour ignorer)",
+        "snapOn": "Aimantation intelligente : activée",
+        "snapOff": "Aimantation intelligente : désactivée",
+        "openInspector": "Propriétés et préréglages",
+        "editBadge": "Modifier",
+        "snapShortOn": "Aimant.",
+        "snapShortOff": "Libre"
+    },
+    "presets": {
+        "styleSectionTitle": "Préréglages de style",
+        "patternSectionTitle": "Motifs intégrés",
+        "patternCategories": {
+            "all": "Tout",
+            "station": "Stations",
+            "interchange": "Correspondance",
+            "marker": "Marqueurs"
+        },
+        "circle": {
+            "micro3": "Micro-station",
+            "colorRing3": "Anneau couleur de ligne",
+            "beijing4": "Cercle standard",
+            "shanghai5": "Station classique",
+            "dashed4": "En construction",
+            "transfer7": "Correspondance marquée",
+            "solidDot3": "Point plein",
+            "parisHalo": "Point halo Paris",
+            "nyExpress": "Anneau épais express",
+            "nyLocal": "Point noir omnibus",
+            "seoulRing": "Anneau épais Séoul",
+            "nordicDot": "Disque plein nordique"
+        },
+        "rect": {
+            "square3Round": "Micro-carré doux",
+            "square3Sharp": "Micro-carré net",
+            "tickBar": "Repère de station",
+            "capsuleInt": "Pilule de correspondance",
+            "cqSquare": "Carré coloré",
+            "tokyoBadge": "Badge vertical",
+            "mrtPill": "Badge pilule arrondi",
+            "jrBlack": "Capsule sombre de pôle",
+            "aztecSquircle": "Carré arrondi aztèque",
+            "swissPill": "Cadre précis alpin",
+            "milanBlock": "Bloc plein Milan",
+            "madridBar": "Capsule fine Madrid",
+            "nordicTerminal": "Embout terminus nordique",
+            "dashedPlanned": "Cadre en pointillés prévu"
+        },
+        "polygon": {
+            "hexOutline": "Hexagone fin",
+            "diamond": "Losange coloré",
+            "arrow": "Triangle directionnel",
+            "hexSolid": "Hexagone plein",
+            "harbourOctagon": "Octogone portuaire",
+            "madridLozenge": "Losange épais Madrid",
+            "expressDiamond": "Losange plein express",
+            "shieldPentagon": "Écusson interurbain"
+        },
+        "path": {
+            "thin": "Ligne guide fine",
+            "mainLine": "Voie standard (5)",
+            "dashed": "Pointillés prévus",
+            "railBold": "Banlieue épais",
+            "transferBridge": "Passerelle de correspondance",
+            "tramFine": "Ligne fine tramway",
+            "expressDash": "Tirets longs prévus"
+        },
+        "text": {
+            "zhMain": "Nom de station en chinois",
+            "enSub": "Sous-titre en anglais",
+            "badgeWhite": "Code de badge blanc",
+            "mtrZh": "Chinois MTR",
+            "jrJa": "Japonais JR",
+            "euroSans": "Nom Euro Sans",
+            "tubeClassic": "Nom classique métro de Londres",
+            "codeDark": "Code sombre dans anneau",
+            "mrtEn": "Anglais géométrique moderne"
+        },
+        "pattern": {
+            "bjsubwayInt": "Double flèche Pékin",
+            "csmetroInt": "Bicolore Changsha",
+            "kunming2": "Boucle 2 lignes Kunming",
+            "kunming3": "Anneau 3 lignes Kunming",
+            "wuhan2": "Flèches 2 lignes Wuhan",
+            "wuhan3": "Vortex 3 lignes Wuhan",
+            "hzmetro2": "Croix 2 lignes Hangzhou",
+            "hzmetro3": "Anneau 3 lignes Hangzhou",
+            "concentricRing": "Anneau concentrique",
+            "directionArrow": "Chevron directionnel",
+            "parisHalo": "Anneau halo Seine",
+            "nordicNotch": "Écusson creux nordique",
+            "alpineSwiss": "Double embout alpin",
+            "castillaLozenge": "Losange Castille",
+            "aztecSquircle": "Badge encadré aztèque",
+            "vltavaWings": "Ovale ailé Vltava",
+            "seoulSplitRing": "Anneau scindé fleuve Han",
+            "iberiaSplitPill": "Pilule scindée Ibérie",
+            "hudsonTransferBar": "Barre de correspondance Hudson",
+            "capitolBullseye": "Cible Capitole",
+            "nevaTrefoil": "Trèfle 3 lignes Neva",
+            "harbourOctagon": "Octogone portuaire",
+            "slots": {
+                "primary": "Couleur principale",
+                "line1": "Couleur de ligne 1",
+                "line2": "Couleur de ligne 2",
+                "line3": "Couleur de ligne 3",
+                "stroke": "Couleur d'anneau",
+                "fill": "Remplissage interne",
+                "outerRing": "Anneau externe",
+                "innerCore": "Noyau interne",
+                "band": "Couleur de bande",
+                "frame": "Couleur de cadre",
+                "leftStation": "Station gauche",
+                "rightStation": "Station droite"
+            }
+        },
+        "patternSpecs": {
+            "bjsubwayInt": "Double flèche circulaire classique",
+            "csmetroInt": "Flèches opposées bicolores",
+            "kunming2": "Double flèche en pilule",
+            "kunming3": "Flèches en arc tricolores",
+            "wuhan2": "Correspondance verticale symétrique",
+            "wuhan3": "Correspondance vortex 3 voies",
+            "hzmetro2": "Anneau bicolore + flèche",
+            "hzmetro3": "Anneau tricolore + flèches",
+            "concentricRing": "Hors station / interurbain",
+            "directionArrow": "Marqueur directionnel",
+            "parisHalo": "Halo blanc · Noyau annulaire",
+            "nordicNotch": "Carré arrondi · Noyau creux",
+            "alpineSwiss": "Barre précise · Doubles embouts",
+            "castillaLozenge": "Losange · Bande horizontale",
+            "aztecSquircle": "Carré arrondi · Double cadre",
+            "vltavaWings": "Ovale · Ailes symétriques",
+            "seoulSplitRing": "Arc bicolore · Noyau blanc",
+            "iberiaSplitPill": "Pilule scindée · Point blanc",
+            "hudsonTransferBar": "Pont pilule · Doubles points",
+            "capitolBullseye": "Triple cible concentrique",
+            "nevaTrefoil": "Anneaux en trèfle · Pôle",
+            "harbourOctagon": "Octogone · Noyau losange"
+        },
+        "styleSpecs": {
+            "circle": {
+                "micro3": "R3 · Contour 0,5",
+                "colorRing3": "R3 · Contour 1",
+                "beijing4": "R4 · Contour 0,5",
+                "shanghai5": "R5 · Contour 1",
+                "dashed4": "R4 · Tirets",
+                "transfer7": "R7 · Contour 2",
+                "solidDot3": "R3 · Plein",
+                "parisHalo": "R3,8 · Halo 1,4",
+                "nyExpress": "R4,5 · Contour 1,8",
+                "nyLocal": "R3,2 · Plein",
+                "seoulRing": "R5,5 · Contour 2",
+                "nordicDot": "R5 · Plein"
+            },
+            "rect": {
+                "square3Round": "3×3 · R0,5",
+                "square3Sharp": "3×3 · Contour 0,5",
+                "tickBar": "4×8 · Plein",
+                "capsuleInt": "15×9 · Arrondi",
+                "cqSquare": "12×12 · R2",
+                "tokyoBadge": "10×15 · R2",
+                "mrtPill": "18×10 · Plein",
+                "jrBlack": "18×9 · Pôle",
+                "aztecSquircle": "11×11 · R3,2",
+                "swissPill": "12×7 · R1,5",
+                "milanBlock": "7×7 · Plein",
+                "madridBar": "14×6,5 · Plein",
+                "nordicTerminal": "5×10 · R1,5",
+                "dashedPlanned": "8×8 · Tirets"
+            },
+            "polygon": {
+                "hexOutline": "Blanc · Contour 0,5",
+                "diamond": "Losange · Contour 1",
+                "arrow": "Flèche pleine",
+                "hexSolid": "Plein · Bord blanc",
+                "harbourOctagon": "Octogone · Contour 1,4",
+                "madridLozenge": "Losange large · Contour 1,6",
+                "expressDiamond": "Losange · Plein",
+                "shieldPentagon": "Écusson · Plein"
+            },
+            "path": {
+                "thin": "L0,5 · Arrondi",
+                "mainLine": "L5 · Arrondi",
+                "dashed": "L1,5 · Tirets",
+                "railBold": "L3 · Plat",
+                "transferBridge": "L4 · Anthracite arrondi",
+                "tramFine": "L2,2 · Arrondi",
+                "expressDash": "L3,5 · Tirets longs"
+            },
+            "text": {
+                "zhMain": "12px · Centre",
+                "enSub": "6,5px · Centre",
+                "badgeWhite": "7px · Blanc gras",
+                "mtrZh": "10px · MTR",
+                "jrJa": "10px · JR",
+                "euroSans": "9px · Style Berlin",
+                "tubeClassic": "9px · Style Londres",
+                "codeDark": "5,5px · Centre sombre",
+                "mrtEn": "8px · Géométrique"
+            }
+        }
+    },
+    "inspector": {
+        "bindVariable": "Lier une variable",
+        "boundVariableHint": "Lié à une variable ou formule — cliquez pour modifier",
+        "bindVariableTitle": "Lier une variable / valeur dynamique",
+        "editInInteractTooltip": "Lié à une variable ou formule. Modification impossible ici — ajustez-le dans Interaction.",
+        "noColor": "Aucune",
+        "pickFromPalette": "Choisir une couleur dans la palette",
+        "drivenByVariable": "Contrôlé par variable",
+        "transparentPlaceholder": "Transparent / Aucune",
+        "unlockRadius": "Ajuster séparément les coins horizontaux et verticaux",
+        "lockRadius": "Conserver des coins uniformes",
+        "patternNotice": "Nœud de motif verrouillé : la géométrie interne reste intacte. Changez de motif, recoloriez, redimensionnez ou pivotez l'ensemble.",
+        "uploadCustomPattern": "Téléverser un SVG personnalisé comme motif",
+        "sections": {
+            "geometry": "Position et taille",
+            "patternColors": "Couleurs du motif",
+            "typography": "Typographie",
+            "appearance": "Apparence",
+            "advanced": "Avancé",
+            "shapeSize": "Forme et taille",
+            "position": "Position"
+        },
+        "fields": {
+            "x": "Position X",
+            "y": "Position Y",
+            "width": "Largeur",
+            "height": "Hauteur",
+            "cornerRadius": "Rayon de coin",
+            "rx": "Rayon X",
+            "ry": "Rayon Y",
+            "radius": "Rayon",
+            "rotate": "Rotation",
+            "scale": "Échelle",
+            "textContent": "Texte",
+            "fontSize": "Taille de police",
+            "align": "Alignement",
+            "fontStyle": "Style de police ferroviaire",
+            "fill": "Couleur de remplissage",
+            "stroke": "Couleur de bordure",
+            "strokeWidth": "Épaisseur de bordure",
+            "lineStyle": "Style de bordure",
+            "opacity": "Opacité",
+            "positionXY": "Position X / Y",
+            "textColor": "Couleur du texte"
+        },
+        "project": {
+            "title": "Aperçu de l'œuvre",
+            "hint": "Sélectionnez une forme sur le canevas ou dans le panneau Calques pour appliquer des préréglages et ajuster son apparence.",
+            "name": "Nom de l'œuvre",
+            "purpose": "Rôle du composant",
+            "typeStation": "Station (s'aimante aux lignes ferroviaires)",
+            "typeMisc": "Décoration / badge (placement libre)",
+            "quickActions": "Démarrage rapide",
+            "uploadSvg": "Importer un SVG",
+            "resetView": "Réinitialiser la vue"
+        },
+        "tips": {
+            "title": "Astuces rapides",
+            "draw": "Choisissez un outil de forme à gauche et faites glisser sur le canevas pour dessiner la taille souhaitée.",
+            "select": "Cliquez d'abord sur une forme, puis faites glisser ses poignées bleues/oranges pour redimensionner ou arrondir les coins.",
+            "snap": "Des repères d'alignement intelligents apparaissent lors du glissement ; maintenez Alt/Option pour déplacer librement."
+        },
+        "multi": {
+            "title": "{{count}} formes sélectionnées",
+            "alignTitle": "Aligner",
+            "left": "Aligner à gauche",
+            "centerX": "Centrer horizontalement",
+            "right": "Aligner à droite",
+            "top": "Aligner en haut",
+            "centerY": "Centrer verticalement",
+            "bottom": "Aligner en bas"
+        },
+        "anatomyHint": "Cliquez sur une partie du schéma pour localiser ses contrôles",
+        "previewLines": {
+            "title": "Aperçu des segments de référence",
+            "enableAll": "Tout activer",
+            "clearAll": "Tout désactiver",
+            "horizontal": "Horiz.",
+            "horizontalTip": "Aperçu d'une voie standard horizontale de 5px",
+            "vertical": "Vert.",
+            "verticalTip": "Aperçu d'une voie standard verticale de 5px",
+            "diag45": "45° /",
+            "diag45Tip": "Aperçu d'une voie standard diagonale à 45° (/) de 5px",
+            "diag135": "45° \\",
+            "diag135Tip": "Aperçu d'une voie standard diagonale à 135° (\\) de 5px"
+        },
+        "group": {
+            "membersTitle": "Membres du groupe",
+            "sharedHint": "Les modifications ci-dessous mettent à jour tous les membres correspondants du groupe ; les valeurs divergentes affichent « ... ». Faites glisser sur le canevas pour déplacer ensemble.",
+            "backToGroup": "Retour au groupe « {{name}} »"
+        },
+        "lineStyles": {
+            "solid": "Continu",
+            "dash": "Tirets",
+            "shortDash": "Tirets fins",
+            "longDash": "Tirets longs",
+            "dot": "Pointillés",
+            "dashdot": "Tirets-points"
+        },
+        "align": {
+            "left": "Aligner à gauche",
+            "center": "Centrer",
+            "right": "Aligner à droite"
+        },
+        "fontStyles": {
+            "zh": "Sans chinois (dessinateur de plans ferroviaires)",
+            "en": "Standard anglais (dessinateur de plans ferroviaires)",
+            "mtrZh": "Chinois MTR",
+            "mtrEn": "Anglais MTR",
+            "tokyoEn": "Alphanumérique Tokyo Metro",
+            "jreastJa": "Japonais JR East",
+            "jreastEn": "Anglais JR East",
+            "mrt": "MRT de Singapour",
+            "tube": "Métro de Londres",
+            "berlin": "Transports de Berlin",
+            "taipei": "Métro de Taipei"
+        }
+    },
+    "importSvg": {
+        "title": "Importer un SVG",
+        "subtitle": "Choisissez un fichier .svg local ou collez le contenu SVG ci-dessous",
+        "chooseFile": "Choisir un fichier SVG",
+        "placeholder": "Cliquez ci-dessus pour choisir un fichier .svg ou collez <svg>...</svg> ici",
+        "invalidSvg": "Veuillez sélectionner ou coller un graphique SVG valide",
+        "parseFailed": "Impossible de lire un SVG vectoriel valide. Veuillez vérifier le fichier.",
+        "exceedLimitTitle": "Dépasse la limite de 100 éléments — veuillez l'importer comme motif",
+        "detectedSummary": "{{count}} éléments graphiques détectés",
+        "overLimitBadge": "Dépasse la limite de {{limit}} éléments",
+        "withinLimitBadge": "≤ {{limit}} éléments · Modifiable",
+        "namePlaceholder": "Donner un nom à ce graphique (facultatif)",
+        "modeTitle": "Mode d'import",
+        "modeComponentTitle": "Comme composant",
+        "modeComponentBadge": "≤{{limit}} élém.",
+        "modeComponentDesc": "Divise en formes modifiables individuellement pour ajuster couleurs, tailles et variables liées.",
+        "modeComponentBlocked": "Contient {{count}} éléments (limite : {{limit}}). Veuillez l'importer comme motif.",
+        "modePatternTitle": "Comme motif",
+        "modePatternBadge": "Motif verrouillé",
+        "modePatternDesc": "Importe comme un seul nœud de motif verrouillé (les éléments internes ne sont pas modifiables). Déplacez, redimensionnez et pivotez librement sans limite.",
+        "placementLabel": "Placement",
+        "placementAppend": "Ajouter au canevas actuel",
+        "placementReplace": "Remplacer le canevas actuel",
+        "confirm": "Importer"
+    },
+    "interactWorkspace": {
+        "previewTitle": "Canevas en direct",
+        "previewSubtitle": "Sélectionnez une forme sur le canevas ou dans Calques, puis liez les variables à droite",
+        "resetDefaults": "Réinitialiser par défaut",
+        "managerHint": "Créez des variables et ajustez leurs valeurs en direct, puis liez-les aux propriétés des formes à droite",
+        "emptyTitle": "Aucune variable",
+        "emptyDesc": "Ajoutez une variable ci-dessus, puis liez-la aux propriétés de forme ou aux expressions à droite.",
+        "usedIn": "Formes liées",
+        "unusedHint": "Encore liée à aucune forme",
+        "varSettings": "Modifier",
+        "liveValueLabel": "Valeur en direct",
+        "boundBadge": "Variable",
+        "toggleCalc": "Ouvrir l'éditeur de variables et calculs",
+        "calcBtn": "Var / Calcul",
+        "revertFixed": "Revenir à une valeur fixe",
+        "revertBtn": "Délier",
+        "calcPlaceholder": "Choisissez des variables et opérateurs ci-dessous, par ex. {Rayon} + 2 ou {Largeur} * 2",
+        "noElementsTitle": "Aucune forme",
+        "noElementsDesc": "Dessinez ou importez d'abord des formes dans l'onglet Édition, puis revenez ici pour lier des variables.",
+        "bindingPanelTitle": "Liaisons de propriétés",
+        "boundCountBadge": "{{count}} liées",
+        "moreBindableAttrs": "Plus de propriétés",
+        "anatomyHint": "Cliquez sur une partie ci-dessus pour lier",
+        "anatomyCurrent": "Actif",
+        "mobileTabVars": "Variables",
+        "mobileTabBindings": "Liaisons",
+        "quickOps": {
+            "round": "Arrondir",
+            "if": "Si ? :"
+        },
+        "boundVarCount": "{{count}} var.",
+        "defaultOptionA": "Option A",
+        "defaultOptionB": "Option B",
+        "defaultSampleText": "Texte d'exemple"
+    },
+    "publishWorkspace": {
+        "bgWhite": "Clair",
+        "bgGrid": "Grille",
+        "bgDark": "Sombre",
+        "readyTitle": "Prêt à publier",
+        "readyDesc": "Toutes les formes et variables s'affichent correctement. Exportez vers le dessinateur de plans ferroviaires ou publiez dans la galerie.",
+        "errorTitle": "{{count}} problème(s) trouvé(s)",
+        "fixNow": "Corriger",
+        "basicInfo": "Infos de l'œuvre",
+        "transformTitle": "Transformation",
+        "resetTransform": "Réinitialiser",
+        "copyExportCode": "Copier le code d'export",
+        "downloadBackup": "Enregistrer le fichier projet",
+        "viewRawCode": "Code d'export",
+        "copiedToast": "Code d'export copié — collez-le directement dans le dessinateur de plans ferroviaires",
+        "copyFailedToast": "Échec de la copie — ouvrez la section de code ci-dessous pour copier manuellement",
+        "autoCenter": "Centrage auto",
+        "gallerySectionTitle": "Galerie",
+        "syncedBadge": "Synchronisé",
+        "modeNew": "Nouvelle",
+        "modeUpdate": "Mettre à jour",
+        "pickFromGallery": "Choisir dans la galerie",
+        "useProjectName": "Utiliser le nom de l'œuvre",
+        "namePlaceholder": "Nom de l'œuvre (anglais requis)",
+        "descPlaceholder": "Décrivez l'usage, le style de ligne ou les variables réglables (facultatif)",
+        "submitNewBtn": "Publier dans la galerie",
+        "submitUpdateBtn": "Mettre à jour l'œuvre #{{id}}",
+        "publishSuccess": "Publié dans la galerie avec succès !",
+        "updateSuccess": "Œuvre #{{id}} mise à jour avec succès !",
+        "pickedWorkToast": "Œuvre de la galerie #{{id}} liée. Vous pouvez soumettre les mises à jour directement.",
+        "needLoginHint": "Connectez-vous à votre compte Boîte à outils de plans ferroviaires avant de publier ou mettre à jour des œuvres dans la galerie.",
+        "fixErrorsFirst": "Veuillez résoudre les problèmes de configuration ci-dessus avant de publier.",
+        "emptyCanvasHint": "Le canevas est vide — dessinez ou importez d'abord des formes dans l'onglet Édition.",
+        "needEnNameHint": "Veuillez saisir un nom en anglais contenant des lettres ou des chiffres.",
+        "needEnDescHint": "Une description en anglais est requise lorsque des descriptions multilingues sont fournies.",
+        "needWorkIdHint": "Choisissez une œuvre dans la galerie ou saisissez un identifiant d'œuvre valide à mettre à jour.",
+        "importToRmp": "Importer dans le dessinateur de plans ferroviaires",
+        "rmpImportReadyTitle": "Prêt à importer",
+        "rmpImportReadyDesc": "Ajustez le nom ou la transformation ci-dessous, puis cliquez sur le bouton pour l'envoyer directement au dessinateur de plans ferroviaires."
+    },
+    "contextMenu": {
+        "group": "Grouper",
+        "ungroup": "Dissocier"
+    },
+    "canvas": {
+        "callout": {
+            "strokeWidth": "Contour {{value}}"
+        }
+    },
+    "compositePresets": {
+        "stationName": {
+            "zhSection": "Nom en chinois (TextCh)",
+            "zhFontSize": "Taille de police chinoise",
+            "zhFontFamily": "Police chinoise",
+            "enSection": "Nom en anglais (TextEn)",
+            "enFontSize": "Taille de police anglaise",
+            "enFontFamily": "Police anglaise",
+            "dragHint": "Faites glisser sur le canevas pour ajuster le décalage symétriquement par rapport à l'origine (0, 0) horizontalement et verticalement. Testez les 9 positions et les textes dans l'espace Interaction.",
+            "interactHint": "Ce préréglage de nom de station est automatiquement lié aux 4 variables ci-dessous. Modifiez les valeurs en direct à gauche pour tester les 9 positions et les textes bilingues.",
+            "varOffsetX": "Décalage horizontal",
+            "varOffsetY": "Décalage vertical",
+            "varTextCh": "Nom en chinois",
+            "varTextEn": "Nom en anglais"
+        }
+    }
+}
